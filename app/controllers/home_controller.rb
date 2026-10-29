@@ -1,5 +1,7 @@
 class HomeController < ApplicationController
+
   def index
-    @pichirula = 0
+    pichirula = 20
+    @pichirula = pichirula - 1
   end
 end
