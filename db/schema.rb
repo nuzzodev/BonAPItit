@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_29_135342) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_30_155557) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -124,7 +124,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_135342) do
     t.string "category"
     t.string "type", limit: 20, null: false
     t.decimal "sale_price", precision: 14, scale: 2, null: false
-    t.decimal "cost", precision: 14, scale: 2
+    t.decimal "cost", precision: 14, scale: 2, null: false
     t.decimal "profitability", precision: 10, scale: 4
     t.decimal "stock", precision: 12, scale: 3
     t.decimal "stock_min", precision: 12, scale: 3
@@ -137,7 +137,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_135342) do
     t.index ["type"], name: "index_dishes_on_type"
     t.check_constraint "sale_price >= 0::numeric", name: "dishes_sale_price_non_negative"
     t.check_constraint "type::text = 'recipe'::text AND stock IS NULL AND stock_min IS NULL OR type::text = 'resale'::text AND stock IS NOT NULL", name: "dishes_stock_only_for_resale"
-    t.check_constraint "type::text = ANY (ARRAY['recipe'::character varying, 'resale'::character varying]::text[])", name: "dishes_type_valid"
+    t.check_constraint "type::text = ANY (ARRAY['recipe'::character varying::text, 'resale'::character varying::text])", name: "dishes_type_valid"
   end
 
   create_table "ingredient_price_histories", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -152,7 +152,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_135342) do
     t.index ["ingredient_id"], name: "index_ingredient_price_histories_on_ingredient_id"
     t.index ["reference_id", "origin"], name: "index_ingredient_price_histories_on_reference_id_and_origin"
     t.check_constraint "base_price >= 0::numeric", name: "ingredient_price_histories_base_price_non_negative"
-    t.check_constraint "origin::text = ANY (ARRAY['purchase'::character varying, 'manual_adjustment'::character varying]::text[])", name: "ingredient_price_histories_origin_valid"
+    t.check_constraint "origin::text = ANY (ARRAY['purchase'::character varying::text, 'manual_adjustment'::character varying::text])", name: "ingredient_price_histories_origin_valid"
   end
 
   create_table "ingredients", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -190,7 +190,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_135342) do
     t.uuid "combo_id"
     t.integer "quantity", null: false
     t.decimal "unit_price", precision: 14, scale: 2, null: false
-    t.decimal "unit_cost", precision: 14, scale: 2, null: false
     t.decimal "subtotal", precision: 14, scale: 2, null: false
     t.string "status", limit: 30, default: "pending"
     t.text "notes"
@@ -202,7 +201,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_135342) do
     t.index ["status"], name: "index_order_details_on_status"
     t.check_constraint "dish_id IS NOT NULL AND combo_id IS NULL OR dish_id IS NULL AND combo_id IS NOT NULL", name: "order_details_dish_xor_combo"
     t.check_constraint "quantity > 0", name: "order_details_quantity_positive"
-    t.check_constraint "unit_price >= 0::numeric AND unit_cost >= 0::numeric AND subtotal >= 0::numeric", name: "order_details_amounts_non_negative"
+    t.check_constraint "unit_price >= 0::numeric AND subtotal >= 0::numeric", name: "order_details_amounts_non_negative"
   end
 
   create_table "orders", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -222,7 +221,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_135342) do
     t.index ["opened_at"], name: "index_orders_on_opened_at"
     t.index ["status"], name: "index_orders_on_status"
     t.index ["user_id"], name: "index_orders_on_user_id"
-    t.check_constraint "status::text = ANY (ARRAY['open'::character varying, 'in_preparation'::character varying, 'served'::character varying, 'paid'::character varying, 'closed'::character varying, 'cancelled'::character varying]::text[])", name: "orders_status_valid"
+    t.check_constraint "status::text = ANY (ARRAY['open'::character varying::text, 'in_preparation'::character varying::text, 'served'::character varying::text, 'paid'::character varying::text, 'closed'::character varying::text, 'cancelled'::character varying::text])", name: "orders_status_valid"
     t.check_constraint "subtotal >= 0::numeric AND tax >= 0::numeric AND tip >= 0::numeric AND total >= 0::numeric", name: "orders_amounts_non_negative"
   end
 
@@ -294,7 +293,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_135342) do
     t.index ["status"], name: "index_purchases_on_status"
     t.index ["supplier_id", "invoice_number"], name: "purchases_supplier_invoice_unique", unique: true, where: "((invoice_number IS NOT NULL) AND (discarded_at IS NULL))"
     t.index ["supplier_id"], name: "index_purchases_on_supplier_id"
-    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying, 'received'::character varying, 'cancelled'::character varying]::text[])", name: "purchases_status_valid"
+    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying::text, 'received'::character varying::text, 'cancelled'::character varying::text])", name: "purchases_status_valid"
   end
 
   create_table "roles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -356,7 +355,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_135342) do
     t.index ["measure_id"], name: "index_stock_movements_on_measure_id"
     t.index ["reference_type", "reference_id"], name: "index_stock_movements_on_reference_type_and_reference_id"
     t.index ["type"], name: "index_stock_movements_on_type"
-    t.check_constraint "type::text = ANY (ARRAY['purchase'::character varying, 'sale_consumption'::character varying, 'waste'::character varying, 'adjustment_positive'::character varying, 'adjustment_negative'::character varying, 'resale_entry'::character varying, 'resale_exit'::character varying]::text[])", name: "stock_movements_type_valid"
+    t.check_constraint "type::text = ANY (ARRAY['purchase'::character varying::text, 'sale_consumption'::character varying::text, 'waste'::character varying::text, 'adjustment_positive'::character varying::text, 'adjustment_negative'::character varying::text, 'resale_entry'::character varying::text, 'resale_exit'::character varying::text])", name: "stock_movements_type_valid"
   end
 
   create_table "suppliers", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -431,8 +430,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_135342) do
     t.index ["status"], name: "index_wastes_on_status"
     t.check_constraint "base_quantity > 0::numeric", name: "wastes_base_quantity_positive"
     t.check_constraint "quantity > 0::numeric", name: "wastes_quantity_positive"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'approved'::character varying, 'rejected'::character varying]::text[])", name: "wastes_status_valid"
-    t.check_constraint "type::text = ANY (ARRAY['production'::character varying, 'expiration'::character varying, 'shortage'::character varying, 'adjustment'::character varying]::text[])", name: "wastes_type_valid"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'approved'::character varying::text, 'rejected'::character varying::text])", name: "wastes_status_valid"
+    t.check_constraint "type::text = ANY (ARRAY['production'::character varying::text, 'expiration'::character varying::text, 'shortage'::character varying::text, 'adjustment'::character varying::text])", name: "wastes_type_valid"
     t.check_constraint "value >= 0::numeric", name: "wastes_value_non_negative"
   end
 
