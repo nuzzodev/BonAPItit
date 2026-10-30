@@ -25,7 +25,7 @@ if Dish.none?
     end
     used_names << name
 
-    type = index < 70 ? "recipe" : "resale"
+    type = index < 70 ? "resale" : "recipe"
     sale_price = rand(5.0..35.0).round(2)
     cost = (sale_price * rand(0.35..0.70)).round(2)
     profitability = ((sale_price - cost) / sale_price).round(4)

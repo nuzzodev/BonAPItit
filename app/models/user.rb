@@ -15,5 +15,5 @@ class User < ApplicationRecord
 
   validates :username,
             uniqueness: { conditions: -> { where(discarded_at: nil).where.not(username: nil) } },
-            allow_nil: true
+            presence:true
 end
