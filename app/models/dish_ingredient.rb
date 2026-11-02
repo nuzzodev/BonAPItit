@@ -12,9 +12,8 @@ class DishIngredient < ApplicationRecord
   validate :ingredient_must_be_kept, if: :ingredient_reference_changed?
   validate :measure_must_match_ingredient_base_measure_type
 
-  def calculated_cost
-    return 0.to_d if ingredient.nil? || ingredient.discarded?
-    return 0.to_d if measure.nil? || ingredient.base_measure.nil?
+  def base_quantity_required
+    return 0.to_d if ingredient.nil? || measure.nil? || ingredient.base_measure.nil?
 
     measure_factor = measure.factor_base.to_d
     base_factor = ingredient.base_measure.factor_base.to_d
@@ -22,8 +21,13 @@ class DishIngredient < ApplicationRecord
     return 0.to_d unless measure.type == ingredient.base_measure.type
     return 0.to_d if yield_pct.to_d <= 0
 
-    base_quantity = usable_quantity.to_d * (measure_factor / base_factor)
-    (base_quantity / yield_pct.to_d) * ingredient.current_base_price.to_d
+    usable_quantity.to_d * (measure_factor / base_factor) / yield_pct.to_d
+  end
+
+  def calculated_cost
+    return 0.to_d if ingredient.nil? || ingredient.discarded?
+
+    base_quantity_required * ingredient.current_base_price.to_d
   end
 
   private

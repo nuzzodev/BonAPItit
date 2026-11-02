@@ -9,6 +9,7 @@ class Purchase < ApplicationRecord
   has_many :purchase_details, inverse_of: :purchase
 
   before_discard :ensure_annullable
+  before_discard :ensure_stock_reversed
   after_discard :remove_price_histories
 
   validates :date, presence: true
@@ -20,16 +21,12 @@ class Purchase < ApplicationRecord
             allow_nil: true
 
   def annullable?
-    created_at.present? && created_at >= ANNULLABLE_WINDOW.ago
+    loaded_at = [ created_at, purchase_details.maximum(:created_at) ].compact.max
+    loaded_at.present? && loaded_at >= ANNULLABLE_WINDOW.ago
   end
 
-  def annul!
-    unless annullable?
-      errors.add(:base, "solo se puede anular una compra dentro del día siguiente a su carga")
-      raise ActiveRecord::RecordInvalid.new(self)
-    end
-
-    discard!
+  def annul!(created_by: nil)
+    Purchases::Annul.call(self, created_by: created_by)
   end
 
   private
@@ -38,6 +35,18 @@ class Purchase < ApplicationRecord
     return if annullable?
 
     errors.add(:base, "solo se puede anular una compra dentro del día siguiente a su carga")
+    throw :abort
+  end
+
+  def ensure_stock_reversed
+    unbalanced = purchase_details.any? do |detail|
+      next false unless StockMovement.where(reference: detail, type: "purchase").where("base_quantity > 0").exists?
+
+      StockMovement.where(reference: detail, type: "purchase").sum(:base_quantity) != 0
+    end
+    return unless unbalanced
+
+    errors.add(:base, "primero debe reversarse el stock de la compra")
     throw :abort
   end
 
