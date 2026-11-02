@@ -2,6 +2,7 @@ class Purchase < ApplicationRecord
   include Discard::Model
 
   ANNULLABLE_WINDOW = 1.day
+  ENTRY_MOVEMENT_TYPES = %w[purchase resale_entry].freeze
 
   belongs_to :supplier, inverse_of: :purchases
   belongs_to :payment_type, optional: true, inverse_of: :purchases
@@ -40,9 +41,10 @@ class Purchase < ApplicationRecord
 
   def ensure_stock_reversed
     unbalanced = purchase_details.any? do |detail|
-      next false unless StockMovement.where(reference: detail, type: "purchase").where("base_quantity > 0").exists?
+      movements = StockMovement.where(reference: detail, type: ENTRY_MOVEMENT_TYPES)
+      next false unless movements.where("base_quantity > 0").exists?
 
-      StockMovement.where(reference: detail, type: "purchase").sum(:base_quantity) != 0
+      movements.sum(:base_quantity) != 0
     end
     return unless unbalanced
 

@@ -1,6 +1,7 @@
 class PurchaseDetail < ApplicationRecord
   belongs_to :purchase, inverse_of: :purchase_details
-  belongs_to :ingredient, inverse_of: :purchase_details
+  belongs_to :ingredient, optional: true, inverse_of: :purchase_details
+  belongs_to :dish, optional: true, inverse_of: :purchase_details
   belongs_to :measure, inverse_of: :purchase_details
 
   after_create :create_ingredient_price_history
@@ -10,7 +11,10 @@ class PurchaseDetail < ApplicationRecord
   validates :unit_cost_purchase, :unit_cost_base,
             presence: true, numericality: { greater_than_or_equal_to: 0 }
   validate :purchase_must_be_kept, on: :create
+  validate :exactly_one_item, on: :create
+  validate :dish_must_be_resale, on: :create
   validate :measure_must_match_ingredient_base_measure_type, on: :create
+  validate :measure_must_be_unit_for_dish, on: :create
   validate :base_quantity_must_match_measure, on: :create
   validate :unit_cost_base_must_match_measure, on: :create
   validate :cannot_be_modified, on: :update
@@ -18,6 +22,8 @@ class PurchaseDetail < ApplicationRecord
   private
 
   def create_ingredient_price_history
+    return if ingredient.nil?
+
     IngredientPriceHistory.create!(
       ingredient: ingredient,
       base_price: unit_cost_base,
@@ -31,11 +37,30 @@ class PurchaseDetail < ApplicationRecord
     errors.add(:purchase, "está anulada") if purchase&.discarded?
   end
 
+  def exactly_one_item
+    return if ingredient.present? ^ dish.present?
+
+    errors.add(:base, "debe indicar un ingrediente o un platillo de reventa, pero no ambos")
+  end
+
+  def dish_must_be_resale
+    return if dish.nil? || dish.type == "resale"
+
+    errors.add(:dish, "debe ser un platillo de reventa")
+  end
+
   def measure_must_match_ingredient_base_measure_type
-    return if measure.nil? || ingredient&.base_measure.nil?
+    return if ingredient.nil? || measure.nil? || ingredient.base_measure.nil?
     return if measure.type == ingredient.base_measure.type
 
     errors.add(:measure, "debe ser del mismo tipo que la medida base del ingrediente")
+  end
+
+  def measure_must_be_unit_for_dish
+    return if dish.nil? || measure.nil?
+    return if measure.type == "unit"
+
+    errors.add(:measure, "debe ser de tipo unidad para platillos de reventa")
   end
 
   def base_quantity_must_match_measure

@@ -25,7 +25,7 @@ class Purchases::Create < ApplicationService
         PurchaseDetails::Create.call(
           purchase: purchase,
           created_by: @created_by,
-          **attributes.slice(:ingredient, :measure, :quantity, :unit_cost_purchase,
+          **attributes.slice(:ingredient, :dish, :measure, :quantity, :unit_cost_purchase,
                              :batch, :expiration_date, :line_subtotal)
         )
       end
