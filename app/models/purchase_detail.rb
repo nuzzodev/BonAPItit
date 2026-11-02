@@ -4,10 +4,16 @@ class PurchaseDetail < ApplicationRecord
   belongs_to :measure, inverse_of: :purchase_details
 
   after_create :create_ingredient_price_history
+  before_destroy :prevent_destroy, prepend: true
 
   validates :quantity, :base_quantity, presence: true, numericality: { greater_than: 0 }
   validates :unit_cost_purchase, :unit_cost_base,
             presence: true, numericality: { greater_than_or_equal_to: 0 }
+  validate :purchase_must_be_kept, on: :create
+  validate :measure_must_match_ingredient_base_measure_type, on: :create
+  validate :base_quantity_must_match_measure, on: :create
+  validate :unit_cost_base_must_match_measure, on: :create
+  validate :cannot_be_modified, on: :update
 
   private
 
@@ -19,5 +25,49 @@ class PurchaseDetail < ApplicationRecord
       origin: "purchase",
       reference_id: id
     )
+  end
+
+  def purchase_must_be_kept
+    errors.add(:purchase, "está anulada") if purchase&.discarded?
+  end
+
+  def measure_must_match_ingredient_base_measure_type
+    return if measure.nil? || ingredient&.base_measure.nil?
+    return if measure.type == ingredient.base_measure.type
+
+    errors.add(:measure, "debe ser del mismo tipo que la medida base del ingrediente")
+  end
+
+  def base_quantity_must_match_measure
+    return if measure.nil? || quantity.nil? || base_quantity.nil?
+
+    factor = measure.factor_base.to_d
+    return unless factor.positive?
+
+    expected = (quantity.to_d * factor).round(6)
+    return if base_quantity.to_d.round(6) == expected
+
+    errors.add(:base_quantity, "debe ser igual a la cantidad por el factor de la medida")
+  end
+
+  def unit_cost_base_must_match_measure
+    return if measure.nil? || unit_cost_purchase.nil? || unit_cost_base.nil?
+
+    factor = measure.factor_base.to_d
+    return unless factor.positive?
+
+    expected = (unit_cost_purchase.to_d / factor).round(6)
+    return if unit_cost_base.to_d.round(6) == expected
+
+    errors.add(:unit_cost_base, "debe ser igual al costo unitario de compra dividido por el factor")
+  end
+
+  def cannot_be_modified
+    errors.add(:base, "los detalles de compra no se pueden editar; anule la compra y regístrela nuevamente")
+  end
+
+  def prevent_destroy
+    errors.add(:base, "los detalles de compra no se pueden eliminar; anule la compra")
+    throw :abort
   end
 end

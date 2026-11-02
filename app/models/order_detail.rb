@@ -1,9 +1,17 @@
 class OrderDetail < ApplicationRecord
+  STOCK_CONSUMED_STATUSES = %w[in_preparation served].freeze
+
   belongs_to :order, inverse_of: :order_details
   belongs_to :dish, optional: true, inverse_of: :order_details
   belongs_to :combo, optional: true, inverse_of: :order_details
 
+  attr_accessor :stock_consumed
+
   before_validation :calculate_amounts
+  before_destroy :prevent_changes_on_locked_record, prepend: true
+
+  after_save_commit :recalculate_affected_order_totals
+  after_destroy_commit :recalculate_order_total
 
   validates :quantity, presence: true, numericality: { only_integer: true, greater_than: 0 }
   validates :unit_price, :subtotal,
@@ -12,12 +20,17 @@ class OrderDetail < ApplicationRecord
   validate :dish_xor_combo
   validate :source_must_be_kept, if: :source_reference_changed?
   validate :subtotal_equals_unit_price_times_quantity
+  validate :order_must_accept_changes
+  validate :preparation_must_consume_stock, on: :update
 
   private
 
   def calculate_amounts
-    source = dish || combo
-    self.unit_price = source.sale_price if source
+    if new_record? || will_save_change_to_dish_id? || will_save_change_to_combo_id?
+      source = dish || combo
+      self.unit_price = source.sale_price if source
+    end
+
     self.subtotal = unit_price.to_d * quantity.to_i
   end
 
@@ -40,5 +53,61 @@ class OrderDetail < ApplicationRecord
     return if dish_id.present? ^ combo_id.present?
 
     errors.add(:base, "debe indicar exactamente un platillo o un combo")
+  end
+
+  def order_must_accept_changes
+    if locked_order?
+      errors.add(:base, "no se pueden modificar detalles de una orden pagada, cerrada o cancelada")
+    elsif detail_changes_locked? && !allowed_status_progression?
+      errors.add(:base, "el detalle ya está en preparación y no se puede modificar")
+    end
+  end
+
+  def preparation_must_consume_stock
+    return unless will_save_change_to_status? && status == "in_preparation"
+    return if stock_consumed
+
+    errors.add(:status, "debe marcarse a través del servicio de preparación")
+  end
+
+  def prevent_changes_on_locked_record
+    return unless locked_order? || detail_changes_locked?
+
+    errors.add(:base, "no se puede eliminar un detalle de una orden bloqueada o ya preparada")
+    throw :abort
+  end
+
+  def detail_changes_locked?
+    persisted? && STOCK_CONSUMED_STATUSES.include?(status_was)
+  end
+
+  def allowed_status_progression?
+    return false if (changed - [ "status" ]).any?
+    return true unless will_save_change_to_status?
+
+    status_was == "in_preparation" && status == "served"
+  end
+
+  def locked_order?
+    affected_order_ids = [ order_id ]
+    affected_order_ids << order_id_was if persisted? && will_save_change_to_order_id?
+
+    Order.where(id: affected_order_ids.compact.uniq, status: Order::LOCKED_STATUSES).exists?
+  end
+
+  def recalculate_affected_order_totals
+    order_ids = [ order_id ]
+    previous_order_id = saved_change_to_order_id&.first
+    order_ids << previous_order_id if previous_order_id
+
+    recalculate_order_totals(order_ids)
+  end
+
+  def recalculate_order_total
+    recalculate_order_totals([ order_id ])
+  end
+
+  def recalculate_order_totals(order_ids)
+    Order.where(id: order_ids.compact.uniq).find_each(&:recalculate_totals!)
   end
 end
