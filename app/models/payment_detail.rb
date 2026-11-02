@@ -1,8 +1,37 @@
 class PaymentDetail < ApplicationRecord
+  belongs_to :payment, inverse_of: :payment_details
   belongs_to :payment_type, inverse_of: :payment_details
-  belongs_to :order, inverse_of: :payment_details
-  belongs_to :created_by, class_name: "User", optional: true, inverse_of: :payment_details
 
   validates :amount, presence: true, numericality: { greater_than: 0 }
-  validates :date, presence: true
+  validates :reference,
+            uniqueness: { scope: [ :payment_id, :payment_type_id ] },
+            allow_blank: true
+  validate :payment_details_must_match_payment_total
+  validate :payment_details_must_match_order_total
+
+  private
+
+  def payment_details_must_match_payment_total
+    return if payment.nil?
+
+    details_total = payment.payment_details.reject(&:marked_for_destruction?).sum { |detail| detail.amount.to_d }
+    return if details_total == payment.total.to_d
+
+    errors.add(:base, "la suma de los detalles de pago debe ser igual al total del pago")
+  end
+
+  def payment_details_must_match_order_total
+    return if payment.nil? || payment.order.nil? || payment.order.new_record?
+
+    order = payment.order
+    other_details_total = PaymentDetail.joins(:payment)
+                                       .where(payments: { order_id: order.id })
+                                       .where.not(payment_id: payment.id)
+                                       .sum(:amount).to_d
+    details_total = payment.payment_details.reject(&:marked_for_destruction?).sum { |detail| detail.amount.to_d }
+
+    return if other_details_total + details_total == order.total.to_d
+
+    errors.add(:base, "la suma de los detalles de pago debe ser igual al total de la orden")
+  end
 end

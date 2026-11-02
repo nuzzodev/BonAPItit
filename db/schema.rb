@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_02_143020) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_02_150010) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -227,16 +227,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_143020) do
 
   create_table "payment_details", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "payment_type_id", null: false
-    t.uuid "order_id", null: false
     t.decimal "amount", precision: 14, scale: 2, null: false
     t.string "reference"
-    t.datetime "date", default: -> { "CURRENT_TIMESTAMP" }, null: false
-    t.uuid "created_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["created_by_id"], name: "index_payment_details_on_created_by_id"
-    t.index ["date"], name: "index_payment_details_on_date"
-    t.index ["order_id"], name: "index_payment_details_on_order_id"
+    t.uuid "payment_id", null: false
+    t.index ["payment_id", "payment_type_id", "reference"], name: "index_payment_details_on_payment_type_and_reference", unique: true, where: "((reference IS NOT NULL) AND ((reference)::text <> ''::text))"
+    t.index ["payment_id"], name: "index_payment_details_on_payment_id"
     t.index ["payment_type_id"], name: "index_payment_details_on_payment_type_id"
     t.check_constraint "amount > 0::numeric", name: "payment_details_amount_positive"
   end
@@ -248,6 +245,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_143020) do
     t.datetime "updated_at", null: false
     t.index ["discarded_at"], name: "index_payment_types_on_discarded_at"
     t.index ["name"], name: "index_payment_types_on_name", unique: true, where: "(discarded_at IS NULL)"
+  end
+
+  create_table "payments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "order_id", null: false
+    t.decimal "total", precision: 14, scale: 2, null: false
+    t.datetime "date", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.uuid "created_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_payments_on_created_by_id"
+    t.index ["date"], name: "index_payments_on_date"
+    t.index ["order_id"], name: "index_payments_on_order_id"
   end
 
   create_table "purchase_details", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -455,9 +464,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_143020) do
   add_foreign_key "order_details", "orders"
   add_foreign_key "orders", "customers"
   add_foreign_key "orders", "users"
-  add_foreign_key "payment_details", "orders"
   add_foreign_key "payment_details", "payment_types"
-  add_foreign_key "payment_details", "users", column: "created_by_id"
+  add_foreign_key "payment_details", "payments"
+  add_foreign_key "payments", "orders"
+  add_foreign_key "payments", "users", column: "created_by_id"
   add_foreign_key "purchase_details", "dishes"
   add_foreign_key "purchase_details", "ingredients"
   add_foreign_key "purchase_details", "measures"
