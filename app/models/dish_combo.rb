@@ -7,8 +7,17 @@ class DishCombo < ApplicationRecord
 
   validates :quantity, presence: true, numericality: { only_integer: true, greater_than: 0 }
   validates :combo_id, uniqueness: { scope: :dish_id }
+  validate :dish_must_be_kept, if: :dish_reference_changed?
 
   private
+
+  def dish_reference_changed?
+    new_record? || will_save_change_to_dish_id?
+  end
+
+  def dish_must_be_kept
+    errors.add(:dish, "está descartado") if dish&.discarded?
+  end
 
   def recalculate_affected_combo_total_costs
     combo_ids = [ combo_id ]

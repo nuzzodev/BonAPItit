@@ -10,6 +10,7 @@ class OrderDetail < ApplicationRecord
             presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :status, length: { maximum: 30 }
   validate :dish_xor_combo
+  validate :source_must_be_kept, if: :source_reference_changed?
   validate :subtotal_equals_unit_price_times_quantity
 
   private
@@ -18,6 +19,15 @@ class OrderDetail < ApplicationRecord
     source = dish || combo
     self.unit_price = source.sale_price if source
     self.subtotal = unit_price.to_d * quantity.to_i
+  end
+
+  def source_reference_changed?
+    new_record? || will_save_change_to_dish_id? || will_save_change_to_combo_id?
+  end
+
+  def source_must_be_kept
+    errors.add(:dish, "está descartado") if dish&.discarded?
+    errors.add(:combo, "está descartado") if combo&.discarded?
   end
 
   def subtotal_equals_unit_price_times_quantity
