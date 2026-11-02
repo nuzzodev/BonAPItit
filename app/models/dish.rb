@@ -11,6 +11,9 @@ class Dish < ApplicationRecord
   has_many :ingredients, through: :dish_ingredients
   has_many :order_details, inverse_of: :dish
   has_many :sale_price_histories, inverse_of: :dish
+  has_many :purchase_details, inverse_of: :dish
+  has_many :stock_movements, inverse_of: :dish
+  has_many :wastes, inverse_of: :dish
 
   after_update_commit :recalculate_combos_total_cost, if: :cost_or_discard_changed?
   before_validation :calculate_cost_and_profitability

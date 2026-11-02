@@ -19,7 +19,7 @@ class OrderDetails::StartPreparation < ApplicationService
       lock_dishes!(resale_consumption)
 
       apply_ingredient_consumption!(detail, ingredient_consumption)
-      apply_resale_consumption!(resale_consumption)
+      apply_resale_consumption!(detail, resale_consumption)
 
       detail.stock_consumed = true
       detail.update!(status: "in_preparation")
@@ -95,8 +95,7 @@ class OrderDetails::StartPreparation < ApplicationService
     end
   end
 
-  def apply_resale_consumption!(consumption)
-    # StockMovement está limitado a ingredientes; la salida de reventa solo mueve Dish#stock.
+  def apply_resale_consumption!(detail, consumption)
     consumption.each do |dish_id, quantity|
       deduction = quantity.round(3)
       next if deduction.zero?
@@ -105,7 +104,30 @@ class OrderDetails::StartPreparation < ApplicationService
       raise InsufficientStockError, "stock insuficiente de #{dish.name}" if dish.stock.to_d < deduction
 
       dish.update!(stock: dish.stock.to_d - deduction)
+      create_resale_consumption_movement(detail, dish, deduction)
     end
+  end
+
+  def create_resale_consumption_movement(detail, dish, quantity)
+    unit_cost = dish.cost.to_d
+
+    StockMovement.create!(
+      dish: dish,
+      type: "resale_exit",
+      quantity: -quantity,
+      measure: unit_measure,
+      base_quantity: -quantity,
+      unit_cost_base: unit_cost,
+      value: (quantity * unit_cost).round(2),
+      reference: detail,
+      date: Time.current,
+      created_by: @created_by,
+      notes: "Consumo por preparación (reventa)"
+    )
+  end
+
+  def unit_measure
+    @unit_measure ||= Measure.find_by!(type: "unit", is_base: true)
   end
 
   def create_consumption_movement(detail, ingredient, base_quantity)

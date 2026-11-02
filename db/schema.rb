@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_02_121832) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_02_143020) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -252,7 +252,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_121832) do
 
   create_table "purchase_details", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "purchase_id", null: false
-    t.uuid "ingredient_id", null: false
+    t.uuid "ingredient_id"
     t.decimal "quantity", precision: 12, scale: 3, null: false
     t.uuid "measure_id", null: false
     t.decimal "base_quantity", precision: 18, scale: 6, null: false
@@ -263,10 +263,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_121832) do
     t.date "expiration_date"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "dish_id"
+    t.index ["dish_id"], name: "index_purchase_details_on_dish_id"
     t.index ["ingredient_id"], name: "index_purchase_details_on_ingredient_id"
     t.index ["measure_id"], name: "index_purchase_details_on_measure_id"
     t.index ["purchase_id"], name: "index_purchase_details_on_purchase_id"
     t.check_constraint "base_quantity > 0::numeric", name: "purchase_details_base_quantity_positive"
+    t.check_constraint "ingredient_id IS NOT NULL AND dish_id IS NULL OR ingredient_id IS NULL AND dish_id IS NOT NULL", name: "purchase_details_item_xor"
     t.check_constraint "quantity > 0::numeric", name: "purchase_details_quantity_positive"
     t.check_constraint "unit_cost_base >= 0::numeric", name: "purchase_details_unit_cost_base_non_negative"
     t.check_constraint "unit_cost_purchase >= 0::numeric", name: "purchase_details_unit_cost_purchase_non_negative"
@@ -330,7 +333,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_121832) do
   end
 
   create_table "stock_movements", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "ingredient_id", null: false
+    t.uuid "ingredient_id"
     t.string "type", limit: 40, null: false
     t.decimal "quantity", precision: 12, scale: 3, null: false
     t.uuid "measure_id", null: false
@@ -344,13 +347,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_121832) do
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "dish_id"
     t.index ["created_by_id"], name: "index_stock_movements_on_created_by_id"
     t.index ["date"], name: "index_stock_movements_on_date"
+    t.index ["dish_id", "date"], name: "index_stock_movements_on_dish_id_and_date"
+    t.index ["dish_id"], name: "index_stock_movements_on_dish_id"
     t.index ["ingredient_id", "date"], name: "index_stock_movements_on_ingredient_id_and_date"
     t.index ["ingredient_id"], name: "index_stock_movements_on_ingredient_id"
     t.index ["measure_id"], name: "index_stock_movements_on_measure_id"
     t.index ["reference_type", "reference_id"], name: "index_stock_movements_on_reference_type_and_reference_id"
     t.index ["type"], name: "index_stock_movements_on_type"
+    t.check_constraint "ingredient_id IS NOT NULL AND dish_id IS NULL OR ingredient_id IS NULL AND dish_id IS NOT NULL", name: "stock_movements_item_xor"
     t.check_constraint "type::text = ANY (ARRAY['purchase'::character varying::text, 'sale_consumption'::character varying::text, 'waste'::character varying::text, 'adjustment_positive'::character varying::text, 'adjustment_negative'::character varying::text, 'resale_entry'::character varying::text, 'resale_exit'::character varying::text])", name: "stock_movements_type_valid"
   end
 
@@ -402,7 +409,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_121832) do
   end
 
   create_table "wastes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "ingredient_id", null: false
+    t.uuid "ingredient_id"
     t.datetime "date", null: false
     t.decimal "quantity", precision: 12, scale: 3, null: false
     t.uuid "measure_id", null: false
@@ -417,14 +424,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_121832) do
     t.datetime "discarded_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "dish_id"
     t.index ["approved_by_id"], name: "index_wastes_on_approved_by_id"
     t.index ["date"], name: "index_wastes_on_date"
     t.index ["discarded_at"], name: "index_wastes_on_discarded_at"
+    t.index ["dish_id"], name: "index_wastes_on_dish_id"
     t.index ["ingredient_id"], name: "index_wastes_on_ingredient_id"
     t.index ["measure_id"], name: "index_wastes_on_measure_id"
     t.index ["reported_by_id"], name: "index_wastes_on_reported_by_id"
     t.index ["status"], name: "index_wastes_on_status"
     t.check_constraint "base_quantity > 0::numeric", name: "wastes_base_quantity_positive"
+    t.check_constraint "ingredient_id IS NOT NULL AND dish_id IS NULL OR ingredient_id IS NULL AND dish_id IS NOT NULL", name: "wastes_item_xor"
     t.check_constraint "quantity > 0::numeric", name: "wastes_quantity_positive"
     t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'approved'::character varying::text, 'rejected'::character varying::text])", name: "wastes_status_valid"
     t.check_constraint "type::text = ANY (ARRAY['production'::character varying::text, 'expiration'::character varying::text, 'shortage'::character varying::text, 'adjustment'::character varying::text])", name: "wastes_type_valid"
@@ -448,6 +458,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_121832) do
   add_foreign_key "payment_details", "orders"
   add_foreign_key "payment_details", "payment_types"
   add_foreign_key "payment_details", "users", column: "created_by_id"
+  add_foreign_key "purchase_details", "dishes"
   add_foreign_key "purchase_details", "ingredients"
   add_foreign_key "purchase_details", "measures"
   add_foreign_key "purchase_details", "purchases"
@@ -456,10 +467,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_121832) do
   add_foreign_key "sale_price_histories", "combos"
   add_foreign_key "sale_price_histories", "dishes"
   add_foreign_key "sale_price_histories", "users", column: "changed_by_id"
+  add_foreign_key "stock_movements", "dishes"
   add_foreign_key "stock_movements", "ingredients"
   add_foreign_key "stock_movements", "measures"
   add_foreign_key "stock_movements", "users", column: "created_by_id"
   add_foreign_key "users", "roles"
+  add_foreign_key "wastes", "dishes"
   add_foreign_key "wastes", "ingredients"
   add_foreign_key "wastes", "measures"
   add_foreign_key "wastes", "users", column: "approved_by_id"
