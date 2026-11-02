@@ -6,7 +6,8 @@ class Order < ApplicationRecord
   belongs_to :user, inverse_of: :orders
 
   has_many :order_details, inverse_of: :order
-  has_many :payment_details, inverse_of: :order
+  has_many :payments, inverse_of: :order
+  has_many :payment_details, through: :payments
 
   before_validation :calculate_totals
 
