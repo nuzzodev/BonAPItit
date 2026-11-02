@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_30_155557) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_02_121832) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -276,8 +276,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_155557) do
     t.string "invoice_number"
     t.date "date", null: false
     t.uuid "supplier_id", null: false
-    t.string "status", limit: 30, default: "draft", null: false
-    t.datetime "received_at"
     t.decimal "subtotal", precision: 14, scale: 2
     t.decimal "tax", precision: 14, scale: 2
     t.decimal "total", precision: 14, scale: 2
@@ -290,10 +288,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_155557) do
     t.index ["discarded_at"], name: "index_purchases_on_discarded_at"
     t.index ["invoice_number"], name: "index_purchases_on_invoice_number"
     t.index ["payment_type_id"], name: "index_purchases_on_payment_type_id"
-    t.index ["status"], name: "index_purchases_on_status"
     t.index ["supplier_id", "invoice_number"], name: "purchases_supplier_invoice_unique", unique: true, where: "((invoice_number IS NOT NULL) AND (discarded_at IS NULL))"
     t.index ["supplier_id"], name: "index_purchases_on_supplier_id"
-    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying::text, 'received'::character varying::text, 'cancelled'::character varying::text])", name: "purchases_status_valid"
   end
 
   create_table "roles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

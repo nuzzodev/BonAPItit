@@ -13,14 +13,49 @@ class Dish < ApplicationRecord
   has_many :sale_price_histories, inverse_of: :dish
 
   after_update_commit :recalculate_combos_total_cost, if: :cost_or_discard_changed?
+  before_validation :calculate_cost_and_profitability
 
   validates :name, presence: true, uniqueness: { conditions: -> { where(discarded_at: nil) } }
   validates :type, presence: true, length: { maximum: 20 }, inclusion: { in: TYPES }
   validates :sale_price, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :cost, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validate :stock_consistency_by_type
+  validate :type_cannot_change, on: :update
+
+  def recalculate_cost!
+    return unless type == "recipe"
+
+    calculate_cost
+    calculate_profitability
+    save!
+  end
 
   private
+
+  def calculate_cost_and_profitability
+    calculate_cost if type == "recipe"
+    calculate_profitability
+  end
+
+  def calculate_cost
+    self.cost = dish_ingredients.reject(&:marked_for_destruction?)
+                            .sum(&:calculated_cost)
+                            .round(2)
+  end
+
+  def calculate_profitability
+    self.profitability = if sale_price.to_d.zero?
+      0.to_d
+    else
+      ((sale_price.to_d - cost.to_d) / sale_price.to_d).round(4)
+    end
+  end
+
+  def type_cannot_change
+    return unless persisted? && will_save_change_to_type?
+
+    errors.add(:type, "no puede cambiarse después de crear el platillo")
+  end
 
   def cost_or_discard_changed?
     saved_change_to_cost? || saved_change_to_discarded_at?

@@ -10,7 +10,27 @@ class Ingredient < ApplicationRecord
   has_many :stock_movements, inverse_of: :ingredient
   has_many :wastes, inverse_of: :ingredient
 
+  after_update_commit :recalculate_dishes_costs, if: :cost_affecting_change?
+
   validates :name, presence: true, uniqueness: { conditions: -> { where(discarded_at: nil) } }
   validates :stock, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :perishable, inclusion: { in: [ true, false ] }
+
+  def current_base_price
+    ingredient_price_histories.order(created_at: :desc).pick(:base_price)
+  end
+
+  private
+
+  def cost_affecting_change?
+    saved_change_to_discarded_at? || saved_change_to_base_measure_id?
+  end
+
+  def recalculate_dishes_costs
+    Dish.joins(:dish_ingredients)
+        .where(dish_ingredients: { ingredient_id: id })
+        .where(type: "recipe")
+        .distinct
+        .find_each(&:recalculate_cost!)
+  end
 end
