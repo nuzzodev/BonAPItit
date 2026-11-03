@@ -1,6 +1,6 @@
 class Order < ApplicationRecord
-  STATUSES = %w[open in_preparation served paid closed cancelled].freeze
-  LOCKED_STATUSES = %w[paid closed cancelled].freeze
+  STATUSES = %w[open in_preparation ready served paid cancelled].freeze
+  LOCKED_STATUSES = %w[paid cancelled].freeze
 
   belongs_to :customer, optional: true, inverse_of: :orders
   belongs_to :user, inverse_of: :orders
@@ -30,6 +30,9 @@ class Order < ApplicationRecord
   private
 
   def calculate_totals
+    # subtotal se recalcula siempre desde los detalles no cancelados.
+    # tax y tip NO se calculan aquí: tax se aplica exclusivamente en Orders::Pay
+    # a partir de settings.tax_rate; tip es manual (input del cajero en Orders::Pay).
     self.subtotal = order_details.reject(&:marked_for_destruction?)
                                .reject { |detail| detail.status == "cancelled" }
                                .sum { |detail| detail.subtotal.to_d }

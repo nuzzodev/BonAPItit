@@ -1,5 +1,6 @@
 class OrderDetail < ApplicationRecord
-  STOCK_CONSUMED_STATUSES = %w[in_preparation served].freeze
+  STATUSES = %w[pending in_preparation ready served cancelled].freeze
+  STOCK_CONSUMED_STATUSES = %w[in_preparation ready served].freeze
 
   belongs_to :order, inverse_of: :order_details
   belongs_to :dish, optional: true, inverse_of: :order_details
@@ -16,12 +17,13 @@ class OrderDetail < ApplicationRecord
   validates :quantity, presence: true, numericality: { only_integer: true, greater_than: 0 }
   validates :unit_price, :subtotal,
             presence: true, numericality: { greater_than_or_equal_to: 0 }
-  validates :status, length: { maximum: 30 }
+  validates :status, presence: true, length: { maximum: 30 }, inclusion: { in: STATUSES }
   validate :dish_xor_combo
   validate :source_must_be_kept, if: :source_reference_changed?
   validate :subtotal_equals_unit_price_times_quantity
   validate :order_must_accept_changes
   validate :preparation_must_consume_stock, on: :update
+  validate :cancelled_only_from_pending, if: :will_save_change_to_status?
 
   private
 
@@ -85,7 +87,12 @@ class OrderDetail < ApplicationRecord
     return false if (changed - [ "status" ]).any?
     return true unless will_save_change_to_status?
 
-    status_was == "in_preparation" && status == "served"
+    allowed = [
+      %w[in_preparation ready],
+      %w[ready served],
+      %w[in_preparation served] # salto permitido por operativa relajada
+    ]
+    allowed.include?([ status_was, status ])
   end
 
   def locked_order?
@@ -109,5 +116,14 @@ class OrderDetail < ApplicationRecord
 
   def recalculate_order_totals(order_ids)
     Order.where(id: order_ids.compact.uniq).find_each(&:recalculate_totals!)
+  end
+
+  def cancelled_only_from_pending
+    return unless status == "cancelled"
+
+    previous_status = status_was || "pending"
+    return if previous_status == "pending"
+
+    errors.add(:status, "solo se puede cancelar desde pendiente")
   end
 end

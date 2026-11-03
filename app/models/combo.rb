@@ -1,5 +1,6 @@
 class Combo < ApplicationRecord
   include Discard::Model
+  audited
 
   has_many :dish_combos, inverse_of: :combo
   has_many :dishes, through: :dish_combos

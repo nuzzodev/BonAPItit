@@ -23,6 +23,9 @@ class OrderDetails::StartPreparation < ApplicationService
 
       detail.stock_consumed = true
       detail.update!(status: "in_preparation")
+
+      transition_order_to_in_preparation!(detail.order)
+
       detail
     end
   end
@@ -148,5 +151,11 @@ class OrderDetails::StartPreparation < ApplicationService
       created_by: @created_by,
       notes: "Consumo por preparación"
     )
+  end
+
+  def transition_order_to_in_preparation!(order)
+    return unless order.status == "open"
+
+    order.update!(status: "in_preparation")
   end
 end

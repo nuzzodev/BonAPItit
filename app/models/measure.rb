@@ -1,4 +1,6 @@
 class Measure < ApplicationRecord
+  audited
+
   self.inheritance_column = nil
 
   has_many :ingredients, foreign_key: :base_measure_id, inverse_of: :base_measure

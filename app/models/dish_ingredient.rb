@@ -1,4 +1,6 @@
 class DishIngredient < ApplicationRecord
+  audited associated_with: :dish
+
   belongs_to :dish, inverse_of: :dish_ingredients
   belongs_to :ingredient, inverse_of: :dish_ingredients
   belongs_to :measure, inverse_of: :dish_ingredients
