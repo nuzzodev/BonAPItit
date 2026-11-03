@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || Setting.find_by(key: "restaurant_name")&.value || "BonAPItit" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="bg-body-tertiary d-flex align-items-center min-vh-100">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5 col-xl-4">
+          <div class="text-center mb-4">
+            <h2 class="fw-bold">
+              <%= Setting.find_by(key: "restaurant_name")&.value || "BonAPItit" %>
+            </h2>
+          </div>
+
+          <div class="card shadow-sm">
+            <div class="card-body p-4">
+              <%= render "shared/flash" %>
+              <%= yield %>
+            </div>
+          </div>
+
+          <div class="text-center mt-3">
+            <%= yield :devise_links %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
