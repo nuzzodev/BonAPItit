@@ -1,0 +1,60 @@
+<%= form_with model: combo, local: true, class: "row g-3" do |f| %>
+  <% if combo.errors.any? %>
+    <div class="col-12">
+      <div class="alert alert-danger">
+        <ul class="mb-0">
+          <% combo.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %>
+        </ul>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="col-md-6">
+    <%= f.label :name, "Nombre", class: "form-label" %>
+    <%= f.text_field :name, class: "form-control", required: true %>
+  </div>
+
+  <div class="col-md-6">
+    <%= f.label :sale_price, "Precio de venta (inicial)", class: "form-label" %>
+    <% if combo.persisted? %>
+      <%= text_field_tag nil, number_to_currency(combo.sale_price), class: "form-control", disabled: true %>
+      <small class="form-text text-muted">Cambia el precio desde "Cambiar precio" en el detalle.</small>
+    <% else %>
+      <%= f.number_field :sale_price, step: "0.01", class: "form-control", required: true %>
+    <% end %>
+  </div>
+
+  <div class="col-12">
+    <%= f.label :notes, "Notas", class: "form-label" %>
+    <%= f.text_area :notes, class: "form-control", rows: 2 %>
+  </div>
+
+  <div class="col-12">
+    <h5 class="border-bottom pb-2 mt-3">Platos del combo</h5>
+    <div id="dish_combos">
+      <%= f.fields_for :dish_combos do |dc| %>
+        <%= render "dish_combo_fields", f: dc %>
+      <% end %>
+    </div>
+    <template id="dish_combo_template">
+      <%= f.fields_for :dish_combos, DishCombo.new, child_index: "NEW" do |dc| %>
+        <%= render "dish_combo_fields", f: dc %>
+      <% end %>
+    </template>
+    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="addDishCombo()">+ Añadir plato</button>
+  </div>
+
+  <div class="col-12 mt-3">
+    <%= f.submit "Guardar", class: "btn btn-primary" %>
+    <%= link_to "Cancelar", combos_path, class: "btn btn-secondary" %>
+  </div>
+<% end %>
+
+<script>
+  function addDishCombo() {
+    const container = document.getElementById("dish_combos");
+    const template = document.getElementById("dish_combo_template");
+    const index = Date.now();
+    container.insertAdjacentHTML("beforeend", template.innerHTML.replace(/NEW/g, index));
+  }
+</script>

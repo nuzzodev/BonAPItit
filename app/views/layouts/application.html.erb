@@ -1,31 +1,91 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "Bon Ap Itit" %></title>
+    <title><%= content_for(:title) || Setting.find_by(key: "restaurant_name")&.value || "BonAPItit" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Bon Ap Itit">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-
     <%= yield :head %>
-
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
-
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-  
-  <h1>  </h1>
-    <%= yield %>
+  <body class="bg-light">
+    <% if user_signed_in? %>
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+          <%= link_to root_path, class: "navbar-brand" do %>
+            <%= Setting.find_by(key: "restaurant_name")&.value || "BonAPItit" %>
+          <% end %>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarMain">
+            <ul class="navbar-nav me-auto">
+              <li class="nav-item"><%= link_to "Dashboard", root_path, class: "nav-link" %></li>
+              <% if can? :read, :kds %>
+                <li class="nav-item"><%= link_to "KDS", kds_path, class: "nav-link" %></li>
+              <% end %>
+              <% if can? :read, Order %>
+                <li class="nav-item"><%= link_to "Órdenes", orders_path, class: "nav-link" %></li>
+              <% end %>
+              <% if can? :read, Customer %>
+                <li class="nav-item"><%= link_to "Clientes", customers_path, class: "nav-link" %></li>
+              <% end %>
+              <% if can? :manage, Ingredient %>
+                <li class="nav-item dropdown">
+                  <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Catálogo</a>
+                  <ul class="dropdown-menu">
+                    <li><%= link_to "Ingredientes", ingredients_path, class: "dropdown-item" %></li>
+                    <li><%= link_to "Medidas", measures_path, class: "dropdown-item" %></li>
+                    <li><%= link_to "Platos", dishes_path, class: "dropdown-item" %></li>
+                    <li><%= link_to "Combos", combos_path, class: "dropdown-item" %></li>
+                  </ul>
+                </li>
+              <% end %>
+              <% if can? :manage, Purchase %>
+                <li class="nav-item"><%= link_to "Compras", purchases_path, class: "nav-link" %></li>
+              <% end %>
+              <% if can? :manage, Waste %>
+                <li class="nav-item"><%= link_to "Mermas", wastes_path, class: "nav-link" %></li>
+              <% elsif can? :create, Waste %>
+                <li class="nav-item"><%= link_to "Mermas", wastes_path, class: "nav-link" %></li>
+              <% end %>
+              <% if can? :manage, User %>
+                <li class="nav-item dropdown">
+                  <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Administración</a>
+                  <ul class="dropdown-menu">
+                    <li><%= link_to "Usuarios", users_path, class: "dropdown-item" %></li>
+                    <li><%= link_to "Roles", roles_path, class: "dropdown-item" %></li>
+                    <li><%= link_to "Settings", settings_path, class: "dropdown-item" %></li>
+                  </ul>
+                </li>
+              <% end %>
+            </ul>
+            <ul class="navbar-nav">
+              <li class="nav-item">
+                <span class="navbar-text me-3">
+                  <%= current_user.name.presence || current_user.email %>
+                  <small class="text-muted">(<%= current_user.role&.name || "Sin rol" %>)</small>
+                </span>
+              </li>
+              <li class="nav-item">
+                <%= button_to "Salir", destroy_user_session_path, method: :delete, class: "btn btn-outline-light btn-sm" %>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+    <% end %>
+
+    <main class="container-fluid py-4">
+      <%= render "shared/flash" %>
+      <%= yield %>
+    </main>
   </body>
 </html>

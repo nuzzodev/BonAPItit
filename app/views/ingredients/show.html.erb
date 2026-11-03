@@ -1,0 +1,13 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0"><%= @ingredient.name %></h1>
+  <%= link_to "Volver", ingredients_path, class: "btn btn-outline-secondary" %>
+</div>
+
+<dl class="row bg-white p-3 rounded shadow-sm">
+  <dt class="col-sm-3">Categoría</dt><dd class="col-sm-9"><%= @ingredient.category %></dd>
+  <dt class="col-sm-3">Medida base</dt><dd class="col-sm-9"><%= @ingredient.base_measure&.name %></dd>
+  <dt class="col-sm-3">Stock</dt><dd class="col-sm-9"><%= number_with_precision(@ingredient.stock, precision: 3) %></dd>
+  <dt class="col-sm-3">Stock mínimo</dt><dd class="col-sm-9"><%= number_with_precision(@ingredient.stock_min, precision: 3) %></dd>
+  <dt class="col-sm-3">Perecedero</dt><dd class="col-sm-9"><%= @ingredient.perishable? ? "Sí" : "No" %></dd>
+  <dt class="col-sm-3">Vida útil (días)</dt><dd class="col-sm-9"><%= @ingredient.shelf_life_days %></dd>
+</dl>

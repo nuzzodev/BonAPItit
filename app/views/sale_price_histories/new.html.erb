@@ -1,0 +1,23 @@
+<div class="mb-3">
+  <h1 class="h3">Cambiar precio — <%= (@dish || @combo).name %></h1>
+</div>
+
+<%= form_with url: sale_price_histories_path, method: :post, local: true, class: "row g-3" do |f| %>
+  <%= hidden_field_tag :dish_id, @dish&.id %>
+  <%= hidden_field_tag :combo_id, @combo&.id %>
+
+  <div class="col-md-4">
+    <label class="form-label">Nuevo precio</label>
+    <%= number_field_tag :new_price, (@dish || @combo).sale_price, step: "0.01", class: "form-control", required: true %>
+  </div>
+
+  <div class="col-md-8">
+    <label class="form-label">Razón</label>
+    <%= text_field_tag :reason, nil, class: "form-control", required: true %>
+  </div>
+
+  <div class="col-12">
+    <%= submit_tag "Actualizar precio", class: "btn btn-warning" %>
+    <%= link_to "Cancelar", (@dish ? dish_path(@dish) : combo_path(@combo)), class: "btn btn-secondary" %>
+  </div>
+<% end %>

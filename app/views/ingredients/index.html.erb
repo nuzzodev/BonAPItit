@@ -1,0 +1,50 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Ingredientes</h1>
+  <%= link_to "Nuevo ingrediente", new_ingredient_path, class: "btn btn-primary" %>
+</div>
+
+<div class="mb-3">
+  <%= form_with url: ingredients_path, method: :get, local: true, class: "d-inline" do |f| %>
+    <div class="form-check form-switch">
+      <%= f.check_box :show_discarded, { checked: @show_discarded, onchange: "this.form.submit()", class: "form-check-input" }, "1", "0" %>
+      <label class="form-check-label">Mostrar descartados</label>
+    </div>
+  <% end %>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover bg-white">
+    <thead class="table-light">
+      <tr>
+        <th>Nombre</th>
+        <th>Categoría</th>
+        <th>Medida base</th>
+        <th>Stock</th>
+        <th>Stock mín.</th>
+        <th>Perecedero</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @ingredients.each do |ingredient| %>
+        <tr class="<%= 'table-secondary' if ingredient.discarded? %>">
+          <td><%= ingredient.name %> <%= discarded_badge(ingredient) %></td>
+          <td><%= ingredient.category %></td>
+          <td><%= ingredient.base_measure&.name %></td>
+          <td><%= number_with_precision(ingredient.stock, precision: 3) %></td>
+          <td><%= number_with_precision(ingredient.stock_min, precision: 3) %></td>
+          <td><%= ingredient.perishable? ? "Sí" : "No" %></td>
+          <td class="text-end">
+            <% if ingredient.discarded? %>
+              <%= button_to "Restaurar", restore_ingredient_path(ingredient), method: :patch, class: "btn btn-sm btn-outline-success" %>
+            <% else %>
+              <%= link_to "Ver", ingredient_path(ingredient), class: "btn btn-sm btn-outline-secondary" %>
+              <%= link_to "Editar", edit_ingredient_path(ingredient), class: "btn btn-sm btn-outline-primary" %>
+              <%= button_to "Descartar", ingredient_path(ingredient), method: :delete, form: { data: { turbo_confirm: "¿Descartar #{ingredient.name}?" } }, class: "btn btn-sm btn-outline-danger" %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

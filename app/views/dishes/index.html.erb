@@ -1,0 +1,52 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Platillos</h1>
+  <%= link_to "Nuevo platillo", new_dish_path, class: "btn btn-primary" %>
+</div>
+
+<div class="mb-3">
+  <%= form_with url: dishes_path, method: :get, local: true, class: "d-inline" do |f| %>
+    <div class="form-check form-switch">
+      <%= f.check_box :show_discarded, { checked: @show_discarded, onchange: "this.form.submit()", class: "form-check-input" }, "1", "0" %>
+      <label class="form-check-label">Mostrar descartados</label>
+    </div>
+  <% end %>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover bg-white">
+    <thead class="table-light">
+      <tr>
+        <th>Nombre</th>
+        <th>Tipo</th>
+        <th>Categoría</th>
+        <th>Precio venta</th>
+        <th>Costo</th>
+        <th>Rentabilidad</th>
+        <th>Stock</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @dishes.each do |dish| %>
+        <tr class="<%= 'table-secondary' if dish.discarded? %>">
+          <td><%= dish.name %> <%= discarded_badge(dish) %></td>
+          <td><%= dish.type %></td>
+          <td><%= dish.category %></td>
+          <td><%= number_to_currency(dish.sale_price) %></td>
+          <td><%= number_to_currency(dish.cost) %></td>
+          <td><%= number_to_percentage(dish.profitability.to_d * 100, precision: 2) if dish.profitability %></td>
+          <td><%= number_with_precision(dish.stock, precision: 3) if dish.stock %></td>
+          <td class="text-end">
+            <% if dish.discarded? %>
+              <%= button_to "Restaurar", restore_dish_path(dish), method: :patch, class: "btn btn-sm btn-outline-success" %>
+            <% else %>
+              <%= link_to "Ver", dish_path(dish), class: "btn btn-sm btn-outline-secondary" %>
+              <%= link_to "Editar", edit_dish_path(dish), class: "btn btn-sm btn-outline-primary" %>
+              <%= button_to "Descartar", dish_path(dish), method: :delete, form: { data: { turbo_confirm: "¿Descartar #{dish.name}?" } }, class: "btn btn-sm btn-outline-danger" %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

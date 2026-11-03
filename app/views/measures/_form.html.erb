@@ -1,0 +1,43 @@
+<%= form_with model: measure, local: true, class: "row g-3" do |f| %>
+  <% if measure.errors.any? %>
+    <div class="col-12">
+      <div class="alert alert-danger">
+        <ul class="mb-0">
+          <% measure.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %>
+        </ul>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="col-md-6">
+    <%= f.label :type, "Tipo", class: "form-label" %>
+    <%= f.text_field :type, class: "form-control", required: true, placeholder: "mass, volume, unit..." %>
+  </div>
+
+  <div class="col-md-6">
+    <%= f.label :name, "Nombre", class: "form-label" %>
+    <%= f.text_field :name, class: "form-control", required: true %>
+  </div>
+
+  <div class="col-md-4">
+    <%= f.label :abbreviation, "Abreviatura", class: "form-label" %>
+    <%= f.text_field :abbreviation, class: "form-control", required: true %>
+  </div>
+
+  <div class="col-md-4">
+    <%= f.label :factor_base, "Factor base", class: "form-label" %>
+    <%= f.number_field :factor_base, step: "0.000001", class: "form-control", required: true %>
+  </div>
+
+  <div class="col-md-4">
+    <div class="form-check mt-4">
+      <%= f.check_box :is_base, class: "form-check-input" %>
+      <%= f.label :is_base, "¿Es la base del tipo?", class: "form-check-label" %>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <%= f.submit "Guardar", class: "btn btn-primary" %>
+    <%= link_to "Cancelar", measures_path, class: "btn btn-secondary" %>
+  </div>
+<% end %>
