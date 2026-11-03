@@ -1,8 +1,8 @@
 class ApplicationController < ActionController::Base
   allow_browser versions: :modern
 
-  before_action :authenticate_user!
-  before_action :set_current_user
+  before_action :authenticate_user!, unless: :devise_controller?
+  before_action :set_current_user,    unless: :devise_controller?
 
   rescue_from CanCan::AccessDenied do |exception|
     respond_to do |format|
@@ -15,11 +15,6 @@ class ApplicationController < ActionController::Base
 
   private
 
-  def yield_pct_from_display(value)
-    return 1.to_d if value.blank?
-    (value.to_d / 100).round(4)
-  end
-
   def set_current_user
     Current.user = current_user
   end
@@ -30,5 +25,10 @@ class ApplicationController < ActionController::Base
 
   def current_ability
     @current_ability ||= Ability.new(current_user)
+  end
+
+  def yield_pct_from_display(value)
+    return 1.to_d if value.blank?
+    (value.to_d / 100).round(4)
   end
 end

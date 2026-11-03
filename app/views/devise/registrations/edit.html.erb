@@ -1,0 +1,46 @@
+<h4 class="mb-4 text-center">Mi cuenta</h4>
+
+<%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, class: "row g-3" }) do |f| %>
+  <%= render "devise/shared/error_messages", resource: resource %>
+
+  <div class="col-12">
+    <%= f.label :email, "Correo electrónico", class: "form-label" %>
+    <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-control", required: true %>
+  </div>
+
+  <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
+    <div class="col-12">
+      <div class="alert alert-info mb-0">
+        Esperando confirmación de: <strong><%= resource.unconfirmed_email %></strong>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="col-12">
+    <%= f.label :password, "Nueva contraseña", class: "form-label" %>
+    <%= f.password_field :password, autocomplete: "new-password", class: "form-control" %>
+    <small class="form-text text-muted">Déjalo en blanco si no quieres cambiarla.</small>
+  </div>
+
+  <div class="col-12">
+    <%= f.label :password_confirmation, "Confirmar contraseña", class: "form-label" %>
+    <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-control" %>
+  </div>
+
+  <div class="col-12">
+    <%= f.label :current_password, "Contraseña actual", class: "form-label" %>
+    <%= f.password_field :current_password, autocomplete: "current-password", class: "form-control", required: true %>
+    <small class="form-text text-muted">Necesaria para confirmar cambios.</small>
+  </div>
+
+  <div class="col-12 d-grid">
+    <%= f.submit "Actualizar", class: "btn btn-primary" %>
+  </div>
+<% end %>
+
+<div class="mt-4">
+  <h6>¿Deseas cancelar tu cuenta?</h6>
+  <%= button_to "Cancelar mi cuenta", registration_path(resource_name), method: :delete, form: { data: { turbo_confirm: "¿Estás seguro?" } }, class: "btn btn-outline-danger btn-sm" %>
+</div>
+
+<%= link_to "Volver", :back, class: "btn btn-link btn-sm mt-3" %>
