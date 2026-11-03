@@ -1,9 +1,34 @@
 class ApplicationController < ActionController::Base
   allow_browser versions: :modern
 
+  before_action :authenticate_user!
+  before_action :set_current_user
+
+  rescue_from CanCan::AccessDenied do |exception|
+    respond_to do |format|
+      format.html { redirect_to root_path, alert: "No tienes permiso para acceder a esta sección." }
+      format.json { head :forbidden }
+    end
+  end
+
+  helper_method :current_ability
+
   private
+
+  def yield_pct_from_display(value)
+    return 1.to_d if value.blank?
+    (value.to_d / 100).round(4)
+  end
+
+  def set_current_user
+    Current.user = current_user
+  end
 
   def current_user
     Current.user ||= super
+  end
+
+  def current_ability
+    @current_ability ||= Ability.new(current_user)
   end
 end

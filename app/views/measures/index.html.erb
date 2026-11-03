@@ -1,0 +1,33 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Medidas</h1>
+  <%= link_to "Nueva medida", new_measure_path, class: "btn btn-primary" %>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover bg-white">
+    <thead class="table-light">
+      <tr>
+        <th>Tipo</th>
+        <th>Nombre</th>
+        <th>Abreviatura</th>
+        <th>Factor base</th>
+        <th>¿Base?</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @measures.each do |measure| %>
+        <tr>
+          <td><%= measure.type %></td>
+          <td><%= measure.name %></td>
+          <td><%= measure.abbreviation %></td>
+          <td><%= number_with_precision(measure.factor_base, precision: 6) %></td>
+          <td><%= measure.is_base? ? "Sí" : "" %></td>
+          <td class="text-end">
+            <%= link_to "Editar", edit_measure_path(measure), class: "btn btn-sm btn-outline-primary" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

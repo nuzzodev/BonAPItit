@@ -1,0 +1,18 @@
+<div class="row g-2 mb-2 dish-ingredient-row">
+  <div class="col-md-4">
+    <%= f.collection_select :ingredient_id, Ingredient.kept.order(:name), :id, :name, { prompt: "Ingrediente" }, { class: "form-select form-select-sm" } %>
+  </div>
+  <div class="col-md-2">
+    <%= f.collection_select :measure_id, Measure.order(:type, :name), :id, :name, { prompt: "Medida" }, { class: "form-select form-select-sm" } %>
+  </div>
+  <div class="col-md-2">
+    <%= f.number_field :usable_quantity, step: "0.001", class: "form-control form-control-sm", placeholder: "Cantidad" %>
+  </div>
+  <div class="col-md-2">
+    <%= f.number_field :yield_pct, step: "0.01", value: yield_pct_to_display(f.object.yield_pct || 1), class: "form-control form-control-sm", placeholder: "Yield %" %>
+  </div>
+  <div class="col-md-1">
+    <%= f.hidden_field :_destroy %>
+    <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.dish-ingredient-row').querySelector('input[name*= _destroy]').value='1'; this.closest('.dish-ingredient-row').style.display='none';">×</button>
+  </div>
+</div>

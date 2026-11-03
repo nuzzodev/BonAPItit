@@ -1,0 +1,35 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0"><%= @dish.name %></h1>
+  <div>
+    <%= link_to "Cambiar precio", new_sale_price_history_path(dish_id: @dish.id), class: "btn btn-outline-warning" %>
+    <%= link_to "Volver", dishes_path, class: "btn btn-outline-secondary" %>
+  </div>
+</div>
+
+<dl class="row bg-white p-3 rounded shadow-sm">
+  <dt class="col-sm-3">Tipo</dt><dd class="col-sm-9"><%= @dish.type %></dd>
+  <dt class="col-sm-3">Categoría</dt><dd class="col-sm-9"><%= @dish.category %></dd>
+  <dt class="col-sm-3">Precio venta</dt><dd class="col-sm-9"><%= number_to_currency(@dish.sale_price) %></dd>
+  <dt class="col-sm-3">Costo</dt><dd class="col-sm-9"><%= number_to_currency(@dish.cost) %></dd>
+  <dt class="col-sm-3">Rentabilidad</dt><dd class="col-sm-9"><%= number_to_percentage(@dish.profitability.to_d * 100, precision: 2) if @dish.profitability %></dd>
+  <dt class="col-sm-3">Stock</dt><dd class="col-sm-9"><%= @dish.stock %></dd>
+  <dt class="col-sm-3">Notas</dt><dd class="col-sm-9"><%= @dish.notes %></dd>
+</dl>
+
+<% if @dish.dish_ingredients.any? %>
+  <h5 class="mt-4">Receta</h5>
+  <table class="table table-sm bg-white">
+    <thead class="table-light"><tr><th>Ingrediente</th><th>Medida</th><th>Cantidad</th><th>Yield</th><th>Costo</th></tr></thead>
+    <tbody>
+      <% @dish.dish_ingredients.includes(:ingredient, :measure).each do |di| %>
+        <tr>
+          <td><%= di.ingredient.name %></td>
+          <td><%= di.measure.name %></td>
+          <td><%= number_with_precision(di.usable_quantity, precision: 3) %></td>
+          <td><%= number_to_percentage(di.yield_pct.to_d * 100, precision: 2) %></td>
+          <td><%= number_to_currency(di.calculated_cost) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

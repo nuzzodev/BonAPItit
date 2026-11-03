@@ -1,0 +1,29 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0"><%= @combo.name %></h1>
+  <div>
+    <%= link_to "Cambiar precio", new_sale_price_history_path(combo_id: @combo.id), class: "btn btn-outline-warning" %>
+    <%= link_to "Volver", combos_path, class: "btn btn-outline-secondary" %>
+  </div>
+</div>
+
+<dl class="row bg-white p-3 rounded shadow-sm">
+  <dt class="col-sm-3">Precio venta</dt><dd class="col-sm-9"><%= number_to_currency(@combo.sale_price) %></dd>
+  <dt class="col-sm-3">Costo total</dt><dd class="col-sm-9"><%= number_to_currency(@combo.total_cost) %></dd>
+  <dt class="col-sm-3">Rentabilidad</dt><dd class="col-sm-9"><%= number_to_percentage(((@combo.sale_price - @combo.total_cost.to_d) / @combo.sale_price) * 100, precision: 2) if @combo.sale_price.to_d > 0 %></dd>
+  <dt class="col-sm-3">Notas</dt><dd class="col-sm-9"><%= @combo.notes %></dd>
+</dl>
+
+<h5 class="mt-4">Platos del combo</h5>
+<table class="table table-sm bg-white">
+  <thead class="table-light"><tr><th>Plato</th><th>Cantidad</th><th>Costo unitario</th><th>Subtotal</th></tr></thead>
+  <tbody>
+    <% @combo.dish_combos.includes(:dish).each do |dc| %>
+      <tr>
+        <td><%= dc.dish.name %></td>
+        <td><%= dc.quantity %></td>
+        <td><%= number_to_currency(dc.dish.cost) %></td>
+        <td><%= number_to_currency(dc.dish.cost.to_d * dc.quantity) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
