@@ -1,5 +1,6 @@
 class Role < ApplicationRecord
   include Discard::Model
+  audited
 
   has_many :users, inverse_of: :role
 

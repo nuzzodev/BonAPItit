@@ -1,4 +1,6 @@
 class DishCombo < ApplicationRecord
+  audited associated_with: :combo
+
   belongs_to :dish, inverse_of: :dish_combos
   belongs_to :combo, inverse_of: :dish_combos
 

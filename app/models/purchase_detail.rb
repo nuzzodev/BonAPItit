@@ -24,6 +24,9 @@ class PurchaseDetail < ApplicationRecord
   def create_ingredient_price_history
     return if ingredient.nil?
 
+    current_price = ingredient.current_base_price
+    return if current_price.present? && current_price.to_d == unit_cost_base.to_d
+
     IngredientPriceHistory.create!(
       ingredient: ingredient,
       base_price: unit_cost_base,

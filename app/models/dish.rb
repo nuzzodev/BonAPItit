@@ -1,5 +1,6 @@
 class Dish < ApplicationRecord
   include Discard::Model
+  audited associated_with: :combos
 
   self.inheritance_column = nil
 

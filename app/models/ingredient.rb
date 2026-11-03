@@ -1,5 +1,6 @@
 class Ingredient < ApplicationRecord
   include Discard::Model
+  audited
 
   belongs_to :base_measure, class_name: "Measure", inverse_of: :ingredients
 
@@ -17,7 +18,9 @@ class Ingredient < ApplicationRecord
   validates :perishable, inclusion: { in: [ true, false ] }
 
   def current_base_price
-    ingredient_price_histories.order(created_at: :desc).pick(:base_price)
+    ingredient_price_histories
+      .order(effective_date: :desc, created_at: :desc)
+      .pick(:base_price)
   end
 
   private
