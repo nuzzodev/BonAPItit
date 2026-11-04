@@ -1,0 +1,41 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0"><%= @customer.full_name %></h1>
+  <div>
+    <% if can? :update, @customer %>
+      <%= link_to "Editar", edit_customer_path(@customer), class: "btn btn-outline-primary" %>
+    <% end %>
+    <%= link_to "Volver", customers_path, class: "btn btn-outline-secondary" %>
+  </div>
+</div>
+
+<dl class="row bg-white p-3 rounded shadow-sm">
+  <dt class="col-sm-3">Documento</dt><dd class="col-sm-9"><%= @customer.document_number %></dd>
+  <dt class="col-sm-3">Nombre</dt><dd class="col-sm-9"><%= @customer.full_name %></dd>
+  <dt class="col-sm-3">Teléfono</dt><dd class="col-sm-9"><%= @customer.phone %></dd>
+  <dt class="col-sm-3">Correo</dt><dd class="col-sm-9"><%= @customer.email %></dd>
+  <dt class="col-sm-3">Dirección</dt><dd class="col-sm-9"><%= @customer.address %></dd>
+  <dt class="col-sm-3">Estado</dt>
+  <dd class="col-sm-9">
+    <%= @customer.discarded? ? content_tag(:span, "Descartado", class: "badge bg-secondary") : content_tag(:span, "Activo", class: "badge bg-success") %>
+  </dd>
+</dl>
+
+<h5 class="mt-4">Órdenes recientes</h5>
+<% orders = @customer.orders.order(created_at: :desc).limit(10) %>
+<% if orders.any? %>
+  <table class="table table-sm bg-white">
+    <thead class="table-light"><tr><th>#</th><th>Estado</th><th>Total</th><th>Fecha</th></tr></thead>
+    <tbody>
+      <% orders.each do |order| %>
+        <tr>
+          <td><%= link_to order.id[0..7], order_path(order) %></td>
+          <td><%= order.status %></td>
+          <td><%= number_to_currency(order.total) %></td>
+          <td><%= l(order.created_at, format: :short) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p class="text-muted">Sin órdenes registradas.</p>
+<% end %>

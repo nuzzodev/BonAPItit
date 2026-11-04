@@ -1,0 +1,79 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Compras</h1>
+  <%= link_to "Nueva compra", new_purchase_path, class: "btn btn-primary" %>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <%= form_with url: purchases_path, method: :get, local: true, class: "row g-2 align-items-end" do |f| %>
+      <div class="col-md-3">
+        <%= label_tag :supplier_id, "Proveedor", class: "form-label" %>
+        <%= select_tag :supplier_id, options_from_collection_for_select(@suppliers, :id, :name, params[:supplier_id]), include_blank: "Todos", class: "form-select" %>
+      </div>
+      <div class="col-md-2">
+        <%= label_tag :from, "Desde", class: "form-label" %>
+        <%= date_field_tag :from, params[:from], class: "form-control" %>
+      </div>
+      <div class="col-md-2">
+        <%= label_tag :to, "Hasta", class: "form-label" %>
+        <%= date_field_tag :to, params[:to], class: "form-control" %>
+      </div>
+      <div class="col-md-2">
+        <div class="form-check form-switch mt-4">
+          <%= check_box_tag :show_discarded, "1", @show_discarded, onchange: "this.form.submit()", class: "form-check-input" %>
+          <label class="form-check-label">Anuladas</label>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <%= submit_tag "Filtrar", class: "btn btn-outline-secondary" %>
+        <%= link_to "Limpiar", purchases_path, class: "btn btn-link" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover bg-white">
+    <thead class="table-light">
+      <tr>
+        <th>Fecha</th>
+        <th>Proveedor</th>
+        <th>Factura</th>
+        <th>Subtotal</th>
+        <th>Impuesto</th>
+        <th>Total</th>
+        <th>Estado</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @purchases.each do |purchase| %>
+        <tr class="<%= 'table-secondary' if purchase.discarded? %>">
+          <td><%= l(purchase.date, format: :short) %></td>
+          <td><%= purchase.supplier.name %></td>
+          <td><%= purchase.invoice_number || "—" %></td>
+          <td><%= number_to_currency(purchase.subtotal) %></td>
+          <td><%= number_to_currency(purchase.tax) %></td>
+          <td class="fw-semibold"><%= number_to_currency(purchase.total) %></td>
+          <td>
+            <% if purchase.discarded? %>
+              <span class="badge bg-secondary">Anulada</span>
+            <% else %>
+              <span class="badge bg-success">Activa</span>
+            <% end %>
+          </td>
+          <td class="text-end">
+            <%= link_to "Ver", purchase_path(purchase), class: "btn btn-sm btn-outline-secondary" %>
+            <% if !purchase.discarded? && can?(:manage, purchase) && purchase.annullable? %>
+              <%= button_to "Anular", annul_purchase_path(purchase), method: :patch, form: { data: { turbo_confirm: "¿Anular compra #{purchase.invoice_number || purchase.id}?" } }, class: "btn btn-sm btn-outline-danger" %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<% if @purchases.empty? %>
+  <div class="alert alert-info">No hay compras registradas.</div>
+<% end %>
