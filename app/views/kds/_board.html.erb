@@ -1,0 +1,58 @@
+<div class="row g-3">
+  <!-- Columna PENDING -->
+  <div class="col-md-4">
+    <div class="card bg-dark text-white h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Por preparar</span>
+        <span class="badge bg-secondary"><%= @pending_details.size %></span>
+      </div>
+      <div class="card-body p-2" style="max-height: 75vh; overflow-y: auto;">
+        <% if @pending_details.empty? %>
+          <p class="text-muted text-center my-4">Sin órdenes pendientes</p>
+        <% else %>
+          <% @pending_details.each do |detail| %>
+            <%= render "kds/detail_card", detail: detail, next_status: "in_preparation", action_label: "Iniciar preparación", action_class: "btn-info" %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Columna IN_PREPARATION -->
+  <div class="col-md-4">
+    <div class="card bg-dark text-white h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold">En preparación</span>
+        <span class="badge bg-info text-dark"><%= @in_preparation_details.size %></span>
+      </div>
+      <div class="card-body p-2" style="max-height: 75vh; overflow-y: auto;">
+        <% if @in_preparation_details.empty? %>
+          <p class="text-muted text-center my-4">Sin platillos en preparación</p>
+        <% else %>
+          <% @in_preparation_details.each do |detail| %>
+            <%= render "kds/detail_card", detail: detail, next_status: "ready", action_label: "Marcar listo", action_class: "btn-warning" %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Columna READY -->
+  <div class="col-md-4">
+    <div class="card bg-dark text-white h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Listo para servir</span>
+        <span class="badge bg-warning text-dark"><%= @ready_details.size %></span>
+      </div>
+      <div class="card-body p-2" style="max-height: 75vh; overflow-y: auto;">
+        <% if @ready_details.empty? %>
+          <p class="text-muted text-center my-4">Sin platillos listos</p>
+        <% else %>
+          <% @ready_details.each do |detail| %>
+            <%= render "kds/detail_card", detail: detail, next_status: nil %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

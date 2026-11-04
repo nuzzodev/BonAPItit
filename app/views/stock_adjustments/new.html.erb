@@ -1,0 +1,66 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Ajuste manual de stock</h1>
+  <%= link_to "Volver", stock_movements_path, class: "btn btn-outline-secondary" %>
+</div>
+
+<% if flash.now[:alert] %>
+  <div class="alert alert-danger"><%= flash.now[:alert] %></div>
+<% end %>
+
+<%= form_with url: stock_adjustments_path, method: :post, local: true, class: "row g-3" do |f| %>
+  <div class="col-12">
+    <div class="alert alert-info">
+      <strong>Importante:</strong> usa este formulario para corregir diferencias entre inventario físico y sistema.
+      Para mermas con aprobación, usa el módulo de Mermas.
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <%= label_tag :item_type, "Tipo de ítem", class: "form-label" %>
+    <%= select_tag :item_type, options_for_select([["Ingrediente", "ingredient"], ["Plato reventa", "dish"]]), { prompt: "Seleccionar", class: "form-select", id: "adjustment_item_type", required: true } %>
+  </div>
+
+  <div class="col-md-9">
+    <%= label_tag :ingredient_id, "Ítem", class: "form-label" %>
+    <%= select_tag :ingredient_id, options_from_collection_for_select(@ingredients, :id, :name), include_blank: "— Ingrediente —", class: "form-select d-none", id: "adjustment_ingredient_select" %>
+    <%= select_tag :dish_id, options_from_collection_for_select(@dishes, :id, :name), include_blank: "— Plato reventa —", class: "form-select d-none", id: "adjustment_dish_select" %>
+  </div>
+
+  <div class="col-md-4">
+    <%= label_tag :measure_id, "Medida", class: "form-label" %>
+    <%= select_tag :measure_id, options_from_collection_for_select(@measures, :id, ->(m) { "#{m.name} (#{m.abbreviation})" }), { prompt: "Seleccionar", class: "form-select", required: true } %>
+  </div>
+
+  <div class="col-md-4">
+    <%= label_tag :quantity, "Cantidad (positiva o negativa)", class: "form-label" %>
+    <%= number_field_tag :quantity, nil, step: "0.001", class: "form-control", placeholder: "Ej: 2.5 o -0.8", required: true %>
+    <small class="form-text text-muted">Positivo suma stock, negativo resta.</small>
+  </div>
+
+  <div class="col-md-4">
+    <%= label_tag :reason, "Motivo", class: "form-label" %>
+    <%= text_field_tag :reason, nil, class: "form-control", required: true, placeholder: "Conteo físico, corrección..." %>
+  </div>
+
+  <div class="col-12">
+    <%= submit_tag "Registrar ajuste", class: "btn btn-primary" %>
+    <%= link_to "Cancelar", stock_movements_path, class: "btn btn-secondary" %>
+  </div>
+<% end %>
+
+<script>
+  const itemTypeSelect = document.getElementById("adjustment_item_type");
+  const ingredientSelect = document.getElementById("adjustment_ingredient_select");
+  const dishSelect = document.getElementById("adjustment_dish_select");
+
+  function toggleItemSelects() {
+    const type = itemTypeSelect.value;
+    ingredientSelect.classList.toggle("d-none", type !== "ingredient");
+    dishSelect.classList.toggle("d-none", type !== "dish");
+    if (type !== "ingredient") ingredientSelect.value = "";
+    if (type !== "dish") dishSelect.value = "";
+  }
+
+  itemTypeSelect.addEventListener("change", toggleItemSelects);
+  document.addEventListener("DOMContentLoaded", toggleItemSelects);
+</script>

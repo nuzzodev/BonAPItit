@@ -1,0 +1,66 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Órdenes</h1>
+  <%= link_to "Nueva orden", new_order_path, class: "btn btn-primary" %>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <%= form_with url: orders_path, method: :get, local: true, class: "row g-2 align-items-end" do |f| %>
+      <div class="col-md-4">
+        <%= label_tag :status, "Estado", class: "form-label" %>
+        <%= select_tag :status, options_for_select(Order::STATUSES.map { |s| [s.humanize, s] }, params[:status]), include_blank: "Todos", class: "form-select", onchange: "this.form.submit()" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover bg-white">
+    <thead class="table-light">
+      <tr>
+        <th>#</th>
+        <th>Cliente</th>
+        <th>Mesonero</th>
+        <th>Estado</th>
+        <th>Ítems</th>
+        <th>Subtotal</th>
+        <th>Total</th>
+        <th>Abierta</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @orders.each do |order| %>
+        <tr>
+          <td><%= link_to order.id[0..7], order_path(order) %></td>
+          <td><%= order.customer&.full_name || "Consumidor final" %></td>
+          <td><%= order.user.name.presence || order.user.email %></td>
+          <td>
+            <span class="badge
+              <%= case order.status
+                  when 'open' then 'bg-secondary'
+                  when 'in_preparation' then 'bg-info text-dark'
+                  when 'ready' then 'bg-warning text-dark'
+                  when 'served' then 'bg-success'
+                  when 'paid' then 'bg-dark'
+                  when 'cancelled' then 'bg-danger'
+                  end %>">
+              <%= order.status.humanize %>
+            </span>
+          </td>
+          <td><%= order.order_details.size %></td>
+          <td><%= number_to_currency(order.subtotal) %></td>
+          <td class="fw-semibold"><%= number_to_currency(order.total) %></td>
+          <td><%= l(order.opened_at, format: :short) %></td>
+          <td class="text-end">
+            <%= link_to "Ver", order_path(order), class: "btn btn-sm btn-outline-secondary" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<% if @orders.empty? %>
+  <div class="alert alert-info">No hay órdenes.</div>
+<% end %>
