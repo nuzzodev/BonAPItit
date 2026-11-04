@@ -1,0 +1,20 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0"><%= @user.name.presence || @user.email %></h1>
+  <div>
+    <%= link_to "Editar", edit_user_path(@user), class: "btn btn-outline-primary" %>
+    <%= link_to "Volver", users_path, class: "btn btn-outline-secondary" %>
+  </div>
+</div>
+
+<dl class="row bg-white p-3 rounded shadow-sm">
+  <dt class="col-sm-3">Nombre</dt><dd class="col-sm-9"><%= @user.name %></dd>
+  <dt class="col-sm-3">Usuario</dt><dd class="col-sm-9"><%= @user.username %></dd>
+  <dt class="col-sm-3">Email</dt><dd class="col-sm-9"><%= @user.email %></dd>
+  <dt class="col-sm-3">Rol</dt><dd class="col-sm-9"><span class="badge bg-info text-dark"><%= @user.role&.name || "Sin rol" %></span></dd>
+  <dt class="col-sm-3">Último acceso</dt><dd class="col-sm-9"><%= @user.last_sign_in_at ? l(@user.last_sign_in_at, format: :short) : "—" %></dd>
+  <dt class="col-sm-3">Última IP</dt><dd class="col-sm-9"><%= @user.last_sign_in_ip || "—" %></dd>
+  <dt class="col-sm-3">Estado</dt>
+  <dd class="col-sm-9">
+    <%= @user.discarded? ? content_tag(:span, "Descartado", class: "badge bg-secondary") : content_tag(:span, "Activo", class: "badge bg-success") %>
+  </dd>
+</dl>

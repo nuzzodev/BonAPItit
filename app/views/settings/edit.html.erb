@@ -1,0 +1,38 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Editar: <code><%= @setting.key %></code></h1>
+  <%= link_to "Volver", settings_path, class: "btn btn-outline-secondary" %>
+</div>
+
+<%= form_with model: @setting, url: setting_path(@setting.key), method: :patch, local: true, class: "row g-3" do |f| %>
+  <% if @setting.errors.any? %>
+    <div class="col-12">
+      <div class="alert alert-danger">
+        <ul class="mb-0">
+          <% @setting.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %>
+        </ul>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="col-12">
+    <%= f.label :value, "Valor", class: "form-label" %>
+    <% if @setting.key == "tax_rate" %>
+      <%= number_field_tag "setting[value]", @setting.value, step: "0.0001", min: 0, max: 1, class: "form-control" %>
+      <small class="form-text text-muted">Fracción decimal: <code>0.16</code> = 16%. Rango: 0 a 1.</small>
+    <% elsif @setting.key == "theme" %>
+      <%= f.select :value, [["Default (claro)", "default"], ["Dark", "dark"], ["Bootstrap (auto)", "auto"]], { include_blank: "— Seleccionar —" }, { class: "form-select" } %>
+    <% else %>
+      <%= f.text_field :value, class: "form-control", required: true %>
+    <% end %>
+  </div>
+
+  <div class="col-12">
+    <%= f.label :description, "Descripción (opcional)", class: "form-label" %>
+    <%= f.text_field :description, class: "form-control" %>
+  </div>
+
+  <div class="col-12">
+    <%= f.submit "Guardar", class: "btn btn-primary" %>
+    <%= link_to "Cancelar", settings_path, class: "btn btn-secondary" %>
+  </div>
+<% end %>
