@@ -1,0 +1,70 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Usuarios</h1>
+  <%= link_to "Nuevo usuario", new_user_path, class: "btn btn-primary" %>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <%= form_with url: users_path, method: :get, local: true, class: "row g-2 align-items-end" do |f| %>
+      <div class="col-md-4">
+        <%= label_tag :q, "Buscar", class: "form-label" %>
+        <%= text_field_tag :q, params[:q], placeholder: "Nombre, email o usuario...", class: "form-control form-control-sm" %>
+      </div>
+      <div class="col-md-3">
+        <%= label_tag :role_id, "Rol", class: "form-label" %>
+        <%= select_tag :role_id, options_from_collection_for_select(@roles, :id, :name, params[:role_id]), include_blank: "Todos", class: "form-select form-select-sm" %>
+      </div>
+      <div class="col-md-2">
+        <div class="form-check form-switch mt-4">
+          <%= check_box_tag :show_discarded, "1", @show_discarded, onchange: "this.form.submit()", class: "form-check-input" %>
+          <label class="form-check-label">Descartados</label>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <%= submit_tag "Filtrar", class: "btn btn-outline-secondary btn-sm" %>
+        <%= link_to "Limpiar", users_path, class: "btn btn-link btn-sm" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover bg-white">
+    <thead class="table-light">
+      <tr>
+        <th>Nombre</th>
+        <th>Usuario</th>
+        <th>Email</th>
+        <th>Rol</th>
+        <th>Último acceso</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @users.each do |user| %>
+        <tr class="<%= 'table-secondary' if user.discarded? %>">
+          <td><%= user.name.presence || "—" %> <%= discarded_badge(user) %></td>
+          <td><%= user.username %></td>
+          <td><%= user.email %></td>
+          <td><span class="badge bg-info text-dark"><%= user.role&.name || "Sin rol" %></span></td>
+          <td><%= user.last_sign_in_at ? l(user.last_sign_in_at, format: :short) : "—" %></td>
+          <td class="text-end">
+            <% if user.discarded? %>
+              <%= button_to "Restaurar", restore_user_path(user), method: :patch, class: "btn btn-sm btn-outline-success" %>
+            <% else %>
+              <%= link_to "Ver", user_path(user), class: "btn btn-sm btn-outline-secondary" %>
+              <%= link_to "Editar", edit_user_path(user), class: "btn btn-sm btn-outline-primary" %>
+              <% if user != current_user %>
+                <%= button_to "Descartar", user_path(user), method: :delete, form: { data: { turbo_confirm: "¿Descartar a #{user.name}?" } }, class: "btn btn-sm btn-outline-danger" %>
+              <% end %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<% if @users.empty? %>
+  <div class="alert alert-info">No hay usuarios con esos filtros.</div>
+<% end %>
