@@ -1,0 +1,63 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Cobrar orden <%= @order.id[0..7] %></h1>
+  <%= link_to "Volver", order_path(@order), class: "btn btn-outline-secondary" %>
+</div>
+
+<% if flash.now[:alert] %>
+  <div class="alert alert-danger"><%= flash.now[:alert] %></div>
+<% end %>
+
+<div class="row">
+  <div class="col-md-7">
+    <%= form_with model: [@order, @payment], url: order_payments_path(@order), method: :post, local: true, class: "row g-3" do |f| %>
+      <div class="col-12">
+        <h5 class="border-bottom pb-2">Métodos de pago</h5>
+        <div id="payment_details">
+          <%= f.fields_for :payment_details, @payment.payment_details.build do |pd| %>
+            <%= render "payment_detail_fields", f: pd %>
+          <% end %>
+        </div>
+        <template id="payment_detail_template">
+          <%= f.fields_for :payment_details, PaymentDetail.new, child_index: "NEW" do |pd| %>
+            <%= render "payment_detail_fields", f: pd %>
+          <% end %>
+        </template>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="addPaymentDetail()">+ Añadir método</button>
+      </div>
+
+      <div class="col-12">
+        <%= f.label :tip, "Propina", class: "form-label" %>
+        <%= f.number_field :tip, step: "0.01", value: @order.tip || 0, class: "form-control" %>
+      </div>
+
+      <div class="col-12">
+        <%= f.submit "Registrar pago", class: "btn btn-success" %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-header bg-dark text-white">Resumen</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-8">Subtotal</dt><dd class="col-4 text-end"><%= number_to_currency(@order.subtotal) %></dd>
+          <dt class="col-8">Impuesto</dt><dd class="col-4 text-end"><%= number_to_currency(@order.tax) %></dd>
+          <dt class="col-8">Propina</dt><dd class="col-4 text-end" id="summary_tip"><%= number_to_currency(@order.tip || 0) %></dd>
+          <dt class="col-8 fw-bold">Total</dt><dd class="col-4 text-end fw-bold" id="summary_total"><%= number_to_currency(@order.total) %></dd>
+        </dl>
+        <hr>
+        <p class="text-muted small mb-0">La suma de los métodos de pago debe coincidir con el total (propina incluida).</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function addPaymentDetail() {
+    const container = document.getElementById("payment_details");
+    const template = document.getElementById("payment_detail_template");
+    const index = Date.now();
+    container.insertAdjacentHTML("beforeend", template.innerHTML.replace(/NEW/g, index));
+  }
+</script>

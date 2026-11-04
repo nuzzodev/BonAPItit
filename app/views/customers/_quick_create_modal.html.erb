@@ -1,0 +1,63 @@
+<div class="modal fade" id="newCustomerModal" tabindex="-1" aria-labelledby="newCustomerModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="newCustomerModalLabel">Nuevo cliente</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="quick_customer_form" class="row g-3">
+          <div class="col-12">
+            <label class="form-label">Documento</label>
+            <input type="text" name="customer[document_number]" class="form-control" placeholder="V-12345678" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Nombre completo</label>
+            <input type="text" name="customer[full_name]" class="form-control" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Teléfono</label>
+            <input type="text" name="customer[phone]" class="form-control">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Correo</label>
+            <input type="email" name="customer[email]" class="form-control">
+          </div>
+          <div id="quick_customer_errors" class="text-danger small"></div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="submitQuickCustomer()">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  async function submitQuickCustomer() {
+    const form = document.getElementById("quick_customer_form");
+    const data = new FormData(form);
+
+    const response = await fetch("<%= customers_path(format: :json) %>", {
+      method: "POST",
+      headers: {
+        "X-CSRF-Token": document.querySelector("meta[name='csrf-token']").content
+      },
+      body: data
+    });
+
+    if (response.ok) {
+      const customer = await response.json();
+      const select = document.querySelector("select[name='order[customer_id]']");
+      if (select) {
+        const option = new Option(customer.full_name, customer.id, true, true);
+        select.add(option);
+      }
+      bootstrap.Modal.getInstance(document.getElementById("newCustomerModal")).hide();
+    } else {
+      const body = await response.json();
+      document.getElementById("quick_customer_errors").innerHTML = body.errors.join("<br>");
+    }
+  }
+</script>

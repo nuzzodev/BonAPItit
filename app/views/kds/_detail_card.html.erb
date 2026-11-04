@@ -1,0 +1,37 @@
+<div class="card bg-secondary text-white mb-2 border-0">
+  <div class="card-body p-2">
+    <div class="d-flex justify-content-between align-items-start mb-1">
+      <div>
+        <span class="badge bg-light text-dark me-1">Orden <%= detail.order.id[0..7] %></span>
+        <small class="text-light opacity-75"><%= time_ago_in_words(detail.created_at) %></small>
+      </div>
+      <% if detail.order.customer %>
+        <small class="text-light opacity-75"><%= detail.order.customer.full_name %></small>
+      <% end %>
+    </div>
+
+    <h5 class="mb-1">
+      <span class="badge bg-light text-dark"><%= detail.quantity %>×</span>
+      <%= detail.dish&.name || detail.combo&.name %>
+    </h5>
+
+    <% if detail.notes.present? %>
+      <p class="small mb-2 text-warning"><%= detail.notes %></p>
+    <% end %>
+
+    <% if detail.combo %>
+      <ul class="small mb-2 ps-3">
+        <% detail.combo.dish_combos.includes(:dish).each do |dc| %>
+          <li><%= dc.quantity %>× <%= dc.dish.name %></li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <% if next_status.present? && can?(next_status == "in_preparation" ? :start_preparation : :mark_ready, detail) %>
+      <%= button_to action_label,
+                    next_status == "in_preparation" ? start_preparation_order_order_detail_path(detail.order, detail) : ready_order_order_detail_path(detail.order, detail),
+                    method: :patch,
+                    class: "btn btn-sm #{action_class} w-100 mt-1" %>
+    <% end %>
+  </div>
+</div>

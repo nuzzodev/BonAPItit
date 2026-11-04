@@ -1,0 +1,108 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Kardex — Movimientos de stock</h1>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <%= form_with url: stock_movements_path, method: :get, local: true, class: "row g-2 align-items-end" do |f| %>
+      <div class="col-md-2">
+        <%= label_tag :item_type, "Tipo de ítem", class: "form-label" %>
+        <%= select_tag :item_type,
+              options_for_select([["Ingrediente", "ingredient"], ["Plato reventa", "dish"]], params[:item_type]),
+              include_blank: "Todos", class: "form-select form-select-sm" %>
+      </div>
+      <div class="col-md-3">
+        <%= label_tag :item_id, "Ítem", class: "form-label" %>
+        <%= select_tag :item_id,
+              options_for_select([], params[:item_id]),
+              include_blank: "Todos", class: "form-select form-select-sm", id: "kardex_item_select" %>
+      </div>
+      <div class="col-md-2">
+        <%= label_tag :movement_type, "Tipo de movimiento", class: "form-label" %>
+        <%= select_tag :movement_type,
+              options_for_select(StockMovement::TYPES.map { |t| [t.humanize, t] }, params[:movement_type]),
+              include_blank: "Todos", class: "form-select form-select-sm" %>
+      </div>
+      <div class="col-md-2">
+        <%= label_tag :from, "Desde", class: "form-label" %>
+        <%= date_field_tag :from, params[:from], class: "form-control form-control-sm" %>
+      </div>
+      <div class="col-md-2">
+        <%= label_tag :to, "Hasta", class: "form-label" %>
+        <%= date_field_tag :to, params[:to], class: "form-control form-control-sm" %>
+      </div>
+      <div class="col-md-1">
+        <%= submit_tag "Filtrar", class: "btn btn-outline-secondary btn-sm" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-sm table-hover bg-white">
+    <thead class="table-light">
+      <tr>
+        <th>Fecha</th>
+        <th>Tipo</th>
+        <th>Ítem</th>
+        <th>Medida</th>
+        <th class="text-end">Cantidad</th>
+        <th class="text-end">Cant. base</th>
+        <th class="text-end">Costo unit.</th>
+        <th class="text-end">Valor</th>
+        <th>Referencia</th>
+        <th>Usuario</th>
+        <th>Notas</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @movements.each do |mv| %>
+        <tr>
+          <td><%= l(mv.date, format: :short) %></td>
+          <td><span class="badge bg-secondary"><%= mv.type.humanize %></span></td>
+          <td><%= mv.ingredient&.name || mv.dish&.name %></td>
+          <td><%= mv.measure.abbreviation %></td>
+          <td class="text-end <%= 'text-success' if mv.quantity.to_d > 0 %> <%= 'text-danger' if mv.quantity.to_d < 0 %>">
+            <%= number_with_precision(mv.quantity, precision: 3) %>
+          </td>
+          <td class="text-end"><%= number_with_precision(mv.base_quantity, precision: 6) %></td>
+          <td class="text-end"><%= number_to_currency(mv.unit_cost_base) %></td>
+          <td class="text-end"><%= number_to_currency(mv.value) %></td>
+          <td><%= mv.reference_type&.demodulize %> <%= mv.reference_id&.[](0..7) %></td>
+          <td><%= mv.created_by&.name.presence || mv.created_by&.email || "—" %></td>
+          <td class="text-truncate" style="max-width: 200px;" title="<%= mv.notes %>"><%= mv.notes %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<% if @movements.empty? %>
+  <div class="alert alert-info">No hay movimientos para los filtros seleccionados.</div>
+<% end %>
+
+<script>
+  const ingredientsData = <%= raw @ingredients.map { |i| { id: i.id, name: i.name } }.to_json %>;
+  const dishesData = <%= raw @dishes.map { |d| { id: d.id, name: d.name } }.to_json %>;
+
+  function populateKardexItems() {
+    const typeSelect = document.querySelector("select[name='item_type']");
+    const itemSelect = document.getElementById("kardex_item_select");
+    const currentValue = itemSelect.value;
+    const type = typeSelect.value;
+
+    itemSelect.innerHTML = '<option value="">Todos</option>';
+
+    let data = [];
+    if (type === "ingredient") data = ingredientsData;
+    else if (type === "dish") data = dishesData;
+
+    data.forEach(item => {
+      const option = new Option(item.name, item.id, false, item.id === currentValue);
+      itemSelect.add(option);
+    });
+  }
+
+  document.querySelector("select[name='item_type']")?.addEventListener("change", populateKardexItems);
+  document.addEventListener("DOMContentLoaded", populateKardexItems);
+</script>

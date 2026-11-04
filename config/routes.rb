@@ -13,14 +13,37 @@ Rails.application.routes.draw do
   end
   resources :sale_price_histories, only: %i[new create]
 
-  resources :orders, only: %i[index show new create]
+  resources :orders, only: %i[index show new create] do
+    member do
+      patch :cancel
+      patch :serve_all
+    end
+
+    resources :order_details, only: %i[create destroy] do
+      member do
+        patch :start_preparation
+        patch :ready
+        patch :serve
+        patch :cancel
+      end
+    end
+
+    resources :payments, only: %i[new create]
+  end
   resources :customers, only: %i[index show new create edit update destroy] do
     member { patch :restore }
   end
   resources :purchases, only: %i[index show new create] do
     member { patch :annul }
   end
-  resources :wastes, only: %i[index show new create]
+  resources :stock_movements, only: %i[index]
+  resources :stock_adjustments, only: %i[new create]
+  resources :wastes, only: %i[index show new create] do
+    member do
+      patch :approve
+      patch :reject
+    end
+  end
   resources :users, only: %i[index show new create edit update]
   resources :roles, only: %i[index show new create edit update]
   resources :settings, only: %i[index edit update]
@@ -29,6 +52,7 @@ Rails.application.routes.draw do
   end
 
   get "kds", to: "kds#index", as: :kds
+  get "kds/board", to: "kds#board", as: :kds_board
 
   root "dashboard#index"
 end
