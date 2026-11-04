@@ -1,0 +1,40 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0"><%= @supplier.name %></h1>
+  <div>
+    <%= link_to "Editar", edit_supplier_path(@supplier), class: "btn btn-outline-primary" %>
+    <%= link_to "Volver", suppliers_path, class: "btn btn-outline-secondary" %>
+  </div>
+</div>
+
+<dl class="row bg-white p-3 rounded shadow-sm">
+  <dt class="col-sm-3">RIF</dt><dd class="col-sm-9"><%= @supplier.rif %></dd>
+  <dt class="col-sm-3">Nombre</dt><dd class="col-sm-9"><%= @supplier.name %></dd>
+  <dt class="col-sm-3">Teléfono</dt><dd class="col-sm-9"><%= @supplier.phone %></dd>
+  <dt class="col-sm-3">Teléfono secundario</dt><dd class="col-sm-9"><%= @supplier.phone_secondary %></dd>
+  <dt class="col-sm-3">Correo</dt><dd class="col-sm-9"><%= @supplier.email %></dd>
+  <dt class="col-sm-3">Ubicación</dt><dd class="col-sm-9"><%= @supplier.location %></dd>
+  <dt class="col-sm-3">Estado</dt>
+  <dd class="col-sm-9">
+    <%= @supplier.discarded? ? content_tag(:span, "Descartado", class: "badge bg-secondary") : content_tag(:span, "Activo", class: "badge bg-success") %>
+  </dd>
+</dl>
+
+<h5 class="mt-4">Compras recientes</h5>
+<% purchases = @supplier.purchases.order(date: :desc).limit(10) %>
+<% if purchases.any? %>
+  <table class="table table-sm bg-white">
+    <thead class="table-light"><tr><th>Factura</th><th>Fecha</th><th>Total</th><th>Estado</th></tr></thead>
+    <tbody>
+      <% purchases.each do |purchase| %>
+        <tr>
+          <td><%= purchase.invoice_number || "Sin número" %></td>
+          <td><%= l(purchase.date, format: :short) %></td>
+          <td><%= number_to_currency(purchase.total) %></td>
+          <td><%= purchase.discarded? ? "Anulada" : "Activa" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p class="text-muted">Sin compras registradas.</p>
+<% end %>

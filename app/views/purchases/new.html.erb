@@ -1,0 +1,113 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Nueva compra</h1>
+  <%= link_to "Volver", purchases_path, class: "btn btn-outline-secondary" %>
+</div>
+
+<%= form_with model: @purchase, url: purchases_path, method: :post, local: true, class: "row g-3" do |f| %>
+  <% if @purchase.errors.any? %>
+    <div class="col-12">
+      <div class="alert alert-danger">
+        <ul class="mb-0">
+          <% @purchase.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %>
+        </ul>
+      </div>
+    </div>
+  <% end %>
+
+  <% if flash.now[:alert] %>
+    <div class="col-12">
+      <div class="alert alert-danger"><%= flash.now[:alert] %></div>
+    </div>
+  <% end %>
+
+  <div class="col-md-4">
+    <%= f.label :supplier_id, "Proveedor", class: "form-label" %>
+    <%= f.collection_select :supplier_id, @suppliers, :id, :name, { prompt: "Seleccionar" }, { class: "form-select", required: true } %>
+  </div>
+
+  <div class="col-md-2">
+    <%= f.label :date, "Fecha", class: "form-label" %>
+    <%= f.date_field :date, class: "form-control", required: true %>
+  </div>
+
+  <div class="col-md-3">
+    <%= f.label :invoice_number, "Nº factura", class: "form-label" %>
+    <%= f.text_field :invoice_number, class: "form-control" %>
+  </div>
+
+  <div class="col-md-3">
+    <%= f.label :payment_type_id, "Forma de pago", class: "form-label" %>
+    <%= f.collection_select :payment_type_id, @payment_types, :id, :name, { include_blank: "Sin especificar" }, { class: "form-select" } %>
+  </div>
+
+  <div class="col-12">
+    <h5 class="border-bottom pb-2 mt-3">Detalles de la compra</h5>
+    <div id="purchase_details">
+      <% @purchase.purchase_details.each_with_index do |detail, i| %>
+        <%= render "purchase_detail_fields", detail: detail, index: i, ingredients: @ingredients, dishes: @dishes, measures: @measures %>
+      <% end %>
+    </div>
+    <template id="purchase_detail_template">
+      <%= render "purchase_detail_fields", detail: PurchaseDetail.new, index: "NEW", ingredients: @ingredients, dishes: @dishes, measures: @measures %>
+    </template>
+    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="addPurchaseDetail()">+ Añadir detalle</button>
+  </div>
+
+  <div class="col-md-8"></div>
+
+  <div class="col-md-2">
+    <%= f.label :tax, "Impuesto", class: "form-label" %>
+    <%= f.number_field :tax, step: "0.01", value: 0, class: "form-control" %>
+  </div>
+
+  <div class="col-md-2">
+    <label class="form-label">Total estimado</label>
+    <div class="form-control-plaintext fw-semibold" id="purchase_total_display">—</div>
+  </div>
+
+  <div class="col-12">
+    <%= f.label :notes, "Notas", class: "form-label" %>
+    <%= f.text_area :notes, class: "form-control", rows: 2 %>
+  </div>
+
+  <div class="col-12">
+    <%= f.submit "Registrar compra", class: "btn btn-primary" %>
+    <%= link_to "Cancelar", purchases_path, class: "btn btn-secondary" %>
+  </div>
+<% end %>
+
+<script>
+  function addPurchaseDetail() {
+    const container = document.getElementById("purchase_details");
+    const template = document.getElementById("purchase_detail_template");
+    const index = Date.now();
+    container.insertAdjacentHTML("beforeend", template.innerHTML.replace(/NEW/g, index));
+    recalcPurchaseTotal();
+  }
+
+  function recalcPurchaseTotal() {
+    let subtotal = 0;
+    document.querySelectorAll(".purchase-detail-row").forEach(row => {
+      const qty = parseFloat(row.querySelector("[data-field='quantity']").value) || 0;
+      const cost = parseFloat(row.querySelector("[data-field='unit_cost']").value) || 0;
+      const line = qty * cost;
+      row.querySelector("[data-line-subtotal]").textContent = line.toFixed(2);
+      subtotal += line;
+    });
+
+    const tax = parseFloat(document.querySelector("input[name='purchase[tax]']").value) || 0;
+    const total = subtotal + tax;
+    const totalField = document.getElementById("purchase_total_display");
+    if (totalField) {
+      totalField.textContent = total.toFixed(2);
+    }
+  }
+
+  document.addEventListener("input", function (e) {
+    if (e.target.closest(".purchase-detail-row") || e.target.name === "purchase[tax]") {
+      recalcPurchaseTotal();
+    }
+  });
+
+  document.addEventListener("DOMContentLoaded", recalcPurchaseTotal);
+</script>

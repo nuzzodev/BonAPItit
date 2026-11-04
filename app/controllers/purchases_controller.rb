@@ -1,0 +1,105 @@
+class PurchasesController < ApplicationController
+  load_and_authorize_resource
+
+  def index
+    @show_discarded = params[:show_discarded].present?
+    scope = @show_discarded ? Purchase.with_discarded : Purchase.kept
+    scope = scope.includes(:supplier, :payment_type).order(date: :desc, created_at: :desc)
+
+    if params[:supplier_id].present?
+      scope = scope.where(supplier_id: params[:supplier_id])
+    end
+
+    if params[:from].present?
+      scope = scope.where("date >= ?", Date.parse(params[:from]))
+    end
+
+    if params[:to].present?
+      scope = scope.where("date <= ?", Date.parse(params[:to]))
+    end
+
+    @purchases = scope
+    @suppliers = Supplier.kept.order(:name)
+  end
+
+  def show; end
+
+  def new
+    @purchase = Purchase.new(date: Date.current)
+    @purchase.purchase_details.build
+    @ingredients = Ingredient.kept.order(:name)
+    @dishes = Dish.kept.where(type: "resale").order(:name)
+    @measures = Measure.order(:type, :name)
+    @suppliers = Supplier.kept.order(:name)
+    @payment_types = PaymentType.kept.order(:name)
+  end
+
+  def create
+    details = build_details_from_params
+
+    purchase = Purchases::Create.call(
+      supplier: Supplier.find(params.dig(:purchase, :supplier_id)),
+      date: Date.parse(params.dig(:purchase, :date)),
+      details: details,
+      invoice_number: params.dig(:purchase, :invoice_number),
+      payment_type: params.dig(:purchase, :payment_type_id).present? ? PaymentType.find(params.dig(:purchase, :payment_type_id)) : nil,
+      tax: params.dig(:purchase, :tax).presence || 0,
+      notes: params.dig(:purchase, :notes),
+      created_by: current_user
+    )
+
+    redirect_to purchase_path(purchase), notice: "Compra registrada correctamente."
+  rescue StandardError => e
+    @purchase = Purchase.new(purchase_params_for_display)
+    @purchase.purchase_details.build
+    @ingredients = Ingredient.kept.order(:name)
+    @dishes = Dish.kept.where(type: "resale").order(:name)
+    @measures = Measure.order(:type, :name)
+    @suppliers = Supplier.kept.order(:name)
+    @payment_types = PaymentType.kept.order(:name)
+    flash.now[:alert] = "Error al registrar compra: #{e.message}"
+    render :new, status: :unprocessable_entity
+  end
+
+  def annul
+    Purchases::Annul.call(purchase: @purchase, created_by: current_user)
+    redirect_to purchase_path(@purchase), notice: "Compra anulada. Stock revertido."
+  rescue Purchases::Annul::NotAnnullableError => e
+    redirect_to purchase_path(@purchase), alert: e.message
+  end
+
+  private
+
+  def purchase_params_for_display
+    params.require(:purchase).permit(:supplier_id, :date, :invoice_number, :payment_type_id, :tax, :notes)
+  end
+
+  def build_details_from_params
+    raw = params.dig(:purchase, :purchase_details_attributes) || {}
+    details = []
+
+    raw.each_value do |attrs|
+      next if attrs[:_destroy] == "1"
+
+      ingredient = attrs[:ingredient_id].present? ? Ingredient.find(attrs[:ingredient_id]) : nil
+      dish = attrs[:dish_id].present? ? Dish.find(attrs[:dish_id]) : nil
+      measure = Measure.find(attrs[:measure_id])
+      quantity = attrs[:quantity].to_d
+      unit_cost = attrs[:unit_cost_purchase].to_d
+      next if quantity.zero? && ingredient.nil? && dish.nil?
+
+      details << {
+        ingredient: ingredient,
+        dish: dish,
+        measure: measure,
+        quantity: quantity,
+        unit_cost_purchase: unit_cost,
+        batch: attrs[:batch],
+        expiration_date: attrs[:expiration_date]
+      }
+    end
+
+    raise "Debe agregar al menos un detalle a la compra" if details.empty?
+    details
+  end
+end

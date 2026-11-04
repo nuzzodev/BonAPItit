@@ -1,0 +1,27 @@
+es:
+  time:
+    formats:
+      short: "%d/%m/%Y %H:%M"
+      long: "%d de %B de %Y, %H:%M"
+  date:
+    formats:
+      short: "%d/%m/%Y"
+      long: "%d de %B de %Y"
+  activerecord:
+    models:
+      customer: "Cliente"
+      supplier: "Proveedor"
+      ingredient: "Ingrediente"
+      measure: "Medida"
+      dish: "Platillo"
+      combo: "Combo"
+    attributes:
+      customer:
+        full_name: "Nombre completo"
+        document_number: "Documento"
+        phone: "Teléfono"
+        email: "Correo"
+        address: "Dirección"
+      supplier:
+        rif: "RIF"
+        name: "Nombre"
