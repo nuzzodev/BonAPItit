@@ -1,8 +1,10 @@
 class Customer < ApplicationRecord
   include Discard::Model
+  include HasVenezuelanDocument
+  include HasVenezuelanPhone
   audited
 
-  DOCUMENT_NUMBER_FORMAT = /\A[VEJ]-?\d{6,9}\z/i
+  DOCUMENT_NUMBER_FORMAT = /\A[VEJPG]-?\d{6,9}\z/i
 
   has_many :orders, inverse_of: :customer
 

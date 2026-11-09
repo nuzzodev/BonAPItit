@@ -1,0 +1,102 @@
+<%#
+  Componente reutilizable para capturar teléfono venezolano.
+
+  Parámetros:
+  - form: el form builder (f) — obligatorio.
+  - field: símbolo del campo (:phone, :phone_secondary) — obligatorio.
+  - label: texto del label — default: "Teléfono".
+  - value: valor inicial — default: form.object.public_send(field).
+  - prefixes: array de prefijos permitidos — default: %w[0414 0412 0422 0424 0416 0426].
+  - required: si es obligatorio — default: false.
+  - help: texto de ayuda — default: "Formato: 0414-1234567."
+  - placeholder: placeholder del input — default: "1234567".
+  - autofocus: si debe tener foco — default: false.
+  - wrapper_class: clase del contenedor — default: "col-md-6".
+%>
+
+<% prefixes        = local_assigns.fetch(:prefixes, %w[0414 0412 0422 0424 0416 0426]) %>
+<% label           = local_assigns.fetch(:label, "Teléfono") %>
+<% required        = local_assigns.fetch(:required, false) %>
+<% help            = local_assigns.fetch(:help, "Formato: 0414-1234567.") %>
+<% placeholder     = local_assigns.fetch(:placeholder, "1234567") %>
+<% autofocus       = local_assigns.fetch(:autofocus, false) %>
+<% wrapper_class   = local_assigns.fetch(:wrapper_class, "col-md-6") %>
+
+<% current_value   = local_assigns.fetch(:value) { form.object.public_send(field) } %>
+<% raw_prefix, raw_number = form.object.class.split_phone_number(current_value, prefixes) %>
+<% selected_prefix = prefixes.include?(raw_prefix) ? raw_prefix : prefixes.first %>
+
+<div class="<%= wrapper_class %>" data-controller="phone-input">
+  <%= form.label field, label, class: "form-label" %>
+
+  <div class="input-group flex-nowrap">
+    <select name="phone_prefix_<%= field %>"
+            class="form-select"
+            style="max-width: 110px; min-width: 110px; flex: 0 0 110px; color: #212529; background-color: #fff;"
+            aria-label="Prefijo telefónico"
+            data-phone-input-target="prefix">
+      <% prefixes.each do |prefix| %>
+        <option value="<%= prefix %>" <%= "selected" if prefix == selected_prefix %>><%= prefix %></option>
+      <% end %>
+    </select>
+
+    <%= form.text_field field,
+          value: raw_number,
+          class: "form-control",
+          placeholder: placeholder,
+          required: required,
+          autofocus: autofocus,
+          autocomplete: "off",
+          inputmode: "numeric",
+          pattern: "\\d{7}",
+          maxlength: 7,
+          data: { phone_input_target: "number" } %>
+
+    <%= form.hidden_field field,
+          value: current_value,
+          data: { phone_input_target: "combined" } %>
+  </div>
+
+  <small class="form-text text-muted"><%= help %></small>
+</div>
+
+<script>
+  (function() {
+    if (window.__phoneInputInitialized) return;
+    window.__phoneInputInitialized = true;
+
+    function syncPhone(input) {
+      const container = input.closest("[data-controller='phone-input']");
+      if (!container) return;
+
+      const prefix = container.querySelector("select[data-phone-input-target='prefix']").value;
+      const number = container.querySelector("input[data-phone-input-target='number']").value.replace(/\D/g, "");
+      const combined = container.querySelector("input[data-phone-input-target='combined']");
+
+      if (combined) {
+        combined.value = number.length > 0 ? `${prefix}-${number}` : "";
+      }
+    }
+
+    document.addEventListener("input", function(e) {
+      if (e.target.matches("[data-phone-input-target='number']")) {
+        e.target.value = e.target.value.replace(/\D/g, "").slice(0, 7);
+        syncPhone(e.target);
+      }
+    });
+
+    document.addEventListener("change", function(e) {
+      if (e.target.matches("[data-phone-input-target='prefix']")) {
+        syncPhone(e.target);
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", function() {
+      document.querySelectorAll("[data-phone-input-target='number']").forEach(syncPhone);
+    });
+
+    document.addEventListener("turbo:load", function() {
+      document.querySelectorAll("[data-phone-input-target='number']").forEach(syncPhone);
+    });
+  })();
+</script>

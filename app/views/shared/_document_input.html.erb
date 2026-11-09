@@ -1,0 +1,106 @@
+<%#
+  Componente reutilizable para capturar cédula/RIF venezolano.
+
+  Parámetros:
+  - form: el form builder (f) — obligatorio.
+  - field: símbolo del campo (:document_number para Customer, :rif para Supplier) — obligatorio.
+  - label: texto del label — default: "Documento".
+  - value: valor inicial — default: form.object.public_send(field).
+  - prefixes: array de prefijos permitidos — default: %w[V E J P G].
+  - required: si es obligatorio — default: true.
+  - help: texto de ayuda — default: "Formato: V-12345678 (sin puntos)."
+  - placeholder: placeholder del input — default: "12345678".
+  - autofocus: si debe tener foco — default: false.
+  - wrapper_class: clase del contenedor — default: "col-md-4".
+%>
+
+<% prefixes        = local_assigns.fetch(:prefixes, %w[V E J P G]) %>
+<% label           = local_assigns.fetch(:label, "Documento") %>
+<% required        = local_assigns.fetch(:required, true) %>
+<% help            = local_assigns.fetch(:help, "Formato: V-12345678 (sin puntos).") %>
+<% placeholder     = local_assigns.fetch(:placeholder, "12345678") %>
+<% autofocus       = local_assigns.fetch(:autofocus, false) %>
+<% wrapper_class   = local_assigns.fetch(:wrapper_class, "col-md-4") %>
+
+<% current_value   = local_assigns.fetch(:value) { form.object.public_send(field) } %>
+<% raw_prefix, raw_number = form.object.class.split_document_number(current_value) %>
+<% selected_prefix = prefixes.include?(raw_prefix) ? raw_prefix : prefixes.first %>
+
+<div class="<%= wrapper_class %>" data-controller="document-input">
+  <%= form.label field, label, class: "form-label" %>
+
+  <div class="input-group">
+    <%# Select del prefijo con ancho suficiente para mostrar "V-" %>
+    <select name="document_prefix_<%= field %>"
+            class="form-select"
+            style="max-width: 75px; min-width: 75px; flex: 0 0 75px;"
+            aria-label="Prefijo"
+            data-document-input-target="prefix">
+      <% prefixes.each do |prefix| %>
+        <option value="<%= prefix %>" <%= "selected" if prefix == selected_prefix %>><%= prefix %>-</option>
+      <% end %>
+    </select>
+
+    <%= form.text_field field,
+          value: raw_number,
+          class: "form-control",
+          placeholder: placeholder,
+          required: required,
+          autofocus: autofocus,
+          autocomplete: "off",
+          inputmode: "numeric",
+          pattern: "\\d{6,9}",
+          maxlength: 9,
+          data: {
+            document_input_target: "number"
+          } %>
+
+    <%# Campo oculto que contiene el valor final combinado (prefijo + número) %>
+    <%= form.hidden_field field,
+          value: current_value,
+          data: { document_input_target: "combined" } %>
+  </div>
+
+  <small class="form-text text-muted"><%= help %></small>
+</div>
+
+<script>
+  (function() {
+    if (window.__documentInputInitialized) return;
+    window.__documentInputInitialized = true;
+
+    function syncCombined(input) {
+      const container = input.closest("[data-controller='document-input']");
+      if (!container) return;
+
+      const prefix = container.querySelector("select[data-document-input-target='prefix']").value;
+      const number = container.querySelector("input[data-document-input-target='number']").value.replace(/\D/g, "");
+      const combined = container.querySelector("input[data-document-input-target='combined']");
+
+      if (combined) {
+        combined.value = number.length > 0 ? `${prefix}-${number}` : "";
+      }
+    }
+
+    document.addEventListener("input", function(e) {
+      if (e.target.matches("[data-document-input-target='number']")) {
+        e.target.value = e.target.value.replace(/\D/g, "").slice(0, 9);
+        syncCombined(e.target);
+      }
+    });
+
+    document.addEventListener("change", function(e) {
+      if (e.target.matches("[data-document-input-target='prefix']")) {
+        syncCombined(e.target);
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", function() {
+      document.querySelectorAll("[data-document-input-target='number']").forEach(syncCombined);
+    });
+
+    document.addEventListener("turbo:load", function() {
+      document.querySelectorAll("[data-document-input-target='number']").forEach(syncCombined);
+    });
+  })();
+</script>

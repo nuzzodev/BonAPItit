@@ -9,26 +9,31 @@
     </div>
   <% end %>
 
-  <div class="col-md-4">
-    <%= f.label :rif, "RIF (V-, E- o J-)", class: "form-label" %>
-    <%= f.text_field :rif, class: "form-control", placeholder: "J-123456789", required: true %>
-    <small class="form-text text-muted">Se normaliza automáticamente.</small>
-  </div>
+  <%= render "shared/document_input",
+      form: f,
+      field: :rif,
+      label: "RIF",
+      prefixes: %w[V E J P G],
+      placeholder: "J-123456789",
+      help: "Formato venezolano: J-123456789." %>
 
   <div class="col-md-8">
     <%= f.label :name, "Razón social", class: "form-label" %>
     <%= f.text_field :name, class: "form-control", required: true %>
   </div>
 
-  <div class="col-md-6">
-    <%= f.label :phone, "Teléfono principal", class: "form-label" %>
-    <%= f.text_field :phone, class: "form-control" %>
-  </div>
+  <%= render "shared/phone_input",
+      form: f,
+      field: :phone,
+      label: "Teléfono principal",
+      required: false %>
 
-  <div class="col-md-6">
-    <%= f.label :phone_secondary, "Teléfono secundario", class: "form-label" %>
-    <%= f.text_field :phone_secondary, class: "form-control" %>
-  </div>
+  <%= render "shared/phone_input",
+        form: f,
+        field: :phone_secondary,
+        label: "Teléfono secundario",
+        required: false,
+        help: "Opcional." %>
 
   <div class="col-md-6">
     <%= f.label :email, "Correo electrónico", class: "form-label" %>
