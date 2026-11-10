@@ -1,0 +1,45 @@
+# test/fixtures/customers.yml
+
+# Cliente activo, persona natural venezolana
+ana:
+  document_number: V-12345678
+  full_name: Ana María Rodríguez
+  address: Av. Libertador, Caracas
+  phone: "0414-1234567"
+  email: ana.rodriguez@example.com
+  discarded_at:
+  created_at: <%= 10.days.ago %>
+  updated_at: <%= 10.days.ago %>
+
+# Cliente activo, persona jurídica (J)
+empresa:
+  document_number: J-40123456
+  full_name: Inversiones BonAP, C.A.
+  address: Torre CorpBanca, Piso 5, Caracas
+  phone: "0212-5551234"
+  email: contacto@bonap.com.ve
+  discarded_at:
+  created_at: <%= 30.days.ago %>
+  updated_at: <%= 5.days.ago %>
+
+# Cliente extranjero (E)
+extranjero:
+  document_number: E-84567890
+  full_name: John Doe
+  address: Calle 5 con Av. 3, Maracaibo
+  phone: "0424-9876543"
+  email: john.doe@example.com
+  discarded_at:
+  created_at: <%= 15.days.ago %>
+  updated_at: <%= 15.days.ago %>
+
+# Cliente descartado (soft-deleted) - útil para probar Discard
+descartado:
+  document_number: V-87654321
+  full_name: Pedro Pérez
+  address: Calle Sucre, Valencia
+  phone: "0412-7654321"
+  email: pedro.perez@example.com
+  discarded_at: <%= 2.days.ago %>
+  created_at: <%= 60.days.ago %>
+  updated_at: <%= 2.days.ago %>

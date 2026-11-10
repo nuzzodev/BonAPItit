@@ -1,0 +1,15 @@
+# test/fixtures/roles.yml
+administrador:
+  name: Administrador
+
+gerente:
+  name: Gerente
+
+cajero:
+  name: Cajero
+
+cocinero:
+  name: Cocinero
+
+mesonero:
+  name: Mesonero
