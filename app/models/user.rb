@@ -9,7 +9,7 @@ class User < ApplicationRecord
   ]
 
   devise :database_authenticatable, :registerable, :recoverable, :rememberable,
-         :trackable, :confirmable, :lockable, :validatable
+         :trackable,  :lockable, :validatable
 
   belongs_to :role, optional: true, inverse_of: :users
 
