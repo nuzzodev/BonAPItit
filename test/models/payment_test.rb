@@ -1,0 +1,18 @@
+require "test_helper"
+
+class PaymentTest < ActiveSupport::TestCase
+  test "details must sum to total" do
+    p = Payment.new(order: orders(:served), total: 100, date: Time.current)
+    p.payment_details.build(payment_type: payment_types(:efectivo_bs), amount: 50)
+    assert_not p.valid?
+    assert_includes p.errors[:total], "debe ser igual a la suma de los detalles de pago"
+  end
+
+  test "total must complete order total" do
+    p = Payment.new(order: orders(:paid), total: 100, date: Time.current)
+    p.payment_details.build(payment_type: payment_types(:efectivo_bs), amount: 100)
+    # order.paid.total = 60, payment 100 != 60
+    assert_not p.valid?
+    assert_includes p.errors[:total], "debe completar el total de la orden"
+  end
+end

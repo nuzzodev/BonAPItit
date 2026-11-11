@@ -36,7 +36,6 @@ es:
               taken: "ya está registrado"
               invalid: "debe tener formato venezolano (V-, E-, J-, P- o G- seguido de 6 a 9 dígitos)"
       messages:
-        not_an_integer: "debe ser un número entero"
         blank: "no puede estar en blanco"
         taken: "ya está registrado"
         invalid: "no es válido"
@@ -44,6 +43,7 @@ es:
         too_long: "es demasiado largo (máximo %{count} caracteres)"
         too_short: "es demasiado corto (mínimo %{count} caracteres)"
         not_a_number: "no es un número"
+        not_an_integer: "debe ser un número entero"
         inclusion: "no está incluido en la lista"
         exclusion: "está reservado"
         confirmation: "no coincide con la confirmación"
@@ -59,3 +59,4 @@ es:
         odd: "debe ser impar"
         even: "debe ser par"
         wrong_length: "tiene la longitud equivocada (debería ser %{count} caracteres)"
+        record_invalid: "La validación falló: %{errors}"

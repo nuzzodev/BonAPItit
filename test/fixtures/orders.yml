@@ -1,0 +1,47 @@
+# test/fixtures/orders.yml
+open:
+  user: mesonero
+  status: open
+  opened_at: <%= Time.current %>
+  subtotal: 0
+  tax: 0
+  tip: 0
+  total: 0
+
+in_preparation:
+  user: mesonero
+  status: in_preparation
+  opened_at: <%= Time.current %>
+  subtotal: 0
+  tax: 0
+  tip: 0
+  total: 0
+
+served:
+  user: mesonero
+  status: served
+  opened_at: <%= Time.current %>
+  subtotal: 100.00
+  tax: 0
+  tip: 0
+  total: 100.00
+
+paid:
+  user: cajero
+  status: paid
+  opened_at: <%= 1.hour.ago %>
+  closed_at: <%= 30.minutes.ago %>
+  subtotal: 50.00
+  tax: 8.00
+  tip: 2.00
+  total: 60.00
+
+cancelled:
+  user: mesonero
+  status: cancelled
+  opened_at: <%= 2.hours.ago %>
+  closed_at: <%= 1.hour.ago %>
+  subtotal: 0
+  tax: 0
+  tip: 0
+  total: 0
