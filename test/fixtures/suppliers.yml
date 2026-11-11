@@ -1,0 +1,21 @@
+# Lee con cuidado: ajusta a lo que ya tengas.
+proveedor_nacional:
+  name: "Distribuidora El Sol, C.A."
+  rif: "J-12345678"
+  phone: "0412-5551234"
+  location: "Caracas"
+
+proveedor_extranjero:
+  name: "Importaciones Andinas"
+  rif: "E-87654321"
+  phone: "0414-1234567"
+  location: "Mérida"
+
+proveedor_gobierno:
+  name: "Ente Público X"
+  rif: "G-11112222"
+
+proveedor_descartado:
+  name: "Proveedor Viejo, C.A."
+  rif: "J-99998888"
+  discarded_at: <%= Time.current %>
