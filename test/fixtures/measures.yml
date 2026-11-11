@@ -1,0 +1,58 @@
+# test/fixtures/measures.yml
+# Una base por type (mass, volume, unit, length), como en db/seeds/02_measures.rb.
+
+gramo:
+  type: mass
+  name: gramo
+  abbreviation: g
+  factor_base: 1.0
+  is_base: true
+
+kilogramo:
+  type: mass
+  name: kilogramo
+  abbreviation: kg
+  factor_base: 1000.0
+  is_base: false
+
+mililitro:
+  type: volume
+  name: mililitro
+  abbreviation: ml
+  factor_base: 1.0
+  is_base: true
+
+litro:
+  type: volume
+  name: litro
+  abbreviation: L
+  factor_base: 1000.0
+  is_base: false
+
+unidad:
+  type: unit
+  name: unidad
+  abbreviation: u
+  factor_base: 1.0
+  is_base: true
+
+docena:
+  type: unit
+  name: docena
+  abbreviation: doc
+  factor_base: 12.0
+  is_base: false
+
+centimetro:
+  type: length
+  name: centímetro
+  abbreviation: cm
+  factor_base: 1.0
+  is_base: true
+
+metro:
+  type: length
+  name: metro
+  abbreviation: m
+  factor_base: 100.0
+  is_base: false
