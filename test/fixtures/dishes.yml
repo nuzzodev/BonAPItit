@@ -1,0 +1,21 @@
+# test/fixtures/dishes.yml
+arepa_recipe:
+  name: Arepa rellena
+  type: recipe
+  sale_price: 50.00
+  cost: 0.00
+
+refresco_resale:
+  name: Refresco lata
+  type: resale
+  sale_price: 20.00
+  cost: 10.00
+  stock: 24
+  stock_min: 6
+
+descartado:
+  name: Plato viejo
+  type: recipe
+  sale_price: 30.00
+  cost: 0.00
+  discarded_at: <%= 1.day.ago %>

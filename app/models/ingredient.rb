@@ -18,7 +18,7 @@ class Ingredient < ApplicationRecord
   validates :perishable, inclusion: { in: [ true, false ] }
 
   def current_base_price
-    ingredient_price_histories
+    IngredientPriceHistory.where(ingredient_id: id)
       .order(effective_date: :desc, created_at: :desc)
       .pick(:base_price)
   end

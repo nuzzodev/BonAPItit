@@ -89,16 +89,58 @@ class IngredientTest < ActiveSupport::TestCase
     assert_not_includes Ingredient.kept, ingredients(:descartado)
   end
 
-  # ---------- §1: recálculo de costos (after_update_commit) ----------
+  # ---------- §1: recálculo de costos (after_update_commit corre en tests) ----------
 
   test "discarding ingredient recalculates recipe dishes costs" do
-    skip "Requiere use_transactional_tests = false o test de integración. " \
-         "after_update_commit no corre en tests transaccionales. " \
-         "Se cubrirá en Fase 3 (dish_test) o Fase 8 (transversal)."
+    # Crear un dish recipe que use harina_maiz, con dish_ingredient asociado
+    dish = Dish.create!(
+      name: "Test receta discard #{SecureRandom.hex(4)}",
+      type: "recipe", sale_price: 50, cost: 0
+    )
+    DishIngredient.create!(
+      dish: dish, ingredient: ingredients(:harina_maiz),
+      measure: measures(:gramo), usable_quantity: 100, yield_pct: 1.0
+    )
+    # Precio para que el costo no sea 0
+    ingredients(:harina_maiz).ingredient_price_histories.create!(
+      base_price: 2, effective_date: 1.day.ago, origin: "manual_adjustment"
+    )
+    dish.reload.recalculate_cost!
+    cost_before = dish.reload.cost
+    assert cost_before > 0
+
+    # Descartar el ingrediente debe recalcular costos de dishes recipe.
+    # Como el ingredient discarded hace calculated_cost = 0, el dish.cost debe bajar a 0.
+    ingredients(:harina_maiz).discard
+    dish.reload
+    assert_equal 0, dish.cost.to_f,
+      "Al descartar el ingrediente, el dish recipe debe recalcular cost a 0"
   end
 
   test "changing base_measure recalculates recipe dishes costs" do
-    skip "Mismo motivo que discard; se cubrirá en Fase 3/8."
+    dish = Dish.create!(
+      name: "Test receta base_measure #{SecureRandom.hex(4)}",
+      type: "recipe", sale_price: 50, cost: 0
+    )
+    ing = Ingredient.create!(
+      name: "Ing base_measure test #{SecureRandom.hex(4)}",
+      base_measure: measures(:gramo), stock: 0, perishable: false
+    )
+    DishIngredient.create!(
+      dish: dish, ingredient: ing,
+      measure: measures(:gramo), usable_quantity: 100, yield_pct: 1.0
+    )
+    ing.ingredient_price_histories.create!(base_price: 1, effective_date: 1.day.ago, origin: "manual_adjustment")
+    dish.reload.recalculate_cost!
+    cost_before = dish.reload.cost
+
+    # Cambiar base_measure a kilogramo dispara recálculo.
+    ing.update!(base_measure: measures(:kilogramo))
+    dish.reload
+    # 100 g / 1000 (kg factor) = 0.1 kg * 1 = 0.1 -> round(2) = 0.1
+    assert_equal 0.1, dish.cost.to_f,
+      "Al cambiar base_measure, el dish recipe debe recalcular cost"
+    assert_not_equal cost_before, dish.cost.to_f
   end
 
   # ---------- §25 #4: FK / dependent ----------
