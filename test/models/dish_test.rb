@@ -127,7 +127,15 @@ class DishTest < ActiveSupport::TestCase
   # ---------- §3: recálculo de combos (Fase 4) ----------
 
   test "changing cost recalculates combos total_cost" do
-    skip "Requiere Combo#recalculate_total_cost! (Fase 4)."
+    c = combos(:combo_almuerzo)
+    c.update!(sale_price: 100)
+    assert_equal 20.0, c.reload.total_cost.to_f
+
+    refresco = dishes(:refresco_resale)
+    refresco.update!(cost: 15)
+
+    assert_equal 30.0, c.reload.total_cost.to_f,
+      "Al cambiar dish.cost, se debe recalcular combo.total_cost"
   end
 
   # ---------- §3: soft delete ----------
