@@ -1,0 +1,39 @@
+# test/fixtures/ingredients.yml
+# Subset representativo de db/seeds/06_ingredients.rb + un descartado.
+
+harina_maiz:
+  name: Harina de maíz
+  base_measure: gramo
+  stock: 1000
+  category: Secos
+  perishable: false
+
+queso_blanco:
+  name: Queso blanco
+  base_measure: gramo
+  stock: 500
+  category: Lácteos
+  perishable: true
+  shelf_life_days: 7
+
+aceite_vegetal:
+  name: Aceite vegetal
+  base_measure: mililitro
+  stock: 2000
+  category: Secos
+  perishable: false
+
+refresco_lata:
+  name: Refresco lata
+  base_measure: unidad
+  stock: 24
+  category: Bebidas
+  perishable: false
+
+descartado:
+  name: Ingrediente viejo
+  base_measure: gramo
+  stock: 0
+  category: Secos
+  perishable: false
+  discarded_at: <%= 1.day.ago %>

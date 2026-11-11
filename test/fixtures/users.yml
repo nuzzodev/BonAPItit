@@ -2,19 +2,48 @@
 admin:
   email: admin@example.com
   encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
+  username: admin
+  name: Administrador
   role: administrador
+  confirmed_at: <%= Time.current %>
 
 gerente:
   email: gerente@example.com
   encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
+  username: gerente
+  name: Gerente Demo
   role: gerente
+  confirmed_at: <%= Time.current %>
 
 cajero:
   email: cajero@example.com
   encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
+  username: cajero
+  name: Cajero Demo
   role: cajero
+  confirmed_at: <%= Time.current %>
 
 cocinero:
   email: cocinero@example.com
   encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
+  username: cocinero
+  name: Cocinero Demo
   role: cocinero
+  confirmed_at: <%= Time.current %>
+
+mesonero:
+  email: mesonero@example.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
+  username: mesonero
+  name: Mesonero Demo
+  role: mesonero
+  confirmed_at: <%= Time.current %>
+
+descartado:
+  email: descartado@example.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
+  username: descartado
+  name: Usuario Descartado
+  role: cajero
+  confirmed_at: <%= Time.current %>
+  discarded_at: <%= 1.day.ago %>
