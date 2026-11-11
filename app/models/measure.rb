@@ -12,7 +12,7 @@ class Measure < ApplicationRecord
   validates :name, presence: true, uniqueness: { scope: :type }
   validates :abbreviation, presence: true, length: { maximum: 20 }
   validates :type, presence: true, length: { maximum: 50 }
-  validates :type, uniqueness: { conditions: -> { where(is_base: true) } }, if: :is_base?
-  validates :factor_base, presence: true, numericality: true
+  validates :type, uniqueness: { scope: :type, conditions: -> { where(is_base: true) } }, if: :is_base?
+  validates :factor_base, presence: true, numericality: { greater_than: 0 }
   validates :is_base, inclusion: { in: [ true, false ] }
 end

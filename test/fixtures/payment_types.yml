@@ -1,0 +1,28 @@
+# test/fixtures/payment_types.yml
+efectivo_bs:
+  name: Efectivo Bs
+
+efectivo_usd:
+  name: Efectivo USD
+
+tarjeta_debito:
+  name: Tarjeta de débito
+
+tarjeta_credito:
+  name: Tarjeta de crédito
+
+pago_movil:
+  name: Pago móvil
+
+transferencia:
+  name: Transferencia bancaria
+
+punto_venta:
+  name: Punto de venta
+
+zelle:
+  name: Zelle
+
+descartado:
+  name: Efectivo viejo
+  discarded_at: <%= 1.day.ago %>

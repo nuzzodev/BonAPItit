@@ -1,0 +1,20 @@
+# test/fixtures/settings.yml
+restaurant_name:
+  key: restaurant_name
+  value: BonAPItit
+  description: Nombre del restaurante.
+
+theme:
+  key: theme
+  value: default
+  description: Tema visual.
+
+tax_rate:
+  key: tax_rate
+  value: "0.16"
+  description: Tasa de impuesto como fracción.
+
+setting_sin_valor:
+  key: sin_valor
+  value:
+  description: "Documenta que value es nullable; no usar en producción."
