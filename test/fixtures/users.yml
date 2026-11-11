@@ -13,3 +13,8 @@ cajero:
   email: cajero@example.com
   encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
   role: cajero
+
+cocinero:
+  email: cocinero@example.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
+  role: cocinero
