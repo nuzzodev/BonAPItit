@@ -1,0 +1,33 @@
+# test/fixtures/purchases.yml
+reciente:
+  supplier: proveedor_nacional
+  date: <%= Date.current %>
+  invoice_number: FAC-001
+  subtotal: 100.00
+  tax: 16.00
+  total: 116.00
+
+vieja:
+  supplier: proveedor_nacional
+  date: <%= 2.days.ago.to_date %>
+  invoice_number: FAC-002
+  subtotal: 50.00
+  tax: 8.00
+  total: 58.00
+
+sin_factura:
+  supplier: proveedor_nacional
+  date: <%= Date.current %>
+  invoice_number:
+  subtotal: 0.00
+  tax: 0.00
+  total: 0.00
+
+descartada:
+  supplier: proveedor_nacional
+  date: <%= Date.current %>
+  invoice_number: FAC-OLD
+  subtotal: 10.00
+  tax: 0.00
+  total: 10.00
+  discarded_at: <%= 1.day.ago %>

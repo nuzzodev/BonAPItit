@@ -1,0 +1,20 @@
+# test/fixtures/purchase_details.yml
+reciente_harina:
+  purchase: reciente
+  ingredient: harina_maiz
+  measure: gramo
+  quantity: 100.0
+  base_quantity: 100.0
+  unit_cost_purchase: 1.0
+  unit_cost_base: 1.0
+  line_subtotal: 100.00
+
+vieja_queso:
+  purchase: vieja
+  ingredient: queso_blanco
+  measure: gramo
+  quantity: 50.0
+  base_quantity: 50.0
+  unit_cost_purchase: 1.0
+  unit_cost_base: 1.0
+  line_subtotal: 50.00

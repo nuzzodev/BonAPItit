@@ -22,7 +22,9 @@ class Purchase < ApplicationRecord
             allow_nil: true
 
   def annullable?
-    loaded_at = [ created_at, purchase_details.maximum(:created_at) ].compact.max
+    # FIX Rails 8.1.4: CollectionProxy#maximum puede fallar (has_query_constraints?).
+    last_detail_at = PurchaseDetail.where(purchase_id: id).maximum(:created_at)
+    loaded_at = [ created_at, last_detail_at ].compact.max
     loaded_at.present? && loaded_at >= ANNULLABLE_WINDOW.ago
   end
 
@@ -53,10 +55,13 @@ class Purchase < ApplicationRecord
   end
 
   def remove_price_histories
-    detail_ids = purchase_details.select(:id)
+    # FIX Rails 8.1.4: CollectionProxy#select puede fallar. Usar Relation.
+    # Además, reference_id en IngredientPriceHistory siempre apunta al
+    # PurchaseDetail (nunca al Purchase). El OR anterior era código muerto.
+    detail_ids = PurchaseDetail.where(purchase_id: id).select(:id)
 
     IngredientPriceHistory.where(origin: "purchase")
-                          .where("reference_id IN (?) OR reference_id = ?", detail_ids, id)
+                          .where(reference_id: detail_ids)
                           .destroy_all
   end
 end

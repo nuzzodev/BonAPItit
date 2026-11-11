@@ -2,7 +2,8 @@ class PurchaseDetails::Create < ApplicationService
   class InvalidPurchaseError < StandardError; end
 
   def initialize(purchase:, measure:, quantity:, unit_cost_purchase:, ingredient: nil, dish: nil,
-                 batch: nil, expiration_date: nil, line_subtotal: nil, created_by: nil)
+                 batch: nil, expiration_date: nil, line_subtotal: nil, created_by: nil,
+                 internal: false)
     @purchase = purchase
     @ingredient = ingredient
     @dish = dish
@@ -13,9 +14,14 @@ class PurchaseDetails::Create < ApplicationService
     @expiration_date = expiration_date
     @line_subtotal = line_subtotal
     @created_by = created_by
+    @internal = internal
   end
 
   def call
+    # Solo Purchases::Create puede invocar este servicio. Cierra el gap
+    # "no se pueden agregar detalles a una compra ya registrada".
+    raise InvalidPurchaseError, "los detalles solo se crean dentro de Purchases::Create" unless @internal
+
     ActiveRecord::Base.transaction do
       raise InvalidPurchaseError, "no se pueden agregar detalles a una compra anulada" if @purchase.discarded?
       raise InvalidPurchaseError, "debe indicar un ingrediente o un platillo de reventa, pero no ambos" unless one_item?
