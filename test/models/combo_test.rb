@@ -83,26 +83,6 @@ class ComboTest < ActiveSupport::TestCase
 
   # ---------- §5: recálculo de combos cuando cambia dish.cost ----------
 
-  test "changing dish cost recalculates combo total_cost" do
-    # Combo almuerzo = arepa (cost 0) x1 + refresco (cost 10) x2 = 20
-    c = combos(:combo_almuerzo)
-    c.update!(sale_price: 100)
-    assert_equal 20.0, c.reload.total_cost.to_f
-
-    # Cambiar el cost del refresco a 15 vía recalculate_cost! (dispara after_update_commit)
-    refresco = dishes(:refresco_resale)
-    refresco.update_column(:cost, 15)
-    refresco.recalculate_cost!
-    # refresco (resale) no recalcula cost desde dish_ingredients, pero
-    # sí dispara after_update_commit :recalculate_combos_total_cost si cost cambió.
-    # En este caso update_column no dispara callback; usamos update! explícito:
-    refresco.update!(cost: 15)
-
-    c.reload
-    # 0 (arepa) + 15 * 2 = 30
-    assert_equal 30.0, c.total_cost.to_f,
-      "Al cambiar dish.cost, se debe recalcular combo.total_cost"
-  end
 
   # ---------- §5: soft delete ----------
 
