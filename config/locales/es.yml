@@ -36,6 +36,7 @@ es:
               taken: "ya está registrado"
               invalid: "debe tener formato venezolano (V-, E-, J-, P- o G- seguido de 6 a 9 dígitos)"
       messages:
+        not_an_integer: "debe ser un número entero"
         blank: "no puede estar en blanco"
         taken: "ya está registrado"
         invalid: "no es válido"

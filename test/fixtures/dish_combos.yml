@@ -1,0 +1,10 @@
+# test/fixtures/dish_combos.yml
+combo_almuerzo_arepa:
+  combo: combo_almuerzo
+  dish: arepa_recipe
+  quantity: 1
+
+combo_almuerzo_refresco:
+  combo: combo_almuerzo
+  dish: refresco_resale
+  quantity: 2
