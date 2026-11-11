@@ -1,0 +1,14 @@
+# test/fixtures/dish_ingredients.yml
+arepa_harina:
+  dish: arepa_recipe
+  ingredient: harina_maiz
+  measure: gramo
+  usable_quantity: 200.0
+  yield_pct: 1.0
+
+arepa_queso:
+  dish: arepa_recipe
+  ingredient: queso_blanco
+  measure: gramo
+  usable_quantity: 100.0
+  yield_pct: 1.0

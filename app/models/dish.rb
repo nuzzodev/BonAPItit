@@ -1,6 +1,6 @@
 class Dish < ApplicationRecord
   include Discard::Model
-  audited associated_with: :combos
+  audited
 
   self.inheritance_column = nil
 
@@ -42,9 +42,14 @@ class Dish < ApplicationRecord
   end
 
   def calculate_cost
-    self.cost = dish_ingredients.reject(&:marked_for_destruction?)
-                            .sum(&:calculated_cost)
-                            .round(2)
+    # WORKAROUND Rails 8.1.4: CollectionProxy#reject (y .to_a) lanza
+    # NoMethodError has_query_constraints?. Consultamos directo con un
+    # Relation (no CollectionProxy) para evitar la cadena rota.
+    # Remover cuando se actualice Rails y el bug esté resuelto.
+    items = DishIngredient.where(dish_id: id).to_a
+    self.cost = items.reject(&:marked_for_destruction?)
+                    .sum(&:calculated_cost)
+                    .round(2)
   end
 
   def calculate_profitability
@@ -66,7 +71,8 @@ class Dish < ApplicationRecord
   end
 
   def recalculate_combos_total_cost
-    Combo.where(id: dish_combos.select(:combo_id)).find_each(&:recalculate_total_cost!)
+    combo_ids = DishCombo.where(dish_id: id).select(:combo_id)
+    Combo.where(id: combo_ids).find_each(&:recalculate_total_cost!)
   end
 
   def stock_consistency_by_type
