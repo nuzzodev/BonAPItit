@@ -23,4 +23,13 @@ class User < ApplicationRecord
   validates :username,
             uniqueness: { conditions: -> { where(discarded_at: nil).where.not(username: nil) } },
             presence: true
+
+  #1: bloquear login de usuarios descartados.
+  def active_for_authentication?
+    super && kept?
+  end
+
+  def inactive_message
+    kept? ? super : :account_discarded
+  end
 end
