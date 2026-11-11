@@ -1,0 +1,32 @@
+# test/fixtures/order_details.yml
+served_dish:
+  order: served
+  dish: refresco_resale
+  quantity: 5
+  unit_price: 20.00
+  subtotal: 100.00
+  status: served
+
+pending_dish:
+  order: open
+  dish: refresco_resale
+  quantity: 1
+  unit_price: 20.00
+  subtotal: 20.00
+  status: pending
+
+in_prep_dish:
+  order: in_preparation
+  dish: refresco_resale
+  quantity: 2
+  unit_price: 20.00
+  subtotal: 40.00
+  status: in_preparation
+
+paid_dish:
+  order: paid
+  dish: refresco_resale
+  quantity: 1
+  unit_price: 50.00
+  subtotal: 50.00
+  status: served

@@ -1,0 +1,6 @@
+# test/fixtures/payments.yml
+paid_cash:
+  order: paid
+  total: 60.00
+  date: <%= 30.minutes.ago %>
+  created_by: cajero

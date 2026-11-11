@@ -14,7 +14,12 @@ class Payment < ApplicationRecord
   def details_must_match_total
     return if total.nil?
 
-    details_total = payment_details.reject(&:marked_for_destruction?).sum { |detail| detail.amount.to_d }
+    # FIX Rails 8.1.4: CollectionProxy#reject puede fallar (has_query_constraints?),
+    # especialmente cuando la colección aún no fue persistida (payment_details.build
+    # en memoria). Array(...) evita la cadena de ActiveRecord.
+    details_total = Array(payment_details)
+                      .reject(&:marked_for_destruction?)
+                      .sum { |detail| detail.amount.to_d }
     return if details_total == total.to_d
 
     errors.add(:total, "debe ser igual a la suma de los detalles de pago")

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_02_150010) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_11_193836) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -221,7 +221,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_150010) do
     t.index ["opened_at"], name: "index_orders_on_opened_at"
     t.index ["status"], name: "index_orders_on_status"
     t.index ["user_id"], name: "index_orders_on_user_id"
-    t.check_constraint "status::text = ANY (ARRAY['open'::character varying::text, 'in_preparation'::character varying::text, 'served'::character varying::text, 'paid'::character varying::text, 'closed'::character varying::text, 'cancelled'::character varying::text])", name: "orders_status_valid"
+    t.check_constraint "status::text = ANY (ARRAY['open'::character varying::text, 'in_preparation'::character varying::text, 'ready'::character varying::text, 'served'::character varying::text, 'paid'::character varying::text, 'cancelled'::character varying::text])", name: "orders_status_valid"
     t.check_constraint "subtotal >= 0::numeric AND tax >= 0::numeric AND tip >= 0::numeric AND total >= 0::numeric", name: "orders_amounts_non_negative"
   end
 
