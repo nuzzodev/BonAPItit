@@ -4,25 +4,31 @@ class Supplier < ApplicationRecord
   include HasVenezuelanPhone
   audited
 
-  RIF_FORMAT = /\A[VEJPG]-?\d{6,9}\z/i
-
   has_many :purchases, inverse_of: :supplier
 
-  before_validation :normalize_rif
-
+  has_venezuelan_document :rif
   validates :rif,
             presence: true,
             uniqueness: { conditions: -> { where(discarded_at: nil) } },
-            format: { with: RIF_FORMAT, message: "debe tener formato venezolano (V-, E- o J- seguido de 6 a 9 dígitos)" }
-  validates :name, presence: true
+            format: {
+              with: HasVenezuelanDocument::DOCUMENT_NUMBER_FORMAT,
+              message: "debe tener formato venezolano (V-, E-, J-, P- o G- seguido de 6 a 9 dígitos)"
+            }
 
-  private
+  validates :phone,
+          format: {
+            with: HasVenezuelanPhone::PHONE_FORMAT,
+            message: "no es un teléfono venezolano válido"
+          },
+          allow_blank: true
 
-  def normalize_rif
-    return if rif.blank?
+  validates :phone_secondary,
+            format: {
+              with: HasVenezuelanPhone::PHONE_FORMAT,
+              message: "no es un teléfono venezolano válido"
+            },
+            allow_blank: true
+    validates :name, presence: true
 
-    normalized = rif.to_s.strip.upcase.delete(".")
-    normalized = normalized.sub(/\A([VEJ])(?=\d)/, '\1-')
-    self.rif = normalized
-  end
+  
 end
