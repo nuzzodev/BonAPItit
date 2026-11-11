@@ -25,12 +25,14 @@ class Purchases::Create < ApplicationService
         PurchaseDetails::Create.call(
           purchase: purchase,
           created_by: @created_by,
+          internal: true,
           **attributes.slice(:ingredient, :dish, :measure, :quantity, :unit_cost_purchase,
                              :batch, :expiration_date, :line_subtotal)
         )
       end
 
-      subtotal = purchase.purchase_details.sum(:line_subtotal)
+      # FIX Rails 8.1.4: CollectionProxy#sum puede fallar. Usar Relation.
+      subtotal = PurchaseDetail.where(purchase_id: purchase.id).sum(:line_subtotal)
       tax = @tax.to_d
       purchase.update!(subtotal: subtotal, tax: tax, total: subtotal + tax)
 
