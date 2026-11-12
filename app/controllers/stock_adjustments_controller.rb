@@ -10,16 +10,17 @@ class StockAdjustmentsController < ApplicationController
   def create
     authorize! :create, StockMovement
 
-    ingredient = params[:item_type] == "ingredient" && params[:ingredient_id].present? ? Ingredient.find(params[:ingredient_id]) : nil
-    dish = params[:item_type] == "dish" && params[:dish_id].present? ? Dish.find(params[:dish_id]) : nil
-    measure = Measure.find(params[:measure_id])
+    attrs = adjustment_params
+    ingredient = attrs[:item_type] == "ingredient" && attrs[:ingredient_id].present? ? Ingredient.find(attrs[:ingredient_id]) : nil
+    dish = attrs[:item_type] == "dish" && attrs[:dish_id].present? ? Dish.find(attrs[:dish_id]) : nil
+    measure = Measure.find(attrs[:measure_id])
 
     StockMovements::Adjust.call(
       ingredient: ingredient,
       dish: dish,
       measure: measure,
-      quantity: params[:quantity].to_d,
-      reason: params[:reason],
+      quantity: attrs[:quantity].to_d,
+      reason: attrs[:reason],
       created_by: current_user,
       date: Time.current
     )
@@ -31,5 +32,11 @@ class StockAdjustmentsController < ApplicationController
     @measures = Measure.order(:type, :name)
     flash.now[:alert] = e.message
     render :new, status: :unprocessable_entity
+  end
+
+  private
+
+  def adjustment_params
+    params.permit(:item_type, :ingredient_id, :dish_id, :measure_id, :quantity, :reason)
   end
 end
