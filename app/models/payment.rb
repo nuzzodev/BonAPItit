@@ -4,6 +4,9 @@ class Payment < ApplicationRecord
 
   has_many :payment_details, inverse_of: :payment
 
+  
+  accepts_nested_attributes_for :payment_details, allow_destroy: true
+
   validates :total, presence: true
   validates :date, presence: true
   validate :details_must_match_total

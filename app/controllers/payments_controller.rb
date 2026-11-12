@@ -12,7 +12,11 @@ class PaymentsController < ApplicationController
 
     OrderDetails::ServeAll.call(order: @order, created_by: current_user) if servable_details_exist?
 
-    details = params.dig(:payment, :payment_details_attributes)&.values&.map do |d|
+    # Fase 8: usar strong params en vez de params.dig directo (evita
+    # ForbiddenAttributesError al pasar Parameters a Orders::Pay).
+    payment_attrs = payment_params
+
+    details = payment_attrs[:payment_details_attributes].values.map do |d|
       {
         payment_type_id: d[:payment_type_id],
         amount: d[:amount].to_d,
@@ -25,7 +29,7 @@ class PaymentsController < ApplicationController
     Orders::Pay.call(
       order: @order,
       details: details,
-      tip: params.dig(:payment, :tip).presence || 0,
+      tip: payment_attrs[:tip].presence || 0,
       created_by: current_user
     )
 
@@ -38,6 +42,13 @@ class PaymentsController < ApplicationController
   end
 
   private
+
+  def payment_params
+    params.require(:payment).permit(
+      :tip,
+      payment_details_attributes: %i[payment_type_id amount reference]
+    )
+  end
 
   def servable_details_exist?
     @order.order_details.where(status: %w[in_preparation ready]).exists?
