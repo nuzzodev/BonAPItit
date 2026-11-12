@@ -44,9 +44,24 @@ class IngredientsController < ApplicationController
   private
 
   def ingredient_params
-    params.require(:ingredient).permit(
-      :name, :category, :base_measure_id, :stock, :stock_min,
+    base = params.require(:ingredient).permit(
+      :name, :category, :base_measure_id, :stock_min,
       :perishable, :shelf_life_days
     )
+
+    # §24 (kardex ↔ stock): el stock es de solo lectura vía form en update.
+    # Se modifica únicamente por:
+    #   - Purchases::Create (entrada de compra)
+    #   - Purchases::Annul (reversión de compra)
+    #   - StockMovements::Adjust (ajuste manual con justificación)
+    #   - Wastes::Approve (merma)
+    #   - Orders::StartPreparation (consumo)
+    #
+    # En create, se permite `stock` como valor inicial (no hay kardex previo).
+    if action_name == "create" && params.dig(:ingredient, :stock).present?
+      base[:stock] = params.dig(:ingredient, :stock)
+    end
+
+    base
   end
 end
