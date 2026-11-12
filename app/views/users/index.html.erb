@@ -42,18 +42,16 @@
         { header: "Último acceso",
           value: ->(u) { u.last_sign_in_at ? l(u.last_sign_in_at, format: :short) : "—" } }
       ],
-      row_actions: ->(c) {
+      row_actions: ->(u) {
         safe_join([
-          action_button(nil, customer_path(c), variant: :outline_secondary,
-                        icon: "eye", title: "Ver"),
-          (c.discarded? ?
-            action_button(nil, restore_customer_path(c), variant: :outline_success,
-                          method: :patch, icon: "arrow-counterclockwise", title: "Restaurar") :
-            action_button(nil, edit_customer_path(c), variant: :outline_primary,
-                          icon: "pencil", title: "Editar")),
-          (c.discarded? ? nil :
-            action_button(nil, customer_path(c), variant: :outline_danger,
-                          method: :delete, icon: "trash", title: "Descartar",
-                          confirm: "¿Descartar a #{c.full_name}?"))
+          (u.discarded? ?
+            action_button("Restaurar", restore_user_path(u), variant: :outline_success, method: :patch) :
+            action_button("Ver", user_path(u), variant: :outline_secondary)),
+          (!u.discarded? ?
+            action_button("Editar", edit_user_path(u), variant: :outline_primary) : nil),
+          (!u.discarded? && u != current_user ?
+            action_button("Descartar", user_path(u), variant: :outline_danger,
+                          method: :delete,
+                          confirm: "¿Descartar a #{u.name}?") : nil)
         ].compact)
       } %>
