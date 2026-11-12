@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_11_193836) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_12_143548) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -44,11 +44,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_193836) do
   end
 
   create_table "audits", force: :cascade do |t|
-    t.integer "auditable_id"
+    t.uuid "auditable_id"
     t.string "auditable_type"
-    t.integer "associated_id"
+    t.uuid "associated_id"
     t.string "associated_type"
-    t.integer "user_id"
+    t.uuid "user_id"
     t.string "user_type"
     t.string "username"
     t.string "action"
