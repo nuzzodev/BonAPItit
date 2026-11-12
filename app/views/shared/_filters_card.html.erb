@@ -1,0 +1,38 @@
+<%#
+  Card de filtros reutilizable.
+
+  Parámetros:
+  - url: URL del form (obligatorio).
+  - block: contenido del form (capture).
+  - show_discarded: bool — si true, muestra el switch "Descartados".
+  - show_discarded_label: string — texto del switch (default: "Descartados").
+  - clear_path: URL del botón "Limpiar" (default: url sin query).
+%>
+<% clear_path = local_assigns.fetch(:clear_path, url_for(request.query_parameters.merge(only_path: true).except("q", "role_id", "supplier_id", "from", "to", "status", "show_discarded"))) %>
+<% show_discarded = local_assigns.fetch(:show_discarded, false) %>
+<% show_discarded_label = local_assigns.fetch(:show_discarded_label, "Descartados") %>
+
+<div class="card mb-3">
+  <div class="card-body py-3">
+    <%= form_with url: url, method: :get, local: true, class: "row g-2 align-items-end" do |f| %>
+      <%= yield %>
+
+      <% if show_discarded %>
+        <div class="col-md-2">
+          <div class="form-check form-switch mt-4">
+            <%= check_box_tag :show_discarded, "1",
+                  params[:show_discarded].present?,
+                  onchange: "this.form.submit()",
+                  class: "form-check-input" %>
+            <label class="form-check-label"><%= show_discarded_label %></label>
+          </div>
+        </div>
+      <% end %>
+
+      <div class="col-md-3 ms-auto d-flex justify-content-end gap-2">
+        <%= submit_tag "Filtrar", class: "btn btn-outline-secondary btn-sm" %>
+        <%= link_to "Limpiar", clear_path, class: "btn btn-link btn-sm" %>
+      </div>
+    <% end %>
+  </div>
+</div>

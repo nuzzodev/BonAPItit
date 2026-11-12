@@ -1,43 +1,213 @@
-<div class="row mb-4">
-  <div class="col-12">
-    <h1 class="h3">Dashboard</h1>
-    <p class="text-muted">Bienvenido, <%= current_user.name.presence || current_user.email %>.</p>
+<% content_for :title, "Dashboard" %>
+
+<%# Header %>
+<div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 mb-1 fw-semibold">Dashboard</h1>
+    <p class="text-muted mb-0">
+      <i class="bi bi-hand-thumbs-up me-1"></i>
+      Bienvenido, <%= current_user.name.presence || current_user.email %>.
+      <span class="badge bg-secondary ms-2"><%= current_user.role&.name || "Sin rol" %></span>
+    </p>
+  </div>
+  <div class="text-end">
+    <span class="text-muted small">
+      <i class="bi bi-calendar3 me-1"></i>
+      <%= l(Date.current, format: :long) if respond_to?(:l) %>
+    </span>
   </div>
 </div>
 
+<%# KPIs %>
+<div class="row g-3 mb-4">
+  <%= render "kpi_card",
+        title: "Órdenes activas",
+        value: @open_orders_count,
+        icon: "receipt",
+        color: "primary",
+        link: orders_path(status: "open") %>
+
+  <%= render "kpi_card",
+        title: "En preparación",
+        value: @orders_in_preparation_count,
+        icon: "fire",
+        color: "warning",
+        link: can?(:manage, :kds) ? kds_path : orders_path(status: "in_preparation") %>
+
+  <%= render "kpi_card",
+        title: "Mermas pendientes",
+        value: @pending_wastes_count,
+        icon: "exclamation-triangle",
+        color: "danger",
+        link: wastes_path(status: "pending") %>
+
+  <%= render "kpi_card",
+        title: "Ventas hoy",
+        value: format_currency(@today_sales_total),
+        icon: "cash-stack",
+        color: "success",
+        trend: @sales_variation_pct,
+        link: orders_path(status: "paid") %>
+</div>
+
+<%# Charts — fila 1 %>
+<div class="row g-3 mb-3">
+  <div class="col-lg-8">
+    <div class="card shadow-sm h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Ventas de los últimos 7 días</h5>
+        <span class="badge bg-secondary"><%= format_currency(@sales_last_7_days.values.sum) %></span>
+      </div>
+      <div class="card-body">
+        <% if @sales_last_7_days.values.sum.zero? %>
+          <p class="text-muted text-center my-4">Sin ventas en los últimos 7 días.</p>
+        <% else %>
+          <%= column_chart @sales_last_7_days,
+                prefix: "Bs. ",
+                thousands: ".",
+                decimal: ",",
+                colors: ["#6B7A5E"],
+                library: { plugins: { legend: { display: false } } },
+                height: "280px" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Órdenes por estado</h5>
+      </div>
+      <div class="card-body">
+        <% if @orders_by_status.empty? %>
+          <p class="text-muted text-center my-4">Sin órdenes.</p>
+        <% else %>
+          <% status_data = @orders_by_status.transform_keys { |k| dashboard_status_label(k) } %>
+          <%= pie_chart status_data,
+                colors: @orders_by_status.keys.map { |s| dashboard_status_color(s) },
+                library: { plugins: { legend: { position: "bottom" } } },
+                height: "280px" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# Charts — fila 2 %>
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Ventas por hora (hoy)</h5>
+      </div>
+      <div class="card-body">
+        <% if @sales_by_hour.values.sum.zero? %>
+          <p class="text-muted text-center my-4">Sin ventas hoy.</p>
+        <% else %>
+          <%= area_chart @sales_by_hour,
+                prefix: "Bs. ",
+                thousands: ".",
+                decimal: ",",
+                colors: ["#5B8266"],
+                library: { plugins: { legend: { display: false } } },
+                height: "220px" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-trophy me-2"></i>Top 5 platos (30 días)</h5>
+      </div>
+      <div class="card-body">
+        <% if @top_dishes.empty? && @top_combos.empty? %>
+          <p class="text-muted text-center my-4">Sin ventas en los últimos 30 días.</p>
+        <% else %>
+          <% all_top = @top_dishes.merge(@top_combos) { |_, a, b| a + b }.sort_by { |_, v| -v }.first(5).to_h %>
+          <%= bar_chart all_top,
+                colors: ["#966F33"],
+                library: {
+                  plugins: { legend: { display: false } },
+                  indexAxis: "y"
+                },
+                height: "220px" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# Actividad reciente %>
 <div class="row g-3">
-  <div class="col-md-3">
-    <div class="card border-primary">
-      <div class="card-body">
-        <h6 class="text-muted">Órdenes activas</h6>
-        <h2 class="mb-0"><%= @open_orders_count %></h2>
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>Órdenes recientes</h5>
+        <%= link_to "Ver todas", orders_path, class: "btn btn-sm btn-outline-primary" %>
+      </div>
+      <div class="card-body p-0">
+        <% if @recent_orders.empty? %>
+          <p class="text-muted text-center my-4 small">Sin órdenes recientes.</p>
+        <% else %>
+          <div class="list-group list-group-flush">
+            <% @recent_orders.each do |order| %>
+              <%= link_to order_path(order), class: "list-group-item list-group-item-action d-flex justify-content-between align-items-center" do %>
+                <div>
+                  <div class="fw-semibold">
+                    <i class="bi bi-receipt me-1"></i>
+                    Orden #<%= order.id[0..7] %>
+                  </div>
+                  <small class="text-muted">
+                    <%= order.customer&.full_name || "Consumidor final" %>
+                    · <%= order.user&.name.presence || order.user&.email %>
+                  </small>
+                </div>
+                <div class="text-end">
+                  <%= status_badge(order.status) %>
+                  <div class="small text-muted"><%= time_ago_in_words(order.created_at) %></div>
+                </div>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
       </div>
     </div>
   </div>
 
-  <div class="col-md-3">
-    <div class="card border-warning">
-      <div class="card-body">
-        <h6 class="text-muted">En preparación</h6>
-        <h2 class="mb-0"><%= @orders_in_preparation_count %></h2>
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Mermas recientes</h5>
+        <%= link_to "Ver todas", wastes_path, class: "btn btn-sm btn-outline-primary" %>
       </div>
-    </div>
-  </div>
-
-  <div class="col-md-3">
-    <div class="card border-danger">
-      <div class="card-body">
-        <h6 class="text-muted">Mermas pendientes</h6>
-        <h2 class="mb-0"><%= @pending_wastes_count %></h2>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-md-3">
-    <div class="card border-success">
-      <div class="card-body">
-        <h6 class="text-muted">Ventas hoy</h6>
-        <h2 class="mb-0"><%= number_to_currency(@today_sales_total) %></h2>
+      <div class="card-body p-0">
+        <% if @recent_wastes.empty? %>
+          <p class="text-muted text-center my-4 small">Sin mermas recientes.</p>
+        <% else %>
+          <div class="list-group list-group-flush">
+            <% @recent_wastes.each do |waste| %>
+              <%= link_to waste_path(waste), class: "list-group-item list-group-item-action d-flex justify-content-between align-items-center" do %>
+                <div>
+                  <div class="fw-semibold">
+                    <%= waste.ingredient&.name || waste.dish&.name %>
+                    <small class="text-muted">(<%= waste.base_quantity %> <%= waste.measure.abbreviation %>)</small>
+                  </div>
+                  <small class="text-muted">
+                    <%= waste.type.humanize %>
+                    · <%= waste.reported_by&.name.presence || waste.reported_by&.email %>
+                  </small>
+                </div>
+                <div class="text-end">
+                  <%= status_badge(waste.status) %>
+                  <div class="small text-muted"><%= time_ago_in_words(waste.created_at) %></div>
+                </div>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
       </div>
     </div>
   </div>

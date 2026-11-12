@@ -64,4 +64,25 @@ def discarded_badge(record)
   return "" unless record.respond_to?(:discarded?) && record.discarded?
   content_tag(:span, "Descartado", class: "badge bg-secondary ms-1")
 end
+
+  def action_button(label, path, variant: :outline_secondary, method: :get, icon: nil, confirm: nil, size: :sm)
+    classes = ["btn", "btn-#{size}", "btn-#{variant.to_s.tr('_', '-')}"]
+    if method == :get
+      link_to path, class: classes.join(" ") do
+        safe_join([
+          (icon ? content_tag(:i, "", class: "bi bi-#{icon} me-1") : nil),
+          label
+        ].compact)
+      end
+    else
+      form_options = { method: method }
+      form_options[:data] = { turbo_confirm: confirm } if confirm
+      button_to path, class: classes.join(" "), form: form_options do
+        safe_join([
+          (icon ? content_tag(:i, "", class: "bi bi-#{icon} me-1") : nil),
+          label
+        ].compact)
+      end
+    end
+  end
 end

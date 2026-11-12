@@ -1,69 +1,62 @@
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0">Mermas</h1>
-  <% if can? :create, Waste %>
-    <%= link_to "Reportar merma", new_waste_path, class: "btn btn-primary" %>
-  <% end %>
-</div>
+<% content_for :title, "Mermas" %>
 
-<div class="card mb-3">
-  <div class="card-body">
-    <%= form_with url: wastes_path, method: :get, local: true, class: "row g-2 align-items-end" do |f| %>
-      <div class="col-md-3">
-        <%= label_tag :status, "Estado", class: "form-label" %>
-        <%= select_tag :status, options_for_select(Waste::STATUSES.map { |s| [s.humanize, s] }, params[:status]), include_blank: "Todos", class: "form-select form-select-sm", onchange: "this.form.submit()" %>
-      </div>
-      <div class="col-md-3">
-        <%= label_tag :type, "Tipo", class: "form-label" %>
-        <%= select_tag :type, options_for_select(Waste::TYPES.map { |t| [t.humanize, t] }, params[:type]), include_blank: "Todos", class: "form-select form-select-sm", onchange: "this.form.submit()" %>
-      </div>
-    <% end %>
+<%= render "shared/page_header",
+      title: "Mermas",
+      subtitle: "Reportes y aprobación de mermas",
+      actions: (can?(:create, Waste) ? capture {
+        concat link_to("Reportar merma", new_waste_path, class: "btn btn-primary")
+      } : nil) %>
+
+<%= render layout: "shared/filters_card", locals: { url: wastes_path } do %>
+  <div class="col-md-3">
+    <%= label_tag :status, "Estado", class: "form-label" %>
+    <%= select_tag :status,
+          options_for_select(Waste::STATUSES.map { |s| [s.humanize, s] }, params[:status]),
+          include_blank: "Todos",
+          class: "form-select form-select-sm",
+          onchange: "this.form.submit()" %>
   </div>
-</div>
-
-<div class="table-responsive">
-  <table class="table table-sm table-hover bg-white">
-    <thead class="table-light">
-      <tr>
-        <th>Fecha</th>
-        <th>Ítem</th>
-        <th>Tipo</th>
-        <th class="text-end">Cantidad</th>
-        <th class="text-end">Valor</th>
-        <th>Reportó</th>
-        <th>Estado</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @wastes.each do |waste| %>
-        <tr>
-          <td><%= l(waste.date, format: :short) %></td>
-          <td><%= waste.ingredient&.name || waste.dish&.name %></td>
-          <td><%= waste.type.humanize %></td>
-          <td class="text-end"><%= number_with_precision(waste.quantity, precision: 3) %> <%= waste.measure.abbreviation %></td>
-          <td class="text-end"><%= number_to_currency(waste.value) %></td>
-          <td><%= waste.reported_by&.name.presence || waste.reported_by&.email || "—" %></td>
-          <td>
-            <span class="badge
-              <%= case waste.status
-                  when 'pending' then 'bg-warning text-dark'
-                  when 'approved' then 'bg-success'
-                  when 'rejected' then 'bg-danger'
-                  end %>"><%= waste.status.humanize %></span>
-          </td>
-          <td class="text-end">
-            <%= link_to "Ver", waste_path(waste), class: "btn btn-sm btn-outline-secondary" %>
-            <% if waste.status == "pending" && can?(:approve, waste) %>
-              <%= button_to "Aprobar", approve_waste_path(waste), method: :patch, form: { data: { turbo_confirm: "¿Aprobar merma? Se descontará stock." } }, class: "btn btn-sm btn-outline-success" %>
-              <%= button_to "Rechazar", reject_waste_path(waste), method: :patch, form: { data: { turbo_confirm: "¿Rechazar merma?" } }, class: "btn btn-sm btn-outline-danger" %>
-            <% end %>
-          </td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-</div>
-
-<% if @wastes.empty? %>
-  <div class="alert alert-info">No hay mermas registradas.</div>
+  <div class="col-md-3">
+    <%= label_tag :type, "Tipo", class: "form-label" %>
+    <%= select_tag :type,
+          options_for_select(Waste::TYPES.map { |t| [t.humanize, t] }, params[:type]),
+          include_blank: "Todos",
+          class: "form-select form-select-sm",
+          onchange: "this.form.submit()" %>
+  </div>
 <% end %>
+
+<%= render "shared/index_table",
+      collection: @wastes,
+      empty_message: "No hay mermas registradas.",
+      empty_icon: "exclamation-triangle",
+      columns: [
+        { header: "Fecha",
+          value: ->(w) { l(w.date, format: :short) } },
+        { header: "Ítem",
+          value: ->(w) { w.ingredient&.name || w.dish&.name || "—" } },
+        { header: "Tipo",
+          value: ->(w) { w.type.humanize } },
+        { header: "Cantidad",
+          value: ->(w) { "#{number_with_precision(w.quantity, precision: 3)} #{w.measure.abbreviation}" },
+          class: "text-end" },
+        { header: "Valor",
+          value: ->(w) { format_currency(w.value) },
+          class: "text-end" },
+        { header: "Reportó",
+          value: ->(w) { w.reported_by&.name.presence || w.reported_by&.email || "—" } },
+        { header: "Estado",
+          value: ->(w) { status_badge(w.status) } }
+      ],
+      row_actions: ->(w) {
+        safe_join([
+          action_button("Ver", waste_path(w), variant: :outline_secondary),
+          (w.status == "pending" && can?(:approve, w) ?
+            safe_join([
+              action_button("Aprobar", approve_waste_path(w), variant: :outline_success,
+                            method: :patch, confirm: "¿Aprobar merma? Se descontará stock."),
+              action_button("Rechazar", reject_waste_path(w), variant: :outline_danger,
+                            method: :patch, confirm: "¿Rechazar merma?")
+            ]) : nil)
+        ].compact)
+      } %>
