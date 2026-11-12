@@ -52,19 +52,36 @@ class DishesController < ApplicationController
   private
 
   def dish_params
-    attrs = params.require(:dish).permit(
-      :name, :category, :type, :cost, :stock, :stock_min, :notes,
+    base = params.require(:dish).permit(
+      :name, :category, :type, :cost, :notes,
       dish_ingredients_attributes: %i[id ingredient_id measure_id usable_quantity yield_pct _destroy],
       dish_combos_attributes: %i[id combo_id quantity _destroy]
     )
 
-    if attrs[:dish_ingredients_attributes].present?
-      attrs[:dish_ingredients_attributes].each_value do |di|
+    # §24 (kardex ↔ stock): el stock es de solo lectura vía form en update.
+    # Se modifica únicamente por:
+    #   - Purchases::Create (resale_entry)
+    #   - Purchases::Annul (reversión)
+    #   - Orders::StartPreparation (resale_exit)
+    #   - Wastes::Approve (merma)
+    #   - StockMovements::Adjust (ajuste manual)
+    #
+    # En create (solo resale), se permite `stock` como valor inicial.
+    if action_name == "create" && base[:type] == "resale"
+      base[:stock] = params.dig(:dish, :stock) if params.dig(:dish, :stock).present?
+      base[:stock_min] = params.dig(:dish, :stock_min) if params.dig(:dish, :stock_min).present?
+    end
+
+    # Fase 8: convertir yield_pct (porcentaje → fracción) sobre Hash, no
+    
+    if base[:dish_ingredients_attributes].present?
+      base[:dish_ingredients_attributes] = base[:dish_ingredients_attributes].to_h.transform_values do |di|
         di[:yield_pct] = yield_pct_from_display(di[:yield_pct]) if di[:yield_pct].present?
+        di
       end
     end
 
-    attrs
+    base
   end
 
   def dish_params_with_initial_price
