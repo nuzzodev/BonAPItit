@@ -1,0 +1,16 @@
+# test/fixtures/sale_price_histories.yml
+dish_history:
+  dish: refresco_resale
+  previous_price: 10.0
+  new_price: 20.0
+  date: <%= 1.day.ago %>
+  changed_by: gerente
+  reason: "Ajuste"
+
+combo_history:
+  combo: combo_almuerzo
+  previous_price: 100.0
+  new_price: 120.0
+  date: <%= 1.day.ago %>
+  changed_by: gerente
+  reason: "Ajuste"

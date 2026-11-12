@@ -1,0 +1,49 @@
+# test/fixtures/wastes.yml
+pending_ingredient:
+  ingredient: harina_maiz
+  measure: gramo
+  quantity: 10.0
+  base_quantity: 10.0
+  unit_cost_base: 1.0
+  value: 10.00
+  type: expiration
+  status: pending
+  date: <%= Date.current %>
+  reported_by: cajero
+
+pending_dish:
+  dish: refresco_resale
+  measure: unidad
+  quantity: 2.0
+  base_quantity: 2.0
+  unit_cost_base: 10.0
+  value: 20.00
+  type: production
+  status: pending
+  date: <%= Date.current %>
+  reported_by: cajero
+
+approved_ingredient:
+  ingredient: harina_maiz
+  measure: gramo
+  quantity: 5.0
+  base_quantity: 5.0
+  unit_cost_base: 1.0
+  value: 5.00
+  type: shortage
+  status: approved
+  date: <%= 1.day.ago %>
+  reported_by: cajero
+  approved_by: gerente
+
+descartada:
+  ingredient: harina_maiz
+  measure: gramo
+  quantity: 1.0
+  base_quantity: 1.0
+  unit_cost_base: 1.0
+  value: 1.00
+  type: adjustment
+  status: pending
+  date: <%= Date.current %>
+  discarded_at: <%= 1.day.ago %>
