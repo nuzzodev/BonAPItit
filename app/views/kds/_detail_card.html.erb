@@ -1,37 +1,54 @@
-<div class="card bg-secondary text-white mb-2 border-0">
-  <div class="card-body p-2">
-    <div class="d-flex justify-content-between align-items-start mb-1">
-      <div>
-        <span class="badge bg-light text-dark me-1">Orden <%= detail.order.id[0..7] %></span>
-        <small class="text-light opacity-75"><%= time_ago_in_words(detail.created_at) %></small>
+<%# Card de detalle en el KDS. Usa variables del tema, no colores nativos de Bootstrap. %>
+<div class="card kds-detail-card mb-2 border-0 shadow-sm">
+  <div class="card-body p-3">
+    <%# Header: orden + tiempo + cliente %>
+    <div class="d-flex justify-content-between align-items-start mb-2">
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge kds-order-badge">
+          <i class="bi bi-receipt me-1"></i>
+          <%= detail.order.id[0..7] %>
+        </span>
+        <small class="text-muted">
+          <i class="bi bi-clock me-1"></i><%= time_ago_in_words(detail.created_at) %>
+        </small>
       </div>
       <% if detail.order.customer %>
-        <small class="text-light opacity-75"><%= detail.order.customer.full_name %></small>
+        <small class="text-muted">
+          <i class="bi bi-person me-1"></i><%= detail.order.customer.full_name %>
+        </small>
       <% end %>
     </div>
 
-    <h5 class="mb-1">
-      <span class="badge bg-light text-dark"><%= detail.quantity %>×</span>
-      <%= detail.dish&.name || detail.combo&.name %>
+    <%# Nombre del ítem + cantidad %>
+    <h5 class="mb-2 d-flex align-items-center gap-2">
+      <span class="badge kds-qty-badge"><%= detail.quantity %>×</span>
+      <span class="fw-semibold"><%= detail.dish&.name || detail.combo&.name %></span>
     </h5>
 
+    <%# Notas %>
     <% if detail.notes.present? %>
-      <p class="small mb-2 text-warning"><%= detail.notes %></p>
+      <div class="alert kds-notes-alert small mb-2 py-2 px-3">
+        <i class="bi bi-pencil-square me-1"></i><%= detail.notes %>
+      </div>
     <% end %>
 
+    <%# Combo: sublistado de platos %>
     <% if detail.combo %>
-      <ul class="small mb-2 ps-3">
+      <ul class="small mb-2 ps-3 text-muted">
         <% detail.combo.dish_combos.includes(:dish).each do |dc| %>
           <li><%= dc.quantity %>× <%= dc.dish.name %></li>
         <% end %>
       </ul>
     <% end %>
 
+    <%# Botón de acción (si aplica) %>
     <% if next_status.present? && can?(next_status == "in_preparation" ? :start_preparation : :mark_ready, detail) %>
-      <%= button_to action_label,
-                    next_status == "in_preparation" ? start_preparation_order_order_detail_path(detail.order, detail) : ready_order_order_detail_path(detail.order, detail),
+      <%= button_to url_for_kds_action(detail, next_status),
                     method: :patch,
-                    class: "btn btn-sm #{action_class} w-100 mt-1" %>
+                    class: "btn btn-sm #{action_class} w-100 mt-2 d-flex align-items-center justify-content-center gap-1" do %>
+        <i class="bi bi-<%= local_assigns[:action_icon] || 'arrow-right' %>"></i>
+        <%= action_label %>
+      <% end %>
     <% end %>
   </div>
 </div>

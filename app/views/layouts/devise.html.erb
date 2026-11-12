@@ -1,15 +1,26 @@
 <!DOCTYPE html>
-<html>
+<html data-bs-theme="light" data-theme="<%= current_theme %>">
   <head>
-    <title><%= content_for(:title) || Setting.find_by(key: "restaurant_name")&.value || "BonAPItit" %></title>
+    <title><%= page_title %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+    <%= yield :head %>
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+    <script>
+      (function() {
+        var saved = localStorage.getItem("bs-theme")
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-bs-theme", saved)
+        }
+      })()
+    </script>
   </head>
 
   <body class="bg-body-tertiary d-flex align-items-center min-vh-100">
@@ -18,7 +29,7 @@
         <div class="col-md-6 col-lg-5 col-xl-4">
           <div class="text-center mb-4">
             <h2 class="fw-bold">
-              <%= Setting.find_by(key: "restaurant_name")&.value || "BonAPItit" %>
+              <i class="bi bi-shop me-2"></i><%= restaurant_name %>
             </h2>
           </div>
 
