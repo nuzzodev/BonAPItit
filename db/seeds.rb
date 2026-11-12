@@ -23,7 +23,7 @@ ActiveRecord.yaml_column_permitted_classes |= [ BigDecimal, Date, Time, ActiveSu
 # (audited associated_with: :combos), por lo que se desactiva durante el seeder.
 Audited.auditing_enabled = false
 
-MODE  = ENV.fetch("SEED_MODE", "demo")
+MODE  = ENV.fetch("SEED_MODE", "full")
 RESET = ENV["SEED_RESET"] == "1"
 
 unless %w[minimal demo full].include?(MODE)
