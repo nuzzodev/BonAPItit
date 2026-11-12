@@ -1,0 +1,77 @@
+<% content_for :title, "Configuración — Tema" %>
+
+<%= render "shared/page_header",
+      title: "Configuración",
+      subtitle: "Apariencia visual del sistema" %>
+
+<div class="row">
+  <div class="col-lg-10 mx-auto">
+    <div class="card shadow-sm">
+      <div class="card-header">
+        <h5 class="mb-0">
+          <i class="bi bi-palette me-2"></i>Tema de la aplicación
+        </h5>
+      </div>
+      <div class="card-body">
+        <p class="text-muted mb-4">
+          Elige la paleta de colores. Se aplica a toda la interfaz y persiste para todos los usuarios.
+        </p>
+
+        <%= form_with url: settings_path, method: :patch, local: true, data: { turbo: false } do |f| %>
+          <div class="row g-3">
+            <% @themes.each do |theme| %>
+              <% active = @current_theme == theme %>
+              <div class="col-md-6 col-lg-4">
+                <label class="theme-card d-block border rounded-3 p-3 h-100 position-relative <%= 'border-primary shadow-sm' if active %>"
+                       style="cursor: pointer; transition: all .15s;"
+                       data-theme-preview="<%= theme %>">
+                  <div class="d-flex align-items-start mb-3">
+                    <%= radio_button_tag :theme, theme, active,
+                          class: "form-check-input me-2 mt-1",
+                          id: "theme_#{theme}" %>
+                    <div class="flex-grow-1">
+                      <div class="d-flex align-items-center justify-content-between">
+                        <span class="fw-semibold"><%= theme.humanize %></span>
+                        <% if active %>
+                          <i class="bi bi-check-circle-fill text-primary"></i>
+                        <% end %>
+                      </div>
+                      <small class="text-muted d-block"><%= theme_description(theme) %></small>
+                    </div>
+                  </div>
+
+                  <%# Preview de colores %>
+                  <div class="theme-preview d-flex gap-2">
+                    <% theme_swatches(theme).each do |hex| %>
+                      <div class="swatch rounded"
+                           style="width: 100%; height: 2.5rem; background-color: <%= hex %>;"
+                           title="<%= hex %>"></div>
+                    <% end %>
+                  </div>
+                </label>
+              </div>
+            <% end %>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <%= link_to "Cancelar", root_path, class: "btn btn-outline-secondary" %>
+            <%= f.submit "Guardar tema", class: "btn btn-primary" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="card mt-3 border-info">
+      <div class="card-body">
+        <h6 class="mb-2">
+          <i class="bi bi-info-circle me-1"></i>Nota
+        </h6>
+        <p class="mb-0 small text-muted">
+          El tema se aplica inmediatamente después de guardar. Los demás ajustes del sistema
+          (<code>restaurant_name</code>, <code>tax_rate</code>) se gestionan por seed y no son
+          editables desde la interfaz.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

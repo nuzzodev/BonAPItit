@@ -1,0 +1,20 @@
+<%#
+  Parámetros:
+  - title: título de la página — obligatorio.
+  - subtitle: subtítulo opcional.
+  - actions: bloque de acciones (links, botones) — opcional.
+%>
+<% actions = local_assigns[:actions] %>
+<div class="page-header d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 mb-1 fw-semibold"><%= title %></h1>
+    <% if local_assigns[:subtitle].present? %>
+      <p class="text-muted mb-0"><%= subtitle %></p>
+    <% end %>
+  </div>
+  <% if actions.present? %>
+    <div class="d-flex gap-2 flex-wrap">
+      <%= actions %>
+    </div>
+  <% end %>
+</div>

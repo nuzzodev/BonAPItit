@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html>
+<html data-bs-theme="light" data-theme="<%= current_theme %>">
   <head>
-    <title><%= content_for(:title) || Setting.find_by(key: "restaurant_name")&.value || "BonAPItit" %></title>
+    <title><%= page_title %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
@@ -13,29 +13,38 @@
     <link rel="apple-touch-icon" href="/icon.png">
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+    <script>
+      (function() {
+        var saved = localStorage.getItem("bs-theme")
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-bs-theme", saved)
+        }
+      })()
+    </script>
   </head>
 
-  <body class="bg-light">
+  <body class="bg-body">
     <% if user_signed_in? %>
       <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container-fluid">
-          <%= link_to root_path, class: "navbar-brand" do %>
-            <%= Setting.find_by(key: "restaurant_name")&.value || "BonAPItit" %>
+          <%= link_to root_path, class: "navbar-brand d-flex align-items-center gap-2" do %>
+            <i class="bi bi-shop fs-4"></i>
+            <span><%= restaurant_name %></span>
           <% end %>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
             <span class="navbar-toggler-icon"></span>
           </button>
           <div class="collapse navbar-collapse" id="navbarMain">
             <ul class="navbar-nav me-auto">
-              <li class="nav-item"><%= link_to "Dashboard", root_path, class: "nav-link" %></li>
+              <li class="nav-item"><%= nav_link_to "Dashboard", root_path %></li>
               <% if can? :read, :kds %>
-                <li class="nav-item"><%= link_to "KDS", kds_path, class: "nav-link" %></li>
+                <li class="nav-item"><%= nav_link_to "KDS", kds_path %></li>
               <% end %>
               <% if can? :read, Order %>
-                <li class="nav-item"><%= link_to "Órdenes", orders_path, class: "nav-link" %></li>
+                <li class="nav-item"><%= nav_link_to "Órdenes", orders_path %></li>
               <% end %>
               <% if can? :read, Customer %>
-                <li class="nav-item"><%= link_to "Clientes", customers_path, class: "nav-link" %></li>
+                <li class="nav-item"><%= nav_link_to "Clientes", customers_path %></li>
               <% end %>
               <% if can? :manage, Ingredient %>
                 <li class="nav-item dropdown">
@@ -49,12 +58,12 @@
                 </li>
               <% end %>
               <% if can? :manage, Purchase %>
-                <li class="nav-item"><%= link_to "Compras", purchases_path, class: "nav-link" %></li>
+                <li class="nav-item"><%= nav_link_to "Compras", purchases_path %></li>
               <% end %>
               <% if can? :manage, Waste %>
-                <li class="nav-item"><%= link_to "Mermas", wastes_path, class: "nav-link" %></li>
+                <li class="nav-item"><%= nav_link_to "Mermas", wastes_path %></li>
               <% elsif can? :create, Waste %>
-                <li class="nav-item"><%= link_to "Mermas", wastes_path, class: "nav-link" %></li>
+                <li class="nav-item"><%= nav_link_to "Mermas", wastes_path %></li>
               <% end %>
               <% if can? :manage, User %>
                 <li class="nav-item dropdown">
@@ -62,12 +71,21 @@
                   <ul class="dropdown-menu">
                     <li><%= link_to "Usuarios", users_path, class: "dropdown-item" %></li>
                     <li><%= link_to "Roles", roles_path, class: "dropdown-item" %></li>
-                    <li><%= link_to "Settings", settings_path, class: "dropdown-item" %></li>
+                    <li><%= link_to "Ajustes", edit_settings_path, class: "dropdown-item" %></li>
                   </ul>
                 </li>
               <% end %>
             </ul>
-            <ul class="navbar-nav">
+            <ul class="navbar-nav align-items-center">
+              <li class="nav-item me-2">
+                <button type="button"
+                        class="btn btn-outline-light btn-sm"
+                        data-controller="theme-toggle"
+                        data-action="click->theme-toggle#toggle"
+                        title="Modo claro/oscuro">
+                  <i data-theme-toggle-target="icon" class="bi bi-moon-stars"></i>
+                </button>
+              </li>
               <li class="nav-item">
                 <span class="navbar-text me-3">
                   <%= current_user.name.presence || current_user.email %>

@@ -46,7 +46,7 @@ Rails.application.routes.draw do
   end
   resources :users, only: %i[index show new create edit update]
   resources :roles, only: %i[index show new create edit update]
-  resources :settings, only: %i[index edit update]
+  resource :settings, only: %i[edit update]
   resources :suppliers do
     member { patch :restore }
   end

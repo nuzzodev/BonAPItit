@@ -1,13 +1,18 @@
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0">
+<% content_for :title, "Cocina (KDS)" %>
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 mb-0 d-flex align-items-center gap-2">
+    <i class="bi bi-fire"></i>
     Cocina (KDS)
     <% unless can?(:start_preparation, OrderDetail) %>
-      <span class="badge bg-secondary fs-6 ms-2">Solo lectura</span>
+      <span class="badge bg-secondary fs-6">Solo lectura</span>
     <% end %>
   </h1>
-  <div>
+  <div class="d-flex align-items-center gap-2">
     <span class="text-muted small" id="kds_last_update">Actualizado: —</span>
-    <button type="button" class="btn btn-sm btn-outline-secondary ms-2" onclick="refreshKds()">Actualizar</button>
+    <button type="button" class="btn btn-sm btn-outline-primary" onclick="refreshKds()">
+      <i class="bi bi-arrow-clockwise"></i> Actualizar
+    </button>
   </div>
 </div>
 
@@ -41,6 +46,7 @@
     const board = document.getElementById("kds_board");
     if (!board) return;
 
+    if (kdsTimer) clearInterval(kdsTimer);
     const interval = parseInt(board.dataset.pollInterval) || 5000;
     kdsTimer = setInterval(refreshKds, interval);
   }
