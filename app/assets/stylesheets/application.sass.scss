@@ -721,3 +721,37 @@ body {
   --bs-btn-hover-color: var(--bs-body-color);
   font-weight: 500;
 }
+// ==========================================================================
+// Dashboard
+// ==========================================================================
+
+.card-link-hover {
+  transition: transform .15s ease, box-shadow .15s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .1) !important;
+  }
+}
+
+// KPI cards — el icono tiene fondo semitransparente del color
+[class*="border-primary"] .bg-primary.bg-opacity-10 { background-color: rgba(var(--bs-primary-rgb), .1) !important; }
+[class*="border-warning"] .bg-warning.bg-opacity-10 { background-color: rgba(var(--bs-warning-rgb), .1) !important; }
+[class*="border-danger"]  .bg-danger.bg-opacity-10  { background-color: rgba(var(--bs-danger-rgb),  .1) !important; }
+[class*="border-success"] .bg-success.bg-opacity-10 { background-color: rgba(var(--bs-success-rgb), .1) !important; }
+[class*="border-info"]    .bg-info.bg-opacity-10    { background-color: rgba(var(--bs-info-rgb),    .1) !important; }
+
+// Ajuste del card-body del KPI para mantener altura consistente
+.kpi-card-inner {
+  min-height: 110px;
+}
+
+// List group items en dashboard
+.list-group-item {
+  background-color: var(--bs-card-bg);
+  border-color: var(--bs-border-color);
+}
+
+.list-group-item-action:hover {
+  background-color: var(--bs-tertiary-bg);
+}

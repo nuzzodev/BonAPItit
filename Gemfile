@@ -23,6 +23,8 @@ gem "devise"
 gem "discard"
 gem "audited"
 gem "cancancan"
+gem "chartkick"
+gem "groupdate"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"

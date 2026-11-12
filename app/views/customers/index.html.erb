@@ -1,62 +1,44 @@
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0">Clientes</h1>
-  <%= link_to "Nuevo cliente", new_customer_path, class: "btn btn-primary" %>
-</div>
+<% content_for :title, "Clientes" %>
 
-<div class="row mb-3 g-2">
+<%= render "shared/page_header",
+      title: "Clientes",
+      subtitle: "Gestión de clientes del restaurante",
+      actions: capture {
+        concat link_to("Nuevo cliente", new_customer_path, class: "btn btn-primary")
+      } %>
+
+<%= render layout: "shared/filters_card", locals: { url: customers_path, show_discarded: true } do %>
   <div class="col-md-6">
-    <%= form_with url: customers_path, method: :get, local: true, class: "d-flex gap-2" do |f| %>
-      <%= f.text_field :q, value: @q, placeholder: "Buscar por nombre o documento...", class: "form-control" %>
-      <%= f.submit "Buscar", class: "btn btn-outline-secondary" %>
-    <% end %>
+    <%= label_tag :q, "Buscar", class: "form-label" %>
+    <%= text_field_tag :q, params[:q],
+          placeholder: "Nombre, documento o email...",
+          class: "form-control form-control-sm" %>
   </div>
-  <div class="col-md-6 text-md-end">
-    <%= form_with url: customers_path, method: :get, local: true, class: "d-inline" do |f| %>
-      <div class="form-check form-switch d-inline-block">
-        <%= f.check_box :show_discarded, { checked: @show_discarded, onchange: "this.form.submit()", class: "form-check-input" }, "1", "0" %>
-        <label class="form-check-label">Mostrar descartados</label>
-      </div>
-    <% end %>
-  </div>
-</div>
-
-<div class="table-responsive">
-  <table class="table table-hover bg-white">
-    <thead class="table-light">
-      <tr>
-        <th>Documento</th>
-        <th>Nombre</th>
-        <th>Teléfono</th>
-        <th>Correo</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @customers.each do |customer| %>
-        <tr class="<%= 'table-secondary' if customer.discarded? %>">
-          <td><%= customer.document_number %> <%= discarded_badge(customer) %></td>
-          <td><%= customer.full_name %></td>
-          <td><%= customer.phone %></td>
-          <td><%= customer.email %></td>
-          <td class="text-end">
-            <% if customer.discarded? %>
-              <%= button_to "Restaurar", restore_customer_path(customer), method: :patch, class: "btn btn-sm btn-outline-success" %>
-            <% else %>
-              <%= link_to "Ver", customer_path(customer), class: "btn btn-sm btn-outline-secondary" %>
-              <% if can? :update, customer %>
-                <%= link_to "Editar", edit_customer_path(customer), class: "btn btn-sm btn-outline-primary" %>
-              <% end %>
-              <% if can? :destroy, customer %>
-                <%= button_to "Descartar", customer_path(customer), method: :delete, form: { data: { turbo_confirm: "¿Descartar #{customer.full_name}?" } }, class: "btn btn-sm btn-outline-danger" %>
-              <% end %>
-            <% end %>
-          </td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-</div>
-
-<% if @customers.empty? %>
-  <div class="alert alert-info">No hay clientes registrados.</div>
 <% end %>
+
+<%= render "shared/index_table",
+      collection: @customers,
+      empty_message: "No hay clientes con esos filtros.",
+      empty_icon: "people",
+      row_class: ->(c) { c.discarded? ? "table-secondary" : "" },
+      columns: [
+        { header: "Nombre completo",
+          value: ->(c) { safe_join([c.full_name, " ", discarded_badge(c)]) } },
+        { header: "Documento",
+          value: ->(c) { c.document_number || "—" } },
+        { header: "Teléfono",
+          value: ->(c) { c.phone || "—" } },
+        { header: "Email",
+          value: ->(c) { c.email || "—" } }
+      ],
+      row_actions: ->(c) {
+        safe_join([
+          action_button("Ver", customer_path(c), variant: :outline_secondary),
+          (c.discarded? ?
+            action_button("Restaurar", restore_customer_path(c), variant: :outline_success, method: :patch) :
+            action_button("Editar", edit_customer_path(c), variant: :outline_primary)),
+          (c.discarded? || false ? nil :
+            action_button("Descartar", customer_path(c), variant: :outline_danger,
+                          method: :delete, confirm: "¿Descartar a #{c.full_name}?"))
+        ].compact)
+      } %>

@@ -1,40 +1,51 @@
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0">Combos</h1>
-  <%= link_to "Nuevo combo", new_combo_path, class: "btn btn-primary" %>
-</div>
+<% content_for :title, "Combos" %>
 
-<div class="mb-3">
-  <%= form_with url: combos_path, method: :get, local: true, class: "d-inline" do |f| %>
-    <div class="form-check form-switch">
-      <%= f.check_box :show_discarded, { checked: @show_discarded, onchange: "this.form.submit()", class: "form-check-input" }, "1", "0" %>
-      <label class="form-check-label">Mostrar descartados</label>
-    </div>
-  <% end %>
-</div>
+<%= render "shared/page_header",
+      title: "Combos",
+      subtitle: "Combos de platos",
+      actions: capture {
+        concat link_to("Nuevo combo", new_combo_path, class: "btn btn-primary")
+      } %>
 
-<div class="table-responsive">
-  <table class="table table-hover bg-white">
-    <thead class="table-light">
-      <tr><th>Nombre</th><th>Precio venta</th><th>Costo total</th><th>Rentabilidad</th><th></th></tr>
-    </thead>
-    <tbody>
-      <% @combos.each do |combo| %>
-        <tr class="<%= 'table-secondary' if combo.discarded? %>">
-          <td><%= combo.name %> <%= discarded_badge(combo) %></td>
-          <td><%= number_to_currency(combo.sale_price) %></td>
-          <td><%= number_to_currency(combo.total_cost) %></td>
-          <td><%= number_to_percentage(((combo.sale_price - combo.total_cost.to_d) / combo.sale_price) * 100, precision: 2) if combo.sale_price.to_d > 0 %></td>
-          <td class="text-end">
-            <% if combo.discarded? %>
-              <%= button_to "Restaurar", restore_combo_path(combo), method: :patch, class: "btn btn-sm btn-outline-success" %>
-            <% else %>
-              <%= link_to "Ver", combo_path(combo), class: "btn btn-sm btn-outline-secondary" %>
-              <%= link_to "Editar", edit_combo_path(combo), class: "btn btn-sm btn-outline-primary" %>
-              <%= button_to "Descartar", combo_path(combo), method: :delete, form: { data: { turbo_confirm: "¿Descartar #{combo.name}?" } }, class: "btn btn-sm btn-outline-danger" %>
-            <% end %>
-          </td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-</div>
+<%= render layout: "shared/filters_card",
+      locals: { url: combos_path, show_discarded: true } do %>
+<% end %>
+
+<%= render "shared/index_table",
+      collection: @combos,
+      empty_message: "No hay combos registrados.",
+      empty_icon: "box-seam",
+      row_class: ->(c) { c.discarded? ? "table-secondary" : "" },
+      columns: [
+        { header: "Nombre",
+          value: ->(c) { safe_join([c.name, " ", discarded_badge(c)]) } },
+        { header: "Precio venta",
+          value: ->(c) { format_currency(c.sale_price) },
+          class: "text-end" },
+        { header: "Costo total",
+          value: ->(c) { format_currency(c.total_cost) },
+          class: "text-end" },
+        { header: "Rentabilidad",
+          value: ->(c) {
+            if c.sale_price.to_d > 0
+              margin = ((c.sale_price - c.total_cost.to_d) / c.sale_price) * 100
+              content_tag(:span, number_to_percentage(margin, precision: 2),
+                          class: margin >= 0 ? "text-success" : "text-danger")
+            else
+              "—"
+            end
+          },
+          class: "text-end" }
+      ],
+      row_actions: ->(c) {
+        safe_join([
+          (c.discarded? ?
+            action_button("Restaurar", restore_combo_path(c), variant: :outline_success, method: :patch) :
+            safe_join([
+              action_button("Ver", combo_path(c), variant: :outline_secondary),
+              action_button("Editar", edit_combo_path(c), variant: :outline_primary),
+              action_button("Descartar", combo_path(c), variant: :outline_danger,
+                            method: :delete, confirm: "¿Descartar #{c.name}?")
+            ]))
+        ].compact)
+      } %>

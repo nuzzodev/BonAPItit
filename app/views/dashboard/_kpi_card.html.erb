@@ -1,0 +1,21 @@
+<%#
+  Parámetros:
+  - title: título del KPI
+  - value: valor a mostrar
+  - icon: nombre de icono Bootstrap
+  - color: primary / warning / danger / success / info
+  - link: URL opcional (clickeable)
+  - trend: variación porcentual opcional (nil si no aplica)
+%>
+<% card_classes = ["card", "shadow-sm", "border-start", "border-4", "border-#{color}", "h-100"] %>
+<% card_classes << "card-link-hover" if local_assigns[:link].present? %>
+
+<div class="col-md-6 col-lg-3">
+  <% if local_assigns[:link].present? %>
+    <%= link_to link, class: "text-decoration-none" do %>
+      <%= render "kpi_card_inner", title: title, value: value, icon: icon, color: color, trend: local_assigns[:trend] %>
+    <% end %>
+  <% else %>
+    <%= render "kpi_card_inner", title: title, value: value, icon: icon, color: color, trend: local_assigns[:trend] %>
+  <% end %>
+</div>
