@@ -1,14 +1,32 @@
-<div class="row g-2 mb-2 payment-detail-row">
+<div class="row g-2 mb-2 payment-detail-row align-items-center"
+     data-payment-form-target="row">
   <div class="col-md-4">
-    <%= f.collection_select :payment_type_id, PaymentType.kept.order(:name), :id, :name, { prompt: "Método" }, { class: "form-select form-select-sm" } %>
+    <%= f.collection_select :payment_type_id,
+          PaymentType.kept.order(:name), :id, :name,
+          { prompt: "Método" },
+          { class: "form-select form-select-sm",
+            data: { payment_form_target: "type", action: "change->payment-form#recalculate" } } %>
   </div>
   <div class="col-md-3">
-    <%= f.number_field :amount, step: "0.01", class: "form-control form-control-sm", placeholder: "Monto" %>
+    <div class="input-group input-group-sm">
+      <span class="input-group-text">Bs.</span>
+      <%= f.number_field :amount, step: "0.01", min: "0.01",
+                         class: "form-control",
+                         placeholder: "0.00",
+                         data: { payment_form_target: "amount", action: "input->payment-form#recalculate" } %>
+    </div>
   </div>
   <div class="col-md-4">
-    <%= f.text_field :reference, class: "form-control form-control-sm", placeholder: "Referencia (opcional)" %>
+    <%= f.text_field :reference,
+                     class: "form-control form-control-sm",
+                     placeholder: "Referencia (opcional)" %>
   </div>
-  <div class="col-md-1">
-    <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.payment-detail-row').remove();">×</button>
+  <div class="col-md-1 text-end">
+    <button type="button"
+            class="btn btn-sm btn-outline-danger"
+            data-action="click->payment-form#removeDetail"
+            title="Quitar">
+      <i class="bi bi-x-lg"></i>
+    </button>
   </div>
 </div>

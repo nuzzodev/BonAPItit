@@ -27,16 +27,25 @@ class Order < ApplicationRecord
     save!
   end
 
+  # §11 (revisado): la tasa de impuesto vive en Settings y se aplica
+  # en `calculate_totals` para que la factura muestre subtotal + tax + total
+  # desde la creación. `Orders::Pay` re-aplica el tax al cobrar (por si
+  # la tasa cambió entre la creación y el pago).
+  def tax_rate
+    raw = Setting.find_by(key: "tax_rate")&.value
+    raw.present? ? raw.to_d : 0.to_d
+  end
+
   private
 
   def calculate_totals
-    # subtotal se recalcula siempre desde los detalles no cancelados.
-    # tax y tip NO se calculan aquí: tax se aplica exclusivamente en Orders::Pay
-    # a partir de settings.tax_rate; tip es manual (input del cajero en Orders::Pay).
     self.subtotal = order_details.reject(&:marked_for_destruction?)
-                               .reject { |detail| detail.status == "cancelled" }
-                               .sum { |detail| detail.subtotal.to_d }
-    self.tax = 0.to_d if tax.blank?
+                                .reject { |detail| detail.status == "cancelled" }
+                                .sum { |detail| detail.subtotal.to_d }
+
+    # Tax calculado al vuelo con la tasa vigente en Settings.
+    self.tax = (subtotal.to_d * tax_rate).round(2)
+
     self.tip = 0.to_d if tip.blank?
     self.total = subtotal + tax + tip
   end

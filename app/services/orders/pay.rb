@@ -48,7 +48,9 @@ class Orders::Pay < ApplicationService
   end
 
   def apply_tax!(order)
-    order.tax = (order.subtotal.to_d * tax_rate_setting).round(2)
+    # Re-calcula con la tasa vigente. Si la tasa no cambió desde la creación,
+    # el resultado es el mismo. Si cambió, el tax final es el de la tasa actual.
+    order.tax = (order.subtotal.to_d * order.tax_rate).round(2)
   end
 
   def apply_tip!(order)
@@ -58,13 +60,6 @@ class Orders::Pay < ApplicationService
   def recalculate_total!(order)
     order.total = order.subtotal.to_d + order.tax.to_d + order.tip.to_d
     order.save!
-  end
-
-  def tax_rate_setting
-    raw = Setting.find_by(key: "tax_rate")&.value
-    return 0.to_d if raw.blank?
-
-    raw.to_d
   end
 
   def normalize_details(details)
@@ -82,8 +77,12 @@ class Orders::Pay < ApplicationService
     details_total = details.sum { |detail| detail[:amount] }
     return if details_total == order.total.to_d
 
+    diff = (details_total - order.total.to_d).abs
+    direction = details_total < order.total.to_d ? "faltan" : "sobran"
+
     raise InvalidPaymentError,
-          "la suma de los detalles de pago (#{details_total}) debe ser igual al total de la orden (#{order.total})"
+      "#{direction.capitalize} #{format('%.2f', diff)} Bs. " \
+      "para completar el total de #{format('%.2f', order.total.to_d)} Bs."
   end
 
   def create_payment!(order, details)

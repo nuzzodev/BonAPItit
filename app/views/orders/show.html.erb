@@ -1,149 +1,266 @@
-<% if notice %><div class="alert alert-success"><%= notice %></div><% end %>
-<% if alert %><div class="alert alert-danger"><%= alert %></div><% end %>
-
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <div>
-    <h1 class="h3 mb-0">Orden <%= @order.id[0..7] %></h1>
-    <span class="badge
-      <%= case @order.status
-          when 'open' then 'bg-secondary'
-          when 'in_preparation' then 'bg-info text-dark'
-          when 'ready' then 'bg-warning text-dark'
-          when 'served' then 'bg-success'
-          when 'paid' then 'bg-dark'
-          when 'cancelled' then 'bg-danger'
-          end %>"><%= @order.status.humanize %></span>
+<% if notice %>
+  <div class="alert alert-success alert-dismissible fade show" role="alert">
+    <%= notice %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
   </div>
+<% end %>
+<% if alert %>
+  <div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <%= alert %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+<% end %>
+
+<div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
   <div>
+    <h1 class="h3 mb-1 d-flex align-items-center gap-2">
+      <i class="bi bi-receipt"></i>
+      Orden <span class="font-monospace">#<%= @order.id.to_s[0..7] %></span>
+    </h1>
+    <div class="d-flex align-items-center gap-2 mt-1">
+      <%= status_badge(@order.status) %>
+      <small class="text-muted">
+        <i class="bi bi-clock me-1"></i>
+        <%= l(@order.opened_at, format: :short) %>
+      </small>
+    </div>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
     <% if @order.status == "open" && can?(:cancel, @order) %>
-      <%= button_to "Cancelar orden", cancel_order_path(@order), method: :patch, form: { data: { turbo_confirm: "¿Cancelar esta orden completa?" } }, class: "btn btn-outline-danger" %>
+      <%= button_to cancel_order_path(@order), method: :patch,
+                    form: { data: { turbo_confirm: "¿Cancelar esta orden completa?" } },
+                    class: "btn btn-outline-danger d-inline-flex align-items-center gap-1" do %>
+        <i class="bi bi-x-circle"></i> Cancelar orden
+      <% end %>
     <% end %>
     <% if @order.status == "served" && can?(:create, Payment) %>
-      <%= link_to "Cobrar", new_order_payment_path(@order), class: "btn btn-success" %>
+      <%= link_to new_order_payment_path(@order),
+                  class: "btn btn-success d-inline-flex align-items-center gap-1" do %>
+        <i class="bi bi-cash-coin"></i> Cobrar
+      <% end %>
     <% end %>
     <% if can?(:serve_all, @order) && @order.order_details.where(status: %w[in_preparation ready]).exists? %>
-      <%= button_to "Servir todos", serve_all_order_path(@order), method: :patch, class: "btn btn-outline-primary" %>
+      <%= button_to serve_all_order_path(@order), method: :patch,
+                    class: "btn btn-outline-primary d-inline-flex align-items-center gap-1" do %>
+        <i class="bi bi-check2-all"></i> Servir todos
+      <% end %>
     <% end %>
-    <%= link_to "Volver", orders_path, class: "btn btn-outline-secondary" %>
+    <%= link_to orders_path, class: "btn btn-outline-secondary d-inline-flex align-items-center gap-1" do %>
+      <i class="bi bi-arrow-left"></i> Volver
+    <% end %>
   </div>
 </div>
 
-<dl class="row bg-white p-3 rounded shadow-sm">
-  <dt class="col-sm-3">Cliente</dt><dd class="col-sm-9"><%= @order.customer&.full_name || "Consumidor final" %></dd>
-  <dt class="col-sm-3">Mesonero</dt><dd class="col-sm-9"><%= @order.user.name.presence || @order.user.email %></dd>
-  <dt class="col-sm-3">Abierta</dt><dd class="col-sm-9"><%= l(@order.opened_at, format: :short) %></dd>
-  <dt class="col-sm-3">Notas</dt><dd class="col-sm-9"><%= @order.notes %></dd>
-</dl>
+<%# Info general %>
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3 text-muted">Cliente</dt>
+      <dd class="col-sm-9"><%= @order.customer&.full_name || "Consumidor final" %></dd>
 
-<h5 class="mt-4">Detalles</h5>
-<table class="table table-sm bg-white">
-  <thead class="table-light">
-    <tr>
-      <th>Platillo</th>
-      <th>Cant.</th>
-      <th>Precio unit.</th>
-      <th>Subtotal</th>
-      <th>Estado</th>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
-    <% @order.order_details.includes(:dish, :combo).each do |detail| %>
-      <tr>
-        <td><%= detail.dish&.name || detail.combo&.name %></td>
-        <td><%= detail.quantity %></td>
-        <td><%= number_to_currency(detail.unit_price) %></td>
-        <td><%= number_to_currency(detail.subtotal) %></td>
-        <td>
-          <span class="badge
-            <%= case detail.status
-                when 'pending' then 'bg-secondary'
-                when 'in_preparation' then 'bg-info text-dark'
-                when 'ready' then 'bg-warning text-dark'
-                when 'served' then 'bg-success'
-                when 'cancelled' then 'bg-danger'
-                end %>"><%= detail.status.humanize %></span>
-        </td>
-        <td class="text-end">
-          <% if detail.status == "pending" && can?(:cancel, detail) %>
-            <%= button_to "Cancelar", cancel_order_order_detail_path(@order, detail), method: :patch, form: { data: { turbo_confirm: "¿Cancelar este platillo?" } }, class: "btn btn-sm btn-outline-danger" %>
-            <%= button_to "Eliminar", order_order_detail_path(@order, detail), method: :delete, form: { data: { turbo_confirm: "¿Eliminar este platillo?" } }, class: "btn btn-sm btn-outline-danger" %>
-          <% end %>
-          <% if detail.status == "in_preparation" && can?(:mark_ready, detail) %>
-            <%= button_to "Listo", ready_order_order_detail_path(@order, detail), method: :patch, class: "btn btn-sm btn-outline-warning" %>
-          <% end %>
-          <% if detail.status == "ready" && can?(:serve, detail) %>
-            <%= button_to "Servir", serve_order_order_detail_path(@order, detail), method: :patch, class: "btn btn-sm btn-outline-success" %>
-          <% end %>
-        </td>
-      </tr>
-    <% end %>
-  </tbody>
-  <tfoot>
-    <tr>
-      <th colspan="3" class="text-end">Subtotal</th>
-      <th><%= number_to_currency(@order.subtotal) %></th>
-      <th colspan="2"></th>
-    </tr>
-    <tr>
-      <th colspan="3" class="text-end">Impuesto</th>
-      <th><%= number_to_currency(@order.tax) %></th>
-      <th colspan="2"></th>
-    </tr>
-    <tr>
-      <th colspan="3" class="text-end">Propina</th>
-      <th><%= number_to_currency(@order.tip) %></th>
-      <th colspan="2"></th>
-    </tr>
-    <tr>
-      <th colspan="3" class="text-end">Total</th>
-      <th class="fw-bold"><%= number_to_currency(@order.total) %></th>
-      <th colspan="2"></th>
-    </tr>
-  </tfoot>
-</table>
+      <dt class="col-sm-3 text-muted">Mesonero</dt>
+      <dd class="col-sm-9"><%= @order.user.name.presence || @order.user.email %></dd>
 
+      <dt class="col-sm-3 text-muted">Abierta</dt>
+      <dd class="col-sm-9"><%= l(@order.opened_at, format: :short) %></dd>
+
+      <% if @order.notes.present? %>
+        <dt class="col-sm-3 text-muted">Notas</dt>
+        <dd class="col-sm-9"><%= @order.notes %></dd>
+      <% end %>
+    </dl>
+  </div>
+</div>
+
+<%# Detalles %>
+<div class="card shadow-sm mb-3">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Detalles</h5>
+    <span class="badge bg-secondary"><%= @order.order_details.size %> ítems</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0 align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Platillo</th>
+            <th class="text-center">Cant.</th>
+            <th class="text-end">Precio unit.</th>
+            <th class="text-end">Subtotal</th>
+            <th>Estado</th>
+            <th class="text-end" style="width: 1%;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @order.order_details.includes(:dish, :combo).each do |detail| %>
+            <tr>
+              <td>
+                <% if detail.dish %>
+                  <i class="bi bi-egg-fried me-1"></i><%= detail.dish.name %>
+                <% elsif detail.combo %>
+                  <i class="bi bi-box-seam me-1"></i><%= detail.combo.name %>
+                <% end %>
+                <% if detail.notes.present? %>
+                  <br><small class="text-muted"><%= detail.notes %></small>
+                <% end %>
+              </td>
+              <td class="text-center"><%= detail.quantity %></td>
+              <td class="text-end"><%= format_currency(detail.unit_price) %></td>
+              <td class="text-end"><%= format_currency(detail.subtotal) %></td>
+              <td><%= status_badge(detail.status) %></td>
+              <td class="text-end text-nowrap">
+                <div class="d-inline-flex gap-1">
+                  <% if detail.status == "pending" && can?(:cancel, detail) %>
+                    <%= action_button(nil, cancel_order_order_detail_path(@order, detail),
+                                      variant: :outline_danger, method: :patch,
+                                      icon: "x-circle", title: "Cancelar",
+                                      confirm: "¿Cancelar este platillo?") %>
+                    <%= action_button(nil, order_order_detail_path(@order, detail),
+                                      variant: :outline_danger, method: :delete,
+                                      icon: "trash", title: "Eliminar",
+                                      confirm: "¿Eliminar este platillo?") %>
+                  <% end %>
+                  <% if detail.status == "in_preparation" && can?(:mark_ready, detail) %>
+                    <%= action_button(nil, ready_order_order_detail_path(@order, detail),
+                                      variant: :outline_warning, method: :patch,
+                                      icon: "check2", title: "Marcar listo") %>
+                  <% end %>
+                  <% if detail.status == "ready" && can?(:serve, detail) %>
+                    <%= action_button(nil, serve_order_order_detail_path(@order, detail),
+                                      variant: :outline_success, method: :patch,
+                                      icon: "check2-all", title: "Servir") %>
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th colspan="3" class="text-end text-muted">Subtotal</th>
+            <th class="text-end"><%= format_currency(@order.subtotal) %></th>
+            <th colspan="2"></th>
+          </tr>
+          <tr>
+            <th colspan="3" class="text-end text-muted">Impuesto</th>
+            <th class="text-end"><%= format_currency(@order.tax) %></th>
+            <th colspan="2"></th>
+          </tr>
+          <tr>
+            <th colspan="3" class="text-end text-muted">Propina</th>
+            <th class="text-end"><%= format_currency(@order.tip) %></th>
+            <th colspan="2"></th>
+          </tr>
+          <tr class="table-active">
+            <th colspan="3" class="text-end">Total</th>
+            <th class="text-end fs-5"><%= format_currency(@order.total) %></th>
+            <th colspan="2"></th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%# Agregar platillo (solo si está abierta) %>
 <% if @order.status == "open" && can?(:create, OrderDetail) %>
-  <h5 class="mt-4">Agregar platillo</h5>
-  <%= form_with model: [@order, @order_detail], url: order_order_details_path(@order), method: :post, local: true, class: "row g-2" do |f| %>
-    <div class="col-md-5">
-      <%= f.select :dish_id, @dishes.map { |d| ["#{d.name} — #{number_to_currency(d.sale_price)}", d.id] }, { include_blank: "— Platillo —" }, { class: "form-select form-select-sm" } %>
+  <div class="card shadow-sm mb-3">
+    <div class="card-header">
+      <h5 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Agregar platillo</h5>
     </div>
-    <div class="col-md-5">
-      <%= f.select :combo_id, @combos.map { |c| ["#{c.name} — #{number_to_currency(c.sale_price)}", c.id] }, { include_blank: "— Combo —" }, { class: "form-select form-select-sm" } %>
+    <div class="card-body">
+      <%= form_with model: [@order, @order_detail], url: order_order_details_path(@order), method: :post, local: true, class: "row g-2 align-items-end" do |f| %>
+        <div class="col-md-5">
+          <%= f.label :dish_id, "Platillo", class: "form-label small" %>
+          <%= f.select :dish_id,
+                @dishes.map { |d| ["#{d.name} — #{format_currency(d.sale_price)}", d.id] },
+                { include_blank: "— Platillo —" },
+                { class: "form-select form-select-sm" } %>
+        </div>
+        <div class="col-md-5">
+          <%= f.label :combo_id, "Combo", class: "form-label small" %>
+          <%= f.select :combo_id,
+                @combos.map { |c| ["#{c.name} — #{format_currency(c.sale_price)}", c.id] },
+                { include_blank: "— Combo —" },
+                { class: "form-select form-select-sm" } %>
+        </div>
+        <div class="col-md-1">
+          <%= f.label :quantity, "Cant.", class: "form-label small" %>
+          <%= f.number_field :quantity, min: 1, value: 1,
+                class: "form-control form-control-sm" %>
+        </div>
+        <div class="col-md-1">
+          <%= f.submit "Agregar", class: "btn btn-sm btn-primary w-100" %>
+        </div>
+      <% end %>
+      <p class="text-muted small mt-2 mb-0">
+        <i class="bi bi-info-circle me-1"></i>
+        Selecciona un platillo <strong>o</strong> un combo, no ambos.
+      </p>
     </div>
-    <div class="col-md-1">
-      <%= f.number_field :quantity, min: 1, value: 1, class: "form-control form-control-sm" %>
-    </div>
-    <div class="col-md-1">
-      <%= f.submit "Agregar", class: "btn btn-sm btn-primary w-100" %>
-    </div>
-  <% end %>
-  <p class="text-muted small mt-2">Selecciona un platillo <strong>o</strong> un combo, no ambos.</p>
+  </div>
 <% end %>
 
+<%# Pagos (solo si está pagada) %>
 <% if @order.status == "paid" %>
-  <h5 class="mt-4">Pagos</h5>
-  <% @order.payments.each do |payment| %>
-    <div class="card mb-2">
-      <div class="card-body">
-        <div class="d-flex justify-content-between">
-          <strong>Pago <%= payment.id[0..7] %></strong>
-          <span><%= l(payment.date, format: :short) %></span>
-        </div>
-        <table class="table table-sm mt-2 mb-0">
-          <thead class="table-light"><tr><th>Método</th><th>Monto</th><th>Referencia</th></tr></thead>
-          <tbody>
-            <% payment.payment_details.includes(:payment_type).each do |pd| %>
-              <tr>
-                <td><%= pd.payment_type.name %></td>
-                <td><%= number_to_currency(pd.amount) %></td>
-                <td><%= pd.reference %></td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
+  <% persisted_payments = @order.payments.select(&:persisted?) %>
+  <div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0"><i class="bi bi-cash-coin me-2"></i>Pagos</h5>
+      <span class="badge bg-success">
+        <%= persisted_payments.size %> pago<%= "s" if persisted_payments.size != 1 %>
+      </span>
     </div>
-  <% end %>
+    <div class="card-body">
+      <% if persisted_payments.empty? %>
+        <div class="alert alert-warning small mb-0">
+          <i class="bi bi-exclamation-triangle me-1"></i>
+          No hay pagos registrados (esto no debería ocurrir en una orden pagada).
+        </div>
+      <% else %>
+        <% persisted_payments.each do |payment| %>
+          <div class="card mb-2 border-start border-success border-3">
+            <div class="card-body py-2">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong class="d-flex align-items-center gap-1">
+                  <i class="bi bi-receipt"></i>
+                  Pago <span class="font-monospace">#<%= payment.id.to_s[0..7] %></span>
+                </strong>
+                <span class="text-muted small">
+                  <i class="bi bi-clock me-1"></i><%= l(payment.date, format: :short) %>
+                </span>
+              </div>
+              <table class="table table-sm mb-0 align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>Método</th>
+                    <th class="text-end">Monto</th>
+                    <th>Referencia</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% payment.payment_details.includes(:payment_type).each do |pd| %>
+                    <tr>
+                      <td>
+                        <i class="bi bi-credit-card me-1"></i><%= pd.payment_type.name %>
+                      </td>
+                      <td class="text-end fw-semibold"><%= format_currency(pd.amount) %></td>
+                      <td><%= pd.reference.presence || content_tag(:span, "—", class: "text-muted") %></td>
+                    </tr>
+                  <% end %>
+                </tbody>
+                <tfoot>
+                  <tr class="table-active">
+                    <th colspan="1" class="text-end">Total pago</th>
+                    <th class="text-end"><%= format_currency(payment.total) %></th>
+                    <th></th>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
 <% end %>
