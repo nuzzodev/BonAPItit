@@ -1,0 +1,47 @@
+<%#
+  Card para AGREGAR un ítem desde show. Cada click = 1 POST = 1 detalle nuevo.
+  - item: Dish o Combo.
+  - price: precio.
+  - stock: nil o stock disponible.
+  - type: "recipe" | "resale" | "combo".
+  - order: la orden destino.
+%>
+<% disabled = stock.present? && stock.to_d <= 0 %>
+
+<div class="card h-100 border-0 shadow-sm dish-picker-card <%= 'opacity-50' if disabled %>">
+  <div class="card-body p-3">
+    <div class="d-flex align-items-start gap-3 mb-3">
+      <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3">
+        <i class="bi bi-<%= type == 'combo' ? 'boxes' : (type == 'resale' ? 'box-seam' : 'egg-fried') %> fs-3"></i>
+      </div>
+      <div class="flex-grow-1 min-w-0">
+        <div class="fw-bold fs-6 text-truncate" title="<%= item.name %>"><%= item.name %></div>
+        <div class="text-primary fw-bold fs-5"><%= format_currency(price) %></div>
+        <% if stock.present? %>
+          <% if disabled %>
+            <small class="text-danger"><i class="bi bi-x-circle me-1"></i>Sin stock</small>
+          <% elsif stock.to_d <= 5 %>
+            <small class="text-warning"><i class="bi bi-exclamation-circle me-1"></i>Quedan <%= stock %></small>
+          <% else %>
+            <small class="text-muted">Stock: <%= stock %></small>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+
+    <%= button_to order_order_details_path(order),
+                  method: :post,
+                  params: {
+                    order_detail: {
+                      dish_id: type == "combo" ? nil : item.id,
+                      combo_id: type == "combo" ? item.id : nil,
+                      quantity: 1
+                    }
+                  },
+                  class: "btn btn-primary w-100 d-inline-flex align-items-center justify-content-center gap-1",
+                  disabled: disabled,
+                  form: { data: { turbo_confirm: disabled ? nil : "¿Agregar #{item.name} a la orden?" } } do %>
+      <i class="bi bi-plus-lg"></i> Agregar
+    <% end %>
+  </div>
+</div>

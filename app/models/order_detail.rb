@@ -24,6 +24,8 @@ class OrderDetail < ApplicationRecord
   validate :order_must_accept_changes
   validate :preparation_must_consume_stock, on: :update
   validate :cancelled_only_from_pending, if: :will_save_change_to_status?
+  validate :quantity_must_not_exceed_stock, on: :create
+
 
   private
 
@@ -125,5 +127,14 @@ class OrderDetail < ApplicationRecord
     return if previous_status == "pending"
 
     errors.add(:status, "solo se puede cancelar desde pendiente")
+  end
+
+  
+  def quantity_must_not_exceed_stock
+    return if quantity.nil? || quantity <= 0
+
+    if dish&.type == "resale" && dish.stock.to_d < quantity
+      errors.add(:quantity, "no puede exceder el stock disponible (#{dish.stock})")
+    end
   end
 end

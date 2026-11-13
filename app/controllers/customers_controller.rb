@@ -27,6 +27,14 @@ class CustomersController < ApplicationController
     end
   end
 
+  def search
+    authorize! :read, Customer
+    customers = Customers::Search.call(query: params[:q])
+    render json: customers.map { |c|
+      { id: c.id, full_name: c.full_name, document_number: c.document_number }
+    }
+  end
+
   def edit; end
 
   def update
