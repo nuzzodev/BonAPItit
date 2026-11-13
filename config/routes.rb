@@ -31,6 +31,9 @@ Rails.application.routes.draw do
     resources :payments, only: %i[new create]
   end
   resources :customers, only: %i[index show new create edit update destroy] do
+    collection do
+      get :search
+    end
     member { patch :restore }
   end
   resources :purchases, only: %i[index show new create] do

@@ -15,28 +15,48 @@ class OrdersController < ApplicationController
   def show
     authorize! :read, @order
     @order = Order.includes(order_details: %i[dish combo]).find(@order.id)
-    @order_detail = @order.order_details.build
-    @dishes = Dish.kept.order(:name)
+    @dishes_by_category = Dish.kept.where(type: "recipe").order(:category, :name).group_by(&:category)
+    @resale_dishes = Dish.kept.where(type: "resale").order(:name)
     @combos = Combo.kept.order(:name)
-    @payment_types = PaymentType.kept.order(:name)
   end
 
   def new
     @order = Order.new(customer_id: params[:customer_id])
-    @customers = Customer.kept.order(:full_name)
+    @order.order_details.build
+    @dishes_all = Dish.kept.order(:name)
+    @dishes_by_category = Dish.kept.where(type: "recipe").order(:category, :name).group_by(&:category)
+    @resale_dishes = Dish.kept.where(type: "resale").order(:name)
+    @combos = Combo.kept.order(:name)
   end
 
   def create
-    @order.assign_attributes(status: "open", opened_at: Time.current)
-    @order.user = current_user
-
-    if @order.save
-      redirect_to order_path(@order), notice: "Orden creada. Agrega platillos."
-    else
-      @customers = Customer.kept.order(:full_name)
-      render :new, status: :unprocessable_entity
-    end
+    order = Orders::Create.call(
+      user: current_user,
+      order_params: order_params,
+      details_params: order_details_params
+    )
+    redirect_to order_path(order), notice: "Orden creada correctamente."
+  rescue Orders::Create::InvalidOrderError => e
+    @order = Order.new(order_params)
+    @order.order_details.build
+    @customers = Customer.kept.order(:full_name)
+    @dishes = Dish.kept.order(:name)
+    @combos = Combo.kept.order(:name)
+    flash.now[:alert] = e.message
+    render :new, status: :unprocessable_entity
   end
+
+private
+
+def order_params
+  params.require(:order).permit(:customer_id, :notes)
+end
+
+def order_details_params
+  params.require(:order).permit(
+    order_details_attributes: %i[dish_id combo_id quantity notes]
+  )[:order_details_attributes]
+end
 
   def cancel
     Orders::Cancel.call(order: @order, created_by: current_user)
@@ -57,6 +77,27 @@ class OrdersController < ApplicationController
 
   def order_params
     params.require(:order).permit(:customer_id, :notes)
+  end
+
+  def order_details_params
+    params.require(:order).permit(
+      order_details_attributes: %i[dish_id combo_id quantity notes]
+    )[:order_details_attributes]
+  end
+
+  def normalize_details(attributes_hash)
+    return [] if attributes_hash.blank?
+
+    attributes_hash.values
+      .reject { |d| d[:dish_id].blank? && d[:combo_id].blank? }
+      .map do |d|
+        {
+          dish_id: d[:dish_id].presence,
+          combo_id: d[:combo_id].presence,
+          quantity: (d[:quantity].presence || 1).to_i,
+          notes: d[:notes].presence
+        }
+      end
   end
 
   def visible_orders

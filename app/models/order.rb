@@ -1,6 +1,7 @@
 class Order < ApplicationRecord
   STATUSES = %w[open in_preparation ready served paid cancelled].freeze
   LOCKED_STATUSES = %w[paid cancelled].freeze
+  
 
   belongs_to :customer, optional: true, inverse_of: :orders
   belongs_to :user, inverse_of: :orders
@@ -9,6 +10,7 @@ class Order < ApplicationRecord
   has_many :payments, inverse_of: :order
   has_many :payment_details, through: :payments
 
+  accepts_nested_attributes_for :order_details, allow_destroy: true, reject_if: :all_blank
   before_validation :calculate_totals
 
   validates :status, presence: true, length: { maximum: 30 }, inclusion: { in: STATUSES }
