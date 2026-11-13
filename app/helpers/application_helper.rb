@@ -59,35 +59,37 @@ module ApplicationHelper
   def theme_swatches(theme)
     THEME_SWATCHES[theme] || []
   end
-  # app/helpers/application_helper.rb
-def discarded_badge(record)
-  return "" unless record.respond_to?(:discarded?) && record.discarded?
-  content_tag(:span, "Descartado", class: "badge bg-secondary ms-1")
-end
 
+  def discarded_badge(record)
+    return "" unless record.respond_to?(:discarded?) && record.discarded?
+    content_tag(:span, "Descartado", class: "badge bg-secondary ms-1")
+  end
+
+  # action_button: link_to para :get, button_to para el resto.
+  # `method:` va como keyword de `button_to`, NO dentro de `form:`.
+  # `form:` solo se usa para opciones del <form> (data, class, etc.).
   def action_button(label, path, variant: :outline_secondary, method: :get, icon: nil, confirm: nil, size: :sm, title: nil)
-  classes = ["btn", "btn-#{size}", "btn-#{variant.to_s.tr('_', '-')}"]
-  tooltip_title = title || label
+    classes = ["btn", "btn-#{size}", "btn-#{variant.to_s.tr('_', '-')}"]
+    tooltip_title = title || label
 
-  content = safe_join([
-    (icon ? content_tag(:i, "", class: "bi bi-#{icon}") : nil),
-    (label.present? ? content_tag(:span, label, class: (icon ? "ms-1" : "")) : nil)
-  ].compact)
+    content = safe_join([
+      (icon ? content_tag(:i, "", class: "bi bi-#{icon}") : nil),
+      (label.present? ? content_tag(:span, label, class: (icon ? "ms-1" : "")) : nil)
+    ].compact)
 
-  if method == :get
-    link_to path,
-            class: classes.join(" "),
-            title: tooltip_title,
-            data: { bs_toggle: "tooltip", bs_placement: "top" } do
-      content
-    end
-  else
-    form_options = { method: method }
-    form_options[:data] = { turbo_confirm: confirm } if confirm
-    button_to path,
+    if method == :get
+      link_to path,
+              class: classes.join(" "),
+              title: tooltip_title,
+              data: { bs_toggle: "tooltip", bs_placement: "top" } do
+        content
+      end
+    else
+      button_to path,
+                method: method,
                 class: classes.join(" "),
-                form: form_options,
                 title: tooltip_title,
+                form: (confirm ? { data: { turbo_confirm: confirm } } : {}),
                 data: { bs_toggle: "tooltip", bs_placement: "top" } do
         content
       end

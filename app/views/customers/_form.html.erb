@@ -1,44 +1,73 @@
-<%= form_with model: customer, local: true, class: "row g-3" do |f| %>
-  <% if customer.errors.any? %>
-    <div class="col-12">
-      <div class="alert alert-danger">
-        <ul class="mb-0">
-          <% customer.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %>
-        </ul>
-      </div>
-    </div>
-  <% end %>
-
-  <%= render "shared/document_input",
-      form: f,
-      field: :document_number,
-      label: "Documento (V-, E-, J-, P-, G-)",
-      prefixes: %w[V E J P G],
-      help: "Selecciona el prefijo y escribe los dígitos. Se normaliza automáticamente." %>
-
-  <div class="col-md-8">
-    <%= f.label :full_name, "Nombre completo", class: "form-label" %>
-    <%= f.text_field :full_name, class: "form-control", required: true %>
-  </div>
-
-  <%= render "shared/phone_input",
-      form: f,
-      field: :phone,
-      label: "Teléfono",
-      required: false %>
-
-  <div class="col-md-6">
-    <%= f.label :email, "Correo electrónico", class: "form-label" %>
-    <%= f.email_field :email, class: "form-control" %>
-  </div>
-
-  <div class="col-12">
-    <%= f.label :address, "Dirección", class: "form-label" %>
-    <%= f.text_area :address, class: "form-control", rows: 2 %>
-  </div>
-
-  <div class="col-12">
-    <%= f.submit "Guardar", class: "btn btn-primary" %>
-    <%= link_to "Cancelar", customers_path, class: "btn btn-secondary" %>
+<% if customer.errors.any? %>
+  <div class="alert alert-danger">
+    <strong><i class="bi bi-exclamation-triangle me-1"></i>Revisa los errores:</strong>
+    <ul class="mb-0 mt-1">
+      <% customer.errors.full_messages.each do |msg| %>
+        <li><%= msg %></li>
+      <% end %>
+    </ul>
   </div>
 <% end %>
+
+<div class="row g-3">
+  <%# ========== DATOS PERSONALES ========== %>
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-person-vcard me-2"></i>Datos del cliente</h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <%= render "shared/document_input",
+              form: f,
+              field: :document_number,
+              label: "Documento (V-, E-, J-, P-, G-)",
+              prefixes: %w[V E J P G],
+              help: "Selecciona el prefijo y escribe los dígitos. Se normaliza automáticamente.",
+              wrapper_class: "col-md-6" %>
+
+          <div class="col-md-6">
+            <%= f.label :full_name, "Nombre completo", class: "form-label" %>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-person"></i></span>
+              <%= f.text_field :full_name, class: "form-control",
+                    required: true, placeholder: "Ej. Juan Pérez" %>
+            </div>
+          </div>
+
+          <%= render "shared/phone_input",
+              form: f,
+              field: :phone,
+              label: "Teléfono",
+              required: false,
+              wrapper_class: "col-md-6" %>
+
+          <div class="col-md-6">
+            <%= f.label :email, "Correo electrónico", class: "form-label" %>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+              <%= f.email_field :email, class: "form-control",
+                    placeholder: "cliente@ejemplo.com" %>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <%= f.label :address, "Dirección", class: "form-label" %>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+              <%= f.text_area :address, class: "form-control", rows: 2,
+                    placeholder: "Calle, número, referencia..." %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%# ========== ACCIONES ========== %>
+  <div class="col-12 d-flex justify-content-end gap-2">
+    <%= link_to "Cancelar", customers_path, class: "btn btn-outline-secondary" %>
+    <%= f.submit customer.persisted? ? "Guardar cambios" : "Crear cliente",
+          class: "btn btn-primary d-inline-flex align-items-center gap-1" %>
+  </div>
+</div>

@@ -30,33 +30,26 @@ class OrdersController < ApplicationController
   end
 
   def create
+    details = normalize_details(order_details_params)
+
     order = Orders::Create.call(
       user: current_user,
-      order_params: order_params,
-      details_params: order_details_params
+      customer_id: order_params[:customer_id],
+      notes: order_params[:notes],
+      details: details
     )
+
     redirect_to order_path(order), notice: "Orden creada correctamente."
   rescue Orders::Create::InvalidOrderError => e
     @order = Order.new(order_params)
     @order.order_details.build
-    @customers = Customer.kept.order(:full_name)
-    @dishes = Dish.kept.order(:name)
+    @dishes_all = Dish.kept.order(:name)
+    @dishes_by_category = Dish.kept.where(type: "recipe").order(:category, :name).group_by(&:category)
+    @resale_dishes = Dish.kept.where(type: "resale").order(:name)
     @combos = Combo.kept.order(:name)
     flash.now[:alert] = e.message
     render :new, status: :unprocessable_entity
   end
-
-private
-
-def order_params
-  params.require(:order).permit(:customer_id, :notes)
-end
-
-def order_details_params
-  params.require(:order).permit(
-    order_details_attributes: %i[dish_id combo_id quantity notes]
-  )[:order_details_attributes]
-end
 
   def cancel
     Orders::Cancel.call(order: @order, created_by: current_user)
