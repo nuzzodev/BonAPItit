@@ -1,57 +1,4 @@
 es:
-  time:
-    formats:
-      short: "%d/%m/%Y %H:%M"
-      long: "%d de %B de %Y, %H:%M"
-  date:
-    formats:
-      short: "%d/%m/%Y"
-      long: "%d de %B de %Y"
-    month_names:
-      - ~
-      - enero
-      - febrero
-      - marzo
-      - abril
-      - mayo
-      - junio
-      - julio
-      - agosto
-      - septiembre
-      - octubre
-      - noviembre
-      - diciembre
-    abbr_month_names:
-      - ~
-      - ene
-      - feb
-      - mar
-      - abr
-      - may
-      - jun
-      - jul
-      - ago
-      - sep
-      - oct
-      - nov
-      - dic
-    day_names:
-      - domingo
-      - lunes
-      - martes
-      - miércoles
-      - jueves
-      - viernes
-      - sábado
-    abbr_day_names:
-      - dom
-      - lun
-      - mar
-      - mié
-      - jue
-      - vie
-      - sáb
-
   activerecord:
     models:
       customer: "Cliente"
@@ -60,6 +7,20 @@ es:
       measure: "Medida"
       dish: "Platillo"
       combo: "Combo"
+      purchase: "Compra"
+      purchase_detail: "Detalle de compra"
+      order: "Orden"
+      order_detail: "Detalle de orden"
+      payment: "Pago"
+      payment_detail: "Detalle de pago"
+      payment_type: "Tipo de pago"
+      waste: "Merma"
+      stock_movement: "Movimiento de stock"
+      ingredient_price_history: "Historial de precio"
+      sale_price_history: "Historial de precio de venta"
+      user: "Usuario"
+      role: "Rol"
+      setting: "Configuración"
     attributes:
       customer:
         full_name: "Nombre completo"
@@ -70,38 +31,57 @@ es:
       supplier:
         rif: "RIF"
         name: "Nombre"
+      ingredient:
+        name: "Nombre"
+        base_measure: "Medida base"
+        stock: "Stock"
+        stock_min: "Stock mínimo"
+        perishable: "Perecedero"
+        shelf_life_days: "Días de vida útil"
+      dish:
+        name: "Nombre"
+        type: "Tipo"
+        sale_price: "Precio de venta"
+        cost: "Costo"
+        profitability: "Rentabilidad"
+        stock: "Stock"
+        stock_min: "Stock mínimo"
+      combo:
+        name: "Nombre"
+        sale_price: "Precio de venta"
+        total_cost: "Costo total"
+      purchase:
+        supplier: "Proveedor"
+        date: "Fecha"
+        invoice_number: "Número de factura"
+        subtotal: "Subtotal"
+        tax: "Impuesto"
+        total: "Total"
+      order:
+        customer: "Cliente"
+        user: "Mesonero"
+        status: "Estado"
+        subtotal: "Subtotal"
+        tax: "Impuesto"
+        tip: "Propina"
+        total: "Total"
+      user:
+        name: "Nombre"
+        username: "Usuario"
+        email: "Correo"
+        role: "Rol"
+        password: "Contraseña"
+        password_confirmation: "Confirmación de contraseña"
     errors:
       models:
         customer:
           attributes:
-            full_name:
-              blank: "no puede estar en blanco"
             document_number:
-              blank: "no puede estar en blanco"
-              taken: "ya está registrado"
               invalid: "debe tener formato venezolano (V-, E-, J-, P- o G- seguido de 6 a 9 dígitos)"
-      messages:
-        blank: "no puede estar en blanco"
-        taken: "ya está registrado"
-        invalid: "no es válido"
-        required: "es obligatorio"
-        too_long: "es demasiado largo (máximo %{count} caracteres)"
-        too_short: "es demasiado corto (mínimo %{count} caracteres)"
-        not_a_number: "no es un número"
-        not_an_integer: "debe ser un número entero"
-        inclusion: "no está incluido en la lista"
-        exclusion: "está reservado"
-        confirmation: "no coincide con la confirmación"
-        accepted: "debe ser aceptado"
-        present: "debe estar en blanco"
-        empty: "no puede estar vacío"
-        equal_to: "debe ser igual a %{count}"
-        greater_than: "debe ser mayor que %{count}"
-        greater_than_or_equal_to: "debe ser mayor o igual que %{count}"
-        less_than: "debe ser menor que %{count}"
-        less_than_or_equal_to: "debe ser menor o igual que %{count}"
-        other_than: "debe ser distinto de %{count}"
-        odd: "debe ser impar"
-        even: "debe ser par"
-        wrong_length: "tiene la longitud equivocada (debería ser %{count} caracteres)"
-        record_invalid: "La validación falló: %{errors}"
+        supplier:
+          attributes:
+            rif:
+              invalid: "debe tener formato venezolano (V-, E-, J-, P- o G- seguido de 6 a 9 dígitos)"
+    devise:
+      failure:
+        account_discarded: "Tu cuenta ha sido desactivada. Contacta al administrador."
