@@ -2,7 +2,7 @@
   Parámetros:
   - title: título de la página — obligatorio.
   - subtitle: subtítulo opcional.
-  - actions: bloque con botones (capture) — opcional.
+  - actions: Proc (`-> { ... }`) o SafeBuffer (`capture { ... }`) — opcional.
 %>
 <% actions = local_assigns[:actions] %>
 <div class="page-header d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
@@ -14,7 +14,11 @@
   </div>
   <% if actions.present? %>
     <div class="d-flex gap-2 flex-wrap">
-      <%= actions %>
+      <% if actions.is_a?(Proc) %>
+        <%= capture(&actions) %>
+      <% else %>
+        <%= actions %>
+      <% end %>
     </div>
   <% end %>
 </div>

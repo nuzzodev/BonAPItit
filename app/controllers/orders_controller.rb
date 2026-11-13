@@ -18,7 +18,6 @@ class OrdersController < ApplicationController
     @order_detail = @order.order_details.build
     @dishes = Dish.kept.order(:name)
     @combos = Combo.kept.order(:name)
-    @payment = @order.payments.build
     @payment_types = PaymentType.kept.order(:name)
   end
 
