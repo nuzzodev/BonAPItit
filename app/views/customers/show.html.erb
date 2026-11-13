@@ -1,41 +1,206 @@
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0"><%= @customer.full_name %></h1>
-  <div>
-    <% if can? :update, @customer %>
-      <%= link_to "Editar", edit_customer_path(@customer), class: "btn btn-outline-primary" %>
-    <% end %>
-    <%= link_to "Volver", customers_path, class: "btn btn-outline-secondary" %>
+<% content_for :title, @customer.full_name %>
+
+<% if flash[:notice] %>
+  <div class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle me-1"></i><%= flash[:notice] %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+<% end %>
+
+<%= render "shared/page_header",
+      title: @customer.full_name,
+      subtitle: "Detalle del cliente",
+      actions: -> {
+        safe_join([
+          (if can?(:update, @customer)
+            link_to(edit_customer_path(@customer),
+                    class: "btn btn-primary d-inline-flex align-items-center gap-1") {
+              safe_join([content_tag(:i, "", class: "bi bi-pencil"), " Editar"])
+            }
+          end),
+          link_to(customers_path,
+                  class: "btn btn-outline-secondary d-inline-flex align-items-center gap-1") {
+            safe_join([content_tag(:i, "", class: "bi bi-arrow-left"), " Volver"])
+          }
+        ].compact)
+      } %>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-person-vcard me-2"></i>Información del cliente</h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-primary bg-opacity-10 text-primary rounded-2 p-2">
+                <i class="bi bi-card-text fs-5"></i>
+              </div>
+              <div>
+                <small class="text-muted d-block">Documento</small>
+                <strong class="font-monospace"><%= @customer.document_number.presence || "—" %></strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-info bg-opacity-10 text-info rounded-2 p-2">
+                <i class="bi bi-person fs-5"></i>
+              </div>
+              <div>
+                <small class="text-muted d-block">Nombre completo</small>
+                <strong><%= @customer.full_name %></strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-secondary bg-opacity-10 text-secondary rounded-2 p-2">
+                <i class="bi bi-telephone fs-5"></i>
+              </div>
+              <div>
+                <small class="text-muted d-block">Teléfono</small>
+                <strong><%= @customer.phone.presence || "—" %></strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-warning bg-opacity-10 text-warning rounded-2 p-2">
+                <i class="bi bi-envelope fs-5"></i>
+              </div>
+              <div>
+                <small class="text-muted d-block">Correo</small>
+                <strong><%= @customer.email.presence || "—" %></strong>
+              </div>
+            </div>
+          </div>
+
+          <% if @customer.address.present? %>
+            <div class="col-12">
+              <div class="d-flex align-items-start gap-2">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-2 p-2">
+                  <i class="bi bi-geo-alt fs-5"></i>
+                </div>
+                <div class="flex-grow-1">
+                  <small class="text-muted d-block">Dirección</small>
+                  <div><%= @customer.address %></div>
+                </div>
+              </div>
+            </div>
+          <% end %>
+
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-<%= @customer.discarded? ? 'danger' : 'success' %> bg-opacity-10 text-<%= @customer.discarded? ? 'danger' : 'success' %> rounded-2 p-2">
+                <i class="bi bi-<%= @customer.discarded? ? 'x-circle' : 'check-circle' %> fs-5"></i>
+              </div>
+              <div>
+                <small class="text-muted d-block">Estado</small>
+                <%= @customer.discarded? ?
+                      content_tag(:span, "Descartado", class: "badge bg-secondary") :
+                      content_tag(:span, "Activo", class: "badge bg-success") %>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-secondary bg-opacity-10 text-secondary rounded-2 p-2">
+                <i class="bi bi-calendar fs-5"></i>
+              </div>
+              <div>
+                <small class="text-muted d-block">Cliente desde</small>
+                <strong><%= l(@customer.created_at, format: :short) %></strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <%# Historial de órdenes %>
+    <div class="card shadow-sm mt-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>Órdenes recientes</h5>
+        <span class="badge bg-secondary">
+          <%= pluralize(@customer.orders.count, "orden", plural: "órdenes") %>
+        </span>
+      </div>
+      <div class="card-body p-0">
+        <% orders = @customer.orders.order(created_at: :desc).limit(10) %>
+        <% if orders.any? %>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Orden</th>
+                  <th>Estado</th>
+                  <th class="text-end">Total</th>
+                  <th>Fecha</th>
+                  <th class="text-end" style="width: 1%;"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% orders.each do |order| %>
+                  <tr>
+                    <td>
+                      <span class="font-monospace">#<%= order.id.to_s[0..7] %></span>
+                    </td>
+                    <td><%= status_badge(order.status) %></td>
+                    <td class="text-end fw-semibold"><%= format_currency(order.total) %></td>
+                    <td><%= l(order.created_at, format: :short) %></td>
+                    <td class="text-end">
+                      <%= action_button(nil, order_path(order),
+                                        variant: :outline_secondary,
+                                        icon: "eye", title: "Ver orden") %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% else %>
+          <div class="text-center py-4">
+            <i class="bi bi-inbox fs-1 text-muted d-block mb-2"></i>
+            <p class="text-muted mb-0">Sin órdenes registradas.</p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Resumen</h5>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-7 text-muted">Total órdenes</dt>
+          <dd class="col-5 text-end"><%= @customer.orders.count %></dd>
+
+          <dt class="col-7 text-muted">Total gastado</dt>
+          <dd class="col-5 text-end fw-semibold">
+            <%= format_currency(@customer.orders.where(status: "paid").sum(:total)) %>
+          </dd>
+
+          <dt class="col-7 text-muted">Promedio por orden</dt>
+          <dd class="col-5 text-end">
+            <% paid = @customer.orders.where(status: "paid") %>
+            <% if paid.count > 0 %>
+              <%= format_currency(paid.sum(:total) / paid.count) %>
+            <% else %>
+              —
+            <% end %>
+          </dd>
+        </dl>
+      </div>
+    </div>
   </div>
 </div>
-
-<dl class="row bg-white p-3 rounded shadow-sm">
-  <dt class="col-sm-3">Documento</dt><dd class="col-sm-9"><%= @customer.document_number %></dd>
-  <dt class="col-sm-3">Nombre</dt><dd class="col-sm-9"><%= @customer.full_name %></dd>
-  <dt class="col-sm-3">Teléfono</dt><dd class="col-sm-9"><%= @customer.phone %></dd>
-  <dt class="col-sm-3">Correo</dt><dd class="col-sm-9"><%= @customer.email %></dd>
-  <dt class="col-sm-3">Dirección</dt><dd class="col-sm-9"><%= @customer.address %></dd>
-  <dt class="col-sm-3">Estado</dt>
-  <dd class="col-sm-9">
-    <%= @customer.discarded? ? content_tag(:span, "Descartado", class: "badge bg-secondary") : content_tag(:span, "Activo", class: "badge bg-success") %>
-  </dd>
-</dl>
-
-<h5 class="mt-4">Órdenes recientes</h5>
-<% orders = @customer.orders.order(created_at: :desc).limit(10) %>
-<% if orders.any? %>
-  <table class="table table-sm bg-white">
-    <thead class="table-light"><tr><th>#</th><th>Estado</th><th>Total</th><th>Fecha</th></tr></thead>
-    <tbody>
-      <% orders.each do |order| %>
-        <tr>
-          <td><%= link_to order.id[0..7], order_path(order) %></td>
-          <td><%= order.status %></td>
-          <td><%= number_to_currency(order.total) %></td>
-          <td><%= l(order.created_at, format: :short) %></td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-<% else %>
-  <p class="text-muted">Sin órdenes registradas.</p>
-<% end %>

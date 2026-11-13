@@ -1,2 +1,42 @@
-<div class="mb-3"><h1 class="h3">Nuevo cliente</h1></div>
-<%= render "form", customer: @customer %>
+<% content_for :title, "Nuevo cliente" %>
+
+<%= render "shared/page_header",
+      title: "Nuevo cliente",
+      subtitle: "Registra un cliente en el sistema",
+      actions: -> {
+        link_to customers_path, class: "btn btn-outline-secondary d-inline-flex align-items-center gap-1" do
+          safe_join([content_tag(:i, "", class: "bi bi-arrow-left"), " Volver"])
+        end
+      } %>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <%= form_with model: @customer, url: customers_path, local: true do |f| %>
+      <%= render "form", customer: @customer, f: f %>
+    <% end %>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm position-sticky" style="top: 1rem;">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Ayuda</h5>
+      </div>
+      <div class="card-body small">
+        <h6 class="fw-bold"><i class="bi bi-card-text me-1"></i>Documento</h6>
+        <p class="mb-3">
+          Formato venezolano: <code>V-12345678</code>. Selecciona el prefijo y escribe los dígitos.
+        </p>
+
+        <h6 class="fw-bold"><i class="bi bi-telephone me-1"></i>Teléfono</h6>
+        <p class="mb-3">
+          Opcional. Formato: <code>0414-1234567</code>.
+        </p>
+
+        <h6 class="fw-bold"><i class="bi bi-person-plus me-1"></i>Consumidor final</h6>
+        <p class="mb-0">
+          Si no registras el cliente, la orden se asigna a "Consumidor final".
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

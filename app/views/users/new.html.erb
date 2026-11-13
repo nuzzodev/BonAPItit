@@ -1,4 +1,41 @@
-<%# new.html.erb %>
-<div class="mb-3"><h1 class="h3">Nuevo usuario</h1></div>
-<%= render "form", user: @user %>
+<% content_for :title, "Nuevo usuario" %>
 
+<%= render "shared/page_header",
+      title: "Nuevo usuario",
+      subtitle: "Crea una cuenta para un miembro del equipo",
+      actions: -> {
+        link_to users_path, class: "btn btn-outline-secondary d-inline-flex align-items-center gap-1" do
+          safe_join([content_tag(:i, "", class: "bi bi-arrow-left"), " Volver"])
+        end
+      } %>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <%= form_with model: @user, url: users_path, local: true do |f| %>
+      <%= render "form", user: @user, f: f %>
+    <% end %>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm position-sticky" style="top: 1rem;">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Ayuda</h5>
+      </div>
+      <div class="card-body small">
+        <h6 class="fw-bold"><i class="bi bi-shield-check me-1"></i>Roles</h6>
+        <ul class="ps-3 mb-3">
+          <li><strong>Administrador:</strong> acceso total</li>
+          <li><strong>Gerente:</strong> catálogo, compras, reportes</li>
+          <li><strong>Cajero:</strong> órdenes y cobros</li>
+          <li><strong>Cocinero:</strong> KDS</li>
+          <li><strong>Mesonero:</strong> pedidos y clientes</li>
+        </ul>
+
+        <h6 class="fw-bold"><i class="bi bi-key me-1"></i>Contraseña</h6>
+        <p class="mb-0">
+          El usuario puede cambiarla desde su perfil una vez que inicie sesión.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

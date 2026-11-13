@@ -1,20 +1,143 @@
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0"><%= @user.name.presence || @user.email %></h1>
-  <div>
-    <%= link_to "Editar", edit_user_path(@user), class: "btn btn-outline-primary" %>
-    <%= link_to "Volver", users_path, class: "btn btn-outline-secondary" %>
+<% content_for :title, @user.name.presence || @user.email %>
+
+<% if flash[:notice] %>
+  <div class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle me-1"></i><%= flash[:notice] %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+<% end %>
+
+<%= render "shared/page_header",
+      title: @user.name.presence || @user.email,
+      subtitle: "Detalle del usuario",
+      actions: -> {
+        safe_join([
+          link_to(edit_user_path(@user),
+                  class: "btn btn-primary d-inline-flex align-items-center gap-1") {
+            safe_join([content_tag(:i, "", class: "bi bi-pencil"), " Editar"])
+          },
+          link_to(users_path,
+                  class: "btn btn-outline-secondary d-inline-flex align-items-center gap-1") {
+            safe_join([content_tag(:i, "", class: "bi bi-arrow-left"), " Volver"])
+          }
+        ])
+      } %>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-person-vcard me-2"></i>Información del usuario</h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-primary bg-opacity-10 text-primary rounded-2 p-2">
+                <i class="bi bi-person fs-5"></i>
+              </div>
+              <div>
+                <small class="text-muted d-block">Nombre</small>
+                <strong><%= @user.name.presence || "—" %></strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-info bg-opacity-10 text-info rounded-2 p-2">
+                <i class="bi bi-at fs-5"></i>
+              </div>
+              <div>
+                <small class="text-muted d-block">Usuario</small>
+                <strong class="font-monospace"><%= @user.username %></strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-secondary bg-opacity-10 text-secondary rounded-2 p-2">
+                <i class="bi bi-envelope fs-5"></i>
+              </div>
+              <div>
+                <small class="text-muted d-block">Correo</small>
+                <strong><%= @user.email %></strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-warning bg-opacity-10 text-warning rounded-2 p-2">
+                <i class="bi bi-shield-lock fs-5"></i>
+              </div>
+              <div>
+                <small class="text-muted d-block">Rol</small>
+                <span class="badge bg-info text-dark"><%= @user.role&.name || "Sin rol" %></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-<%= @user.discarded? ? 'danger' : 'success' %> bg-opacity-10 text-<%= @user.discarded? ? 'danger' : 'success' %> rounded-2 p-2">
+                <i class="bi bi-<%= @user.discarded? ? 'x-circle' : 'check-circle' %> fs-5"></i>
+              </div>
+              <div>
+                <small class="text-muted d-block">Estado</small>
+                <%= @user.discarded? ?
+                      content_tag(:span, "Descartado", class: "badge bg-secondary") :
+                      content_tag(:span, "Activo", class: "badge bg-success") %>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-secondary bg-opacity-10 text-secondary rounded-2 p-2">
+                <i class="bi bi-calendar fs-5"></i>
+              </div>
+              <div>
+                <small class="text-muted d-block">Miembro desde</small>
+                <strong><%= l(@user.created_at, format: :short) %></strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-activity me-2"></i>Actividad</h5>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-7 text-muted">Último acceso</dt>
+          <dd class="col-5 text-end">
+            <%= @user.last_sign_in_at ? l(@user.last_sign_in_at, format: :short) : "—" %>
+          </dd>
+
+          <dt class="col-7 text-muted">Última IP</dt>
+          <dd class="col-5 text-end font-monospace small">
+            <%= @user.last_sign_in_ip.presence || "—" %>
+          </dd>
+
+          <dt class="col-7 text-muted">Inicios de sesión</dt>
+          <dd class="col-5 text-end"><%= @user.sign_in_count %></dd>
+
+          <dt class="col-7 text-muted">Intentos fallidos</dt>
+          <dd class="col-5 text-end">
+            <%= @user.failed_attempts %>
+            <% if @user.failed_attempts.to_i > 0 %>
+              <i class="bi bi-exclamation-triangle text-warning ms-1"></i>
+            <% end %>
+          </dd>
+        </dl>
+      </div>
+    </div>
   </div>
 </div>
-
-<dl class="row bg-white p-3 rounded shadow-sm">
-  <dt class="col-sm-3">Nombre</dt><dd class="col-sm-9"><%= @user.name %></dd>
-  <dt class="col-sm-3">Usuario</dt><dd class="col-sm-9"><%= @user.username %></dd>
-  <dt class="col-sm-3">Email</dt><dd class="col-sm-9"><%= @user.email %></dd>
-  <dt class="col-sm-3">Rol</dt><dd class="col-sm-9"><span class="badge bg-info text-dark"><%= @user.role&.name || "Sin rol" %></span></dd>
-  <dt class="col-sm-3">Último acceso</dt><dd class="col-sm-9"><%= @user.last_sign_in_at ? l(@user.last_sign_in_at, format: :short) : "—" %></dd>
-  <dt class="col-sm-3">Última IP</dt><dd class="col-sm-9"><%= @user.last_sign_in_ip || "—" %></dd>
-  <dt class="col-sm-3">Estado</dt>
-  <dd class="col-sm-9">
-    <%= @user.discarded? ? content_tag(:span, "Descartado", class: "badge bg-secondary") : content_tag(:span, "Activo", class: "badge bg-success") %>
-  </dd>
-</dl>

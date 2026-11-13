@@ -174,10 +174,7 @@
                           <%= action_button(nil, cancel_order_order_detail_path(@order, detail),
                                             variant: :outline_danger, method: :patch,
                                             icon: "x-circle", title: "Cancelar") %>
-                          <%= action_button(nil, order_order_detail_path(@order, detail),
-                                            variant: :outline_danger, method: :delete,
-                                            icon: "trash", title: "Eliminar",
-                                            confirm: "¿Eliminar este platillo?") %>
+                          
                         <% end %>
                         <% if detail.status == "in_preparation" && can?(:mark_ready, detail) %>
                           <%= action_button(nil, ready_order_order_detail_path(@order, detail),
