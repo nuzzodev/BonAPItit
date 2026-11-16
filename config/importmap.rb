@@ -15,3 +15,6 @@ pin "chart.js/helpers", to: "https://ga.jspm.io/npm:chart.js@4.4.1/helpers/helpe
 
 # Chartkick (Ruby helper → JS)
 pin "chartkick", to: "https://ga.jspm.io/npm:chartkick@5.0.1/dist/chartkick.js"
+
+# Utilidades compartidas (toast)
+pin "utils/toast", to: "controllers/utils/toast.js"

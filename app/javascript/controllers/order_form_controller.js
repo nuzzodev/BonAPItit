@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+import { showToast } from "utils/toast";
 
 export default class extends Controller {
   static targets = [
@@ -10,15 +11,18 @@ export default class extends Controller {
     "quantity",
     "stockHint",
     "itemBadge",
+    "detailNotesWrapper",
     "summarySubtotal",
     "summaryTax",
     "summaryTotal",
     "count",
+    "cardBadge",
   ];
   static values = { taxRate: Number };
 
   connect() {
     this.recalculate();
+    this.syncAllBadges();
   }
 
   // ============ ACCIONES DESDE LAS CARDS (+ / −) ============
@@ -35,6 +39,7 @@ export default class extends Controller {
     const itemPrice = parseFloat(card.dataset.itemPrice || "0");
 
     const existingRow = this.findRowFor(itemType, itemId);
+    let totalQty = 1;
 
     if (existingRow) {
       const qty = existingRow.querySelector(
@@ -42,12 +47,18 @@ export default class extends Controller {
       );
       if (qty) {
         qty.value = (parseInt(qty.value) || 0) + 1;
+        totalQty = parseInt(qty.value) || 1;
       }
     } else {
       this.createRowFor(itemType, itemId, itemName, itemPrice, 1);
+      totalQty = 1;
     }
 
     this.recalculate();
+    this.syncBadgeFor(itemType, itemId);
+
+    const suffix = totalQty > 1 ? ` (${totalQty} en total)` : "";
+    showToast(`${itemName} añadido${suffix}`, "success");
   }
 
   decrementFromCard(event) {
@@ -73,6 +84,26 @@ export default class extends Controller {
     }
 
     this.recalculate();
+    this.syncBadgeFor(itemType, itemId);
+    // Sin toast en decremento: el badge comunica el cambio.
+  }
+
+  // ============ TOGGLE NOTA POR FILA ============
+
+  toggleDetailNotes(event) {
+    event.preventDefault();
+    const row = event.target.closest(".order-detail-row");
+    if (!row) return;
+    const wrapper = row.querySelector(
+      "[data-order-form-target='detailNotesWrapper']",
+    );
+    if (!wrapper) return;
+
+    wrapper.classList.toggle("d-none");
+    if (!wrapper.classList.contains("d-none")) {
+      const input = wrapper.querySelector("input, textarea");
+      if (input) input.focus({ preventScroll: true });
+    }
   }
 
   // ============ FILAS ============
@@ -134,6 +165,8 @@ export default class extends Controller {
     </div>
   `;
       badge.dataset.itemPrice = itemPrice;
+      badge.dataset.itemId = itemId;
+      badge.dataset.itemType = itemType;
     }
   }
 
@@ -142,6 +175,42 @@ export default class extends Controller {
     if (!row) return;
     row.remove();
     this.recalculate();
+    this.syncAllBadges();
+  }
+
+  // ============ BADGES DE CANTIDAD (sincronización) ============
+
+  syncAllBadges() {
+    this.cardBadgeTargets.forEach((badge) => {
+      const itemId = badge.dataset.cardBadgeItemId;
+      const itemType = badge.dataset.cardBadgeItemType;
+      if (itemId && itemType) this.syncBadgeFor(itemType, itemId);
+    });
+  }
+
+  syncBadgeFor(itemType, itemId) {
+    const badge = this.cardBadgeTargets.find(
+      (b) =>
+        b.dataset.cardBadgeItemId === String(itemId) &&
+        b.dataset.cardBadgeItemType === itemType,
+    );
+    if (!badge) return;
+
+    const row = this.findRowFor(itemType, String(itemId));
+    const qty = row
+      ? parseInt(
+          row.querySelector("[data-order-form-target='quantity']")?.value ||
+            "0",
+        )
+      : 0;
+
+    if (qty > 0) {
+      badge.textContent = qty;
+      badge.classList.remove("d-none");
+    } else {
+      badge.textContent = "0";
+      badge.classList.add("d-none");
+    }
   }
 
   // ============ RECALCULAR ============
@@ -172,6 +241,8 @@ export default class extends Controller {
     if (this.hasSummaryTotalTarget)
       this.summaryTotalTarget.textContent = this.formatMoney(total);
     if (this.hasCountTarget) this.countTarget.textContent = rowCount;
+
+    this.syncAllBadges();
   }
 
   formatMoney(v) {

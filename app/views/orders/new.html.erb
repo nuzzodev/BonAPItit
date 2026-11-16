@@ -11,10 +11,9 @@
         )
       } %>
 
-<% if flash.now[:alert] %>
+<% if @error_message.present? %>
   <div class="alert alert-danger alert-dismissible fade show" role="alert">
-    <i class="bi bi-exclamation-triangle me-1"></i>
-    <%= flash.now[:alert] %>
+    <i class="bi bi-exclamation-triangle me-1"></i><%= @error_message %>
     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
   </div>
 <% end %>
@@ -24,7 +23,7 @@
 
   <%= form_with model: @order, url: orders_path, method: :post, local: true, class: "row g-3" do |f| %>
 
-    <%# ========== CLIENTE ========== %>
+    <%# ========== CLIENTE + NOTA + MODAL ========== %>
     <div class="col-12"
          data-controller="customer-search"
          data-customer-search-url-value="/customers/search">
@@ -37,6 +36,7 @@
                 value: @order.customer_id,
                 data: { customer_search_target: "hidden" } %>
 
+          <%# Cliente seleccionado %>
           <div data-customer-search-target="selectedWrapper"
                class="<%= 'd-none' if @order.customer_id.blank? %>">
             <div class="alert alert-info d-flex justify-content-between align-items-center mb-2">
@@ -57,6 +57,7 @@
             </div>
           </div>
 
+          <%# Búsqueda %>
           <div data-customer-search-target="inputWrapper"
                class="<%= 'd-none' if @order.customer_id.present? %>">
             <div class="input-group">
@@ -69,20 +70,45 @@
                      autocomplete="off">
             </div>
             <small class="form-text text-muted">
-              Deja en blanco para consumidor final. Para crear un cliente, ve a
-              <%= link_to "Clientes", new_customer_path, target: "_blank" %>.
+              Deja en blanco para consumidor final.
             </small>
 
             <div class="mt-2" data-customer-search-target="results"></div>
+
+            <div class="mt-2">
+              <% if can?(:create, Customer) %>
+                <button type="button"
+                        class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+                        data-bs-toggle="modal"
+                        data-bs-target="#newCustomerModal">
+                  <i class="bi bi-person-plus"></i> Registrar nuevo cliente
+                </button>
+              <% end %>
+            </div>
           </div>
 
+          <%# Nota de la orden (toggle) %>
           <div class="mt-3">
-            <%= f.label :notes, "Notas de la orden", class: "form-label" %>
-            <%= f.text_area :notes, class: "form-control", rows: 2,
-                  placeholder: "Notas de la orden (opcional)..." %>
+            <div class="form-check">
+              <input class="form-check-input"
+                     type="checkbox"
+                     id="order_notes_toggle"
+                     data-action="change->customer-search#toggleOrderNotes">
+              <label class="form-check-label" for="order_notes_toggle">
+                ¿Agregar nota a la orden?
+              </label>
+            </div>
+            <div class="mt-2 d-none" id="order_notes_wrapper">
+              <%= f.label :notes, "Nota de la orden", class: "form-label" %>
+              <%= f.text_area :notes, class: "form-control", rows: 2,
+                    placeholder: "Ej: para llevar, alérgenos, indicaciones especiales..." %>
+            </div>
           </div>
         </div>
       </div>
+
+      <%# Modal de cliente DENTRO del scope del controller %>
+      <%= render "orders/new_customer_modal" %>
     </div>
 
     <%# ========== DETALLES ========== %>
@@ -93,9 +119,7 @@
           <span class="badge bg-secondary" data-order-form-target="count">0</span>
         </div>
         <div class="card-body">
-          <div data-order-form-target="container" id="order_details_container">
-            <%# SIN líneas iniciales. El usuario agrega desde el modal. %>
-          </div>
+          <div data-order-form-target="container" id="order_details_container"></div>
 
           <template data-order-form-target="template">
             <%= f.fields_for :order_details, OrderDetail.new, child_index: "NEW" do |od| %>
@@ -140,9 +164,7 @@
           </dl>
         </div>
         <div class="card-footer d-grid gap-2">
-          <%= f.submit "Crear orden", class: "btn btn-primary d-inline-flex align-items-center justify-content-center gap-1" do %>
-            <i class="bi bi-check-circle"></i> Crear orden
-          <% end %>
+          <%= f.submit "Crear orden", class: "btn btn-primary d-inline-flex align-items-center justify-content-center gap-1" %>
           <%= link_to "Cancelar", orders_path, class: "btn btn-outline-secondary" %>
         </div>
       </div>
@@ -203,11 +225,12 @@
               <div class="row g-3 mt-2">
                 <% @resale_dishes.each do |dish| %>
                   <div class="col-md-6 col-lg-4">
-                    <%= render "dish_picker_card",
+                    <%= render "orders/dish_picker_card",
                           item: dish,
                           price: dish.sale_price,
                           stock: dish.stock,
-                          type: "resale" %>
+                          type: "resale",
+                          mode: :new %>
                   </div>
                 <% end %>
               </div>
@@ -217,11 +240,12 @@
               <div class="row g-3 mt-2">
                 <% @combos.each do |combo| %>
                   <div class="col-md-6 col-lg-4">
-                    <%= render "dish_picker_card",
+                    <%= render "orders/dish_picker_card",
                           item: combo,
                           price: combo.sale_price,
                           stock: nil,
-                          type: "combo" %>
+                          type: "combo",
+                          mode: :new %>
                   </div>
                 <% end %>
               </div>

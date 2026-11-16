@@ -23,7 +23,7 @@ class OrdersController < ApplicationController
   def new
     @order = Order.new(customer_id: params[:customer_id])
     @order.order_details.build
-    @dishes_all = Dish.kept.order(:name)
+    @new_customer = Customer.new
     @dishes_by_category = Dish.kept.where(type: "recipe").order(:category, :name).group_by(&:category)
     @resale_dishes = Dish.kept.where(type: "resale").order(:name)
     @combos = Combo.kept.order(:name)
@@ -34,20 +34,19 @@ class OrdersController < ApplicationController
 
     order = Orders::Create.call(
       user: current_user,
-      customer_id: order_params[:customer_id],
-      notes: order_params[:notes],
-      details: details
+      order_params: order_params,
+      details_params: details
     )
 
     redirect_to order_path(order), notice: "Orden creada correctamente."
   rescue Orders::Create::InvalidOrderError => e
+    @error_message = e.message
     @order = Order.new(order_params)
     @order.order_details.build
-    @dishes_all = Dish.kept.order(:name)
+    @new_customer = Customer.new
     @dishes_by_category = Dish.kept.where(type: "recipe").order(:category, :name).group_by(&:category)
     @resale_dishes = Dish.kept.where(type: "resale").order(:name)
     @combos = Combo.kept.order(:name)
-    flash.now[:alert] = e.message
     render :new, status: :unprocessable_entity
   end
 
