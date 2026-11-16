@@ -1,0 +1,72 @@
+<%#
+  Modal de creación rápida de cliente (subset mínimo).
+  Se renderiza DENTRO del scope de `customer-search`.
+  NO usa <form> para evitar anidamiento con el form_with de la orden.
+  El controller arma FormData y hace fetch POST /customers.json.
+%>
+<div class="modal fade" id="newCustomerModal" tabindex="-1" data-customer-search-target="newCustomerModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-person-plus me-2"></i>Registrar nuevo cliente</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body" data-customer-search-target="newCustomerForm">
+        <div class="alert alert-danger d-none" data-customer-search-target="newCustomerErrors"></div>
+
+        <div class="mb-3">
+          <label for="new_customer_document_number" class="form-label">
+            Documento <span class="text-danger">*</span>
+          </label>
+          <input type="text"
+                 class="form-control"
+                 id="new_customer_document_number"
+                 name="customer[document_number]"
+                 placeholder="V-12345678"
+                 autocomplete="off"
+                 aria-required="true"
+                 data-required="true">
+          <div class="form-text">Formato venezolano: V-, E-, J-, P- o G- seguido de 6 a 9 dígitos.</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="new_customer_full_name" class="form-label">
+            Nombre completo <span class="text-danger">*</span>
+          </label>
+          <input type="text"
+                 class="form-control"
+                 id="new_customer_full_name"
+                 name="customer[full_name]"
+                 placeholder="Ej: Juan Pérez"
+                 autocomplete="off"
+                 aria-required="true"
+                 data-required="true">
+        </div>
+
+        <div class="mb-3">
+          <label for="new_customer_phone" class="form-label">Teléfono</label>
+          <input type="text"
+                 class="form-control"
+                 id="new_customer_phone"
+                 name="customer[phone]"
+                 placeholder="0412-1234567"
+                 autocomplete="off">
+          <div class="form-text">Opcional. Formato venezolano (0412, 0414, 0416, 0424, 0426).</div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+          Cancelar
+        </button>
+        <button type="button"
+                class="btn btn-primary d-inline-flex align-items-center gap-1"
+                data-action="click->customer-search#submitNewCustomer"
+                data-customer-search-target="newCustomerSubmit">
+          <i class="bi bi-check-circle"></i> Crear cliente
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
