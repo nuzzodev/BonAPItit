@@ -164,7 +164,10 @@
           </dl>
         </div>
         <div class="card-footer d-grid gap-2">
-          <%= f.submit "Crear orden", class: "btn btn-primary d-inline-flex align-items-center justify-content-center gap-1" %>
+          <%= f.submit "Crear orden",
+                class: "btn btn-primary d-inline-flex align-items-center justify-content-center gap-1",
+                disabled: true,
+                data: { order_form_target: "submitBtn" } %>
           <%= link_to "Cancelar", orders_path, class: "btn btn-outline-secondary" %>
         </div>
       </div>
@@ -172,88 +175,7 @@
 
   <% end %>
 
-  <%# ========== MODAL DISH/COMBO PICKER ========== %>
-  <div class="modal fade" id="dishPickerModal" tabindex="-1">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title"><i class="bi bi-egg-fried me-2"></i>Elegir platillo o combo</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body">
-          <ul class="nav nav-tabs mb-3" role="tablist">
-            <li class="nav-item" role="presentation">
-              <button class="nav-link active" data-bs-toggle="tab"
-                      data-bs-target="#tab-recipes" type="button">
-                <i class="bi bi-egg-fried me-1"></i> Recetas
-              </button>
-            </li>
-            <li class="nav-item" role="presentation">
-              <button class="nav-link" data-bs-toggle="tab"
-                      data-bs-target="#tab-resale" type="button">
-                <i class="bi bi-box-seam me-1"></i> Reventa
-              </button>
-            </li>
-            <li class="nav-item" role="presentation">
-              <button class="nav-link" data-bs-toggle="tab"
-                      data-bs-target="#tab-combos" type="button">
-                <i class="bi bi-boxes me-1"></i> Combos
-              </button>
-            </li>
-          </ul>
-
-          <div class="tab-content">
-            <div class="tab-pane fade show active" id="tab-recipes">
-              <% @dishes_by_category.each do |category, dishes| %>
-                <h6 class="text-muted text-uppercase small mt-3 mb-2"><%= category.presence || "Sin categoría" %></h6>
-                <div class="row g-3">
-                  <% dishes.each do |dish| %>
-                    <div class="col-md-6 col-lg-4">
-                      <%= render "orders/dish_picker_card",
-                        item: dish,
-                        price: dish.sale_price,
-                        stock: nil,
-                        type: "recipe",
-                        mode: :new %>
-                    </div>
-                  <% end %>
-                </div>
-              <% end %>
-            </div>
-
-            <div class="tab-pane fade" id="tab-resale">
-              <div class="row g-3 mt-2">
-                <% @resale_dishes.each do |dish| %>
-                  <div class="col-md-6 col-lg-4">
-                    <%= render "orders/dish_picker_card",
-                          item: dish,
-                          price: dish.sale_price,
-                          stock: dish.stock,
-                          type: "resale",
-                          mode: :new %>
-                  </div>
-                <% end %>
-              </div>
-            </div>
-
-            <div class="tab-pane fade" id="tab-combos">
-              <div class="row g-3 mt-2">
-                <% @combos.each do |combo| %>
-                  <div class="col-md-6 col-lg-4">
-                    <%= render "orders/dish_picker_card",
-                          item: combo,
-                          price: combo.sale_price,
-                          stock: nil,
-                          type: "combo",
-                          mode: :new %>
-                  </div>
-                <% end %>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <%# ========== MODAL DISH/COMBO PICKER (reutilizable) ========== %>
+  <%= render "orders/dish_picker_modal", mode: :new %>
 
 </div>

@@ -20,6 +20,9 @@ Rails.application.routes.draw do
     end
 
     resources :order_details, only: %i[create destroy] do
+      collection do
+        post :create_batch
+      end
       member do
         patch :start_preparation
         patch :ready

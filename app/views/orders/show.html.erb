@@ -1,18 +1,5 @@
 <% content_for :title, "Orden ##{@order.id.to_s[0..7]}" %>
 
-<% if flash[:notice] %>
-  <div class="alert alert-success alert-dismissible fade show" role="alert">
-    <i class="bi bi-check-circle me-1"></i><%= flash[:notice] %>
-    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-  </div>
-<% end %>
-<% if flash[:alert] %>
-  <div class="alert alert-danger alert-dismissible fade show" role="alert">
-    <i class="bi bi-exclamation-triangle me-1"></i><%= flash[:alert] %>
-    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-  </div>
-<% end %>
-
 <%= render "shared/page_header",
       title: "Orden ##{@order.id.to_s[0..7]}",
       subtitle: "Detalles, pagos y acciones de la orden",
@@ -174,7 +161,6 @@
                           <%= action_button(nil, cancel_order_order_detail_path(@order, detail),
                                             variant: :outline_danger, method: :patch,
                                             icon: "x-circle", title: "Cancelar") %>
-                          
                         <% end %>
                         <% if detail.status == "in_preparation" && can?(:mark_ready, detail) %>
                           <%= action_button(nil, ready_order_order_detail_path(@order, detail),
@@ -230,110 +216,53 @@
   </div>
 </div>
 
-<%# ========== AGREGAR PLATILLO (solo si está abierta) ========== %>
-<% if @order.status == "open" && can?(:create, OrderDetail) %>
-  <div class="card shadow-sm mb-3">
-    <div class="card-header d-flex justify-content-between align-items-center">
-      <h5 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Agregar platillo o combo</h5>
-      <button type="button"
-              class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1"
-              data-bs-toggle="modal" data-bs-target="#dishPickerModal">
-        <i class="bi bi-plus-lg"></i> Elegir platillo / combo
-      </button>
-    </div>
-    <div class="card-body">
-      <p class="text-muted mb-0 small">
-        <i class="bi bi-info-circle me-1"></i>
-        Usa el botón <strong>+</strong> en cada carta del modal para agregar 1 unidad. Puedes agregar el mismo platillo varias veces (cada click crea un detalle nuevo).
-      </p>
-    </div>
-  </div>
+<%# ========== AGREGAR PLATILLOS (batch, si la orden no está bloqueada) ========== %>
+<% if !@order.changes_locked? && can?(:create, OrderDetail) %>
+  <div data-controller="order-form"
+       data-order-form-tax-rate-value="<%= @order.tax_rate.to_f %>">
 
-  <%# Modal dish picker %>
-  <div class="modal fade" id="dishPickerModal" tabindex="-1">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title"><i class="bi bi-egg-fried me-2"></i>Agregar platillo o combo</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body">
-          <ul class="nav nav-tabs mb-3" role="tablist">
-            <li class="nav-item" role="presentation">
-              <button class="nav-link active" data-bs-toggle="tab"
-                      data-bs-target="#tab-recipes" type="button">
-                <i class="bi bi-egg-fried me-1"></i> Recetas
-              </button>
-            </li>
-            <li class="nav-item" role="presentation">
-              <button class="nav-link" data-bs-toggle="tab"
-                      data-bs-target="#tab-resale" type="button">
-                <i class="bi bi-box-seam me-1"></i> Reventa
-              </button>
-            </li>
-            <li class="nav-item" role="presentation">
-              <button class="nav-link" data-bs-toggle="tab"
-                      data-bs-target="#tab-combos" type="button">
-                <i class="bi bi-boxes me-1"></i> Combos
-              </button>
-            </li>
-          </ul>
-
-          <div class="tab-content">
-            <div class="tab-pane fade show active" id="tab-recipes">
-              <% @dishes_by_category.each do |category, dishes| %>
-                <h6 class="text-muted text-uppercase small mt-3 mb-2"><%= category.presence || "Sin categoría" %></h6>
-                <div class="row g-3">
-                  <% dishes.each do |dish| %>
-                    <div class="col-md-6 col-lg-4">
-                      <%= render "orders/dish_picker_card",
-                        item: dish,
-                        price: dish.sale_price,
-                        stock: nil,
-                        type: "recipe",
-                        mode: :add,
-                        order: @order %>
-                    </div>
-                  <% end %>
-                </div>
-              <% end %>
-            </div>
-
-            <div class="tab-pane fade" id="tab-resale">
-              <div class="row g-3 mt-2">
-                <% @resale_dishes.each do |dish| %>
-                  <div class="col-md-6 col-lg-4">
-                    <%= render "orders/dish_picker_card",
-                        item: dish,
-                        price: dish.sale_price,
-                        stock: nil,
-                        type: "resale",
-                        mode: :add,
-                        order: @order %>
-                  </div>
-                <% end %>
-              </div>
-            </div>
-
-            <div class="tab-pane fade" id="tab-combos">
-              <div class="row g-3 mt-2">
-                <% @combos.each do |combo| %>
-                  <div class="col-md-6 col-lg-4">
-                    <%= render "orders/dish_picker_card",
-                        item: combo,
-                        price: combo.sale_price,
-                        stock: nil,
-                        type: "combo",
-                        mode: :add,
-                        order: @order %>
-                  </div>
-                <% end %>
-              </div>
-            </div>
-          </div>
+    <%= form_with model: @order,
+                  url: create_batch_order_order_details_path(@order),
+                  method: :post,
+                  local: true,
+                  class: "card shadow-sm mb-3" do |f| %>
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Agregar platillos a la orden</h5>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-secondary" data-order-form-target="count">0</span>
+          <button type="button"
+                  class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1"
+                  data-bs-toggle="modal" data-bs-target="#dishPickerModal">
+            <i class="bi bi-plus-lg"></i> Elegir platillo / combo
+          </button>
         </div>
       </div>
-    </div>
+      <div class="card-body">
+        <div data-order-form-target="container" id="order_details_container"></div>
+
+        <template data-order-form-target="template">
+          <%= f.fields_for :order_details, OrderDetail.new, child_index: "NEW" do |od| %>
+            <%= render "order_detail_fields", f: od %>
+          <% end %>
+        </template>
+
+        <p class="text-muted small mt-2 mb-0" data-order-form-target="emptyHint">
+          <i class="bi bi-info-circle me-1"></i>
+          Usa los botones <strong>+</strong> y <strong>−</strong> en las cartas del modal para armar la lista.
+          Al confirmar, se agregarán como nuevos detalles a la orden.
+        </p>
+      </div>
+      <div class="card-footer d-flex justify-content-end gap-2">
+        <%= f.submit "Añadir a la orden",
+              class: "btn btn-primary d-inline-flex align-items-center gap-1",
+              disabled: true,
+              data: { order_form_target: "submitBtn" } %>
+      </div>
+    <% end %>
+
+    <%# ========== MODAL DISH/COMBO PICKER (reutilizable) ========== %>
+    <%= render "orders/dish_picker_modal", mode: :add_batch %>
+
   </div>
 <% end %>
 
