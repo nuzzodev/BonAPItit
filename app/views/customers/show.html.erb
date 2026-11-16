@@ -1,12 +1,5 @@
 <% content_for :title, @customer.full_name %>
 
-<% if flash[:notice] %>
-  <div class="alert alert-success alert-dismissible fade show" role="alert">
-    <i class="bi bi-check-circle me-1"></i><%= flash[:notice] %>
-    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-  </div>
-<% end %>
-
 <%= render "shared/page_header",
       title: @customer.full_name,
       subtitle: "Detalle del cliente",

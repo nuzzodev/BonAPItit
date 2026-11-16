@@ -17,6 +17,7 @@ export default class extends Controller {
     "summaryTotal",
     "count",
     "cardBadge",
+    "submitBtn",
   ];
   static values = { taxRate: Number };
 
@@ -241,6 +242,13 @@ export default class extends Controller {
     if (this.hasSummaryTotalTarget)
       this.summaryTotalTarget.textContent = this.formatMoney(total);
     if (this.hasCountTarget) this.countTarget.textContent = rowCount;
+
+    // Bloqueo/desbloqueo de botones de submit según haya filas
+    if (this.hasSubmitBtnTarget) {
+      this.submitBtnTargets.forEach((btn) => {
+        btn.disabled = rowCount === 0;
+      });
+    }
 
     this.syncAllBadges();
   }
