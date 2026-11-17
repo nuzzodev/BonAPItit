@@ -1,3 +1,64 @@
-<%# edit.html.erb %>
-<div class="mb-3"><h1 class="h3">Editar ingrediente</h1></div>
-<%= render "form", ingredient: @ingredient %>
+<% content_for :title, "Editar ingrediente" %>
+
+<%= render "shared/page_header",
+      title: "Editar ingrediente",
+      subtitle: @ingredient.name,
+      actions: -> {
+        safe_join([
+          link_to(ingredient_path(@ingredient),
+                  class: "btn btn-outline-secondary d-inline-flex align-items-center gap-1") {
+            safe_join([content_tag(:i, "", class: "bi bi-eye"), " Ver"])
+          },
+          link_to(ingredients_path,
+                  class: "btn btn-outline-secondary d-inline-flex align-items-center gap-1") {
+            safe_join([content_tag(:i, "", class: "bi bi-arrow-left"), " Volver"])
+          }
+        ])
+      } %>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <%= form_with model: @ingredient, url: ingredient_path(@ingredient), method: :patch,
+          local: true, data: { controller: "ingredient-form" } do |f| %>
+      <%= render "form", ingredient: @ingredient, f: f %>
+    <% end %>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm position-sticky" style="top: 1rem;">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Información</h5>
+      </div>
+      <div class="card-body small">
+        <dl class="row mb-0">
+          <dt class="col-5 text-muted">Creado</dt>
+          <dd class="col-7"><%= l(@ingredient.created_at, format: :short) %></dd>
+
+          <dt class="col-5 text-muted">Actualizado</dt>
+          <dd class="col-7"><%= l(@ingredient.updated_at, format: :short) %></dd>
+
+          <dt class="col-5 text-muted">Recetas</dt>
+          <dd class="col-7">
+            <%= DishIngredient.where(ingredient_id: @ingredient.id).count %>
+          </dd>
+
+          <dt class="col-5 text-muted">Precio actual</dt>
+          <dd class="col-7">
+            <% if @ingredient.current_base_price.present? %>
+              <%= format_currency(@ingredient.current_base_price) %>
+            <% else %>
+              <span class="text-muted">—</span>
+            <% end %>
+          </dd>
+
+          <dt class="col-5 text-muted">Estado</dt>
+          <dd class="col-7">
+            <%= @ingredient.discarded? ?
+                  content_tag(:span, "Descartado", class: "badge bg-secondary") :
+                  content_tag(:span, "Activo", class: "badge bg-success") %>
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
