@@ -1,0 +1,60 @@
+<%#
+  Modal de selección de ítem para compra.
+  Requiere @ingredients, @dishes.
+%>
+<div class="modal fade" id="purchaseItemPickerModal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-bag-plus me-2"></i>Elegir ítem</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <ul class="nav nav-tabs mb-3" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" data-bs-toggle="tab"
+                    data-bs-target="#tab-ingredients" type="button">
+              <i class="bi bi-egg me-1"></i> Ingredientes
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab"
+                    data-bs-target="#tab-resale" type="button">
+              <i class="bi bi-box-seam me-1"></i> Reventa
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="tab-ingredients">
+            <div class="row g-3">
+              <% @ingredients.each do |ing| %>
+                <div class="col-md-6 col-lg-4">
+                  <%= render "purchases/purchase_item_card",
+                        item: ing,
+                        type: "ingredient",
+                        reference_price: ing.current_base_price,
+                        base_measure_id: ing.base_measure_id %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+
+          <div class="tab-pane fade" id="tab-resale">
+            <div class="row g-3 mt-2">
+              <% @dishes.each do |dish| %>
+                <div class="col-md-6 col-lg-4">
+                  <%= render "purchases/purchase_item_card",
+                        item: dish,
+                        type: "resale",
+                        reference_price: dish.cost,
+                        base_measure_id: nil %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

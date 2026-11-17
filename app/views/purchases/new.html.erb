@@ -1,113 +1,242 @@
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0">Nueva compra</h1>
-  <%= link_to "Volver", purchases_path, class: "btn btn-outline-secondary" %>
-</div>
+<% content_for :title, "Nueva compra" %>
 
-<%= form_with model: @purchase, url: purchases_path, method: :post, local: true, class: "row g-3" do |f| %>
-  <% if @purchase.errors.any? %>
-    <div class="col-12">
-      <div class="alert alert-danger">
-        <ul class="mb-0">
-          <% @purchase.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %>
-        </ul>
-      </div>
-    </div>
-  <% end %>
+<%= render "shared/page_header",
+      title: "Nueva compra",
+      subtitle: "Registra una compra a proveedor con sus detalles",
+      actions: -> {
+        link_to(
+          safe_join([content_tag(:i, "", class: "bi bi-arrow-left me-1"), " Volver"]),
+          purchases_path,
+          class: "btn btn-outline-secondary d-inline-flex align-items-center gap-1"
+        )
+      } %>
 
-  <% if flash.now[:alert] %>
-    <div class="col-12">
-      <div class="alert alert-danger"><%= flash.now[:alert] %></div>
-    </div>
-  <% end %>
-
-  <div class="col-md-4">
-    <%= f.label :supplier_id, "Proveedor", class: "form-label" %>
-    <%= f.collection_select :supplier_id, @suppliers, :id, :name, { prompt: "Seleccionar" }, { class: "form-select", required: true } %>
-  </div>
-
-  <div class="col-md-2">
-    <%= f.label :date, "Fecha", class: "form-label" %>
-    <%= f.date_field :date, class: "form-control", required: true %>
-  </div>
-
-  <div class="col-md-3">
-    <%= f.label :invoice_number, "Nº factura", class: "form-label" %>
-    <%= f.text_field :invoice_number, class: "form-control" %>
-  </div>
-
-  <div class="col-md-3">
-    <%= f.label :payment_type_id, "Forma de pago", class: "form-label" %>
-    <%= f.collection_select :payment_type_id, @payment_types, :id, :name, { include_blank: "Sin especificar" }, { class: "form-select" } %>
-  </div>
-
-  <div class="col-12">
-    <h5 class="border-bottom pb-2 mt-3">Detalles de la compra</h5>
-    <div id="purchase_details">
-      <% @purchase.purchase_details.each_with_index do |detail, i| %>
-        <%= render "purchase_detail_fields", detail: detail, index: i, ingredients: @ingredients, dishes: @dishes, measures: @measures %>
-      <% end %>
-    </div>
-    <template id="purchase_detail_template">
-      <%= render "purchase_detail_fields", detail: PurchaseDetail.new, index: "NEW", ingredients: @ingredients, dishes: @dishes, measures: @measures %>
-    </template>
-    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="addPurchaseDetail()">+ Añadir detalle</button>
-  </div>
-
-  <div class="col-md-8"></div>
-
-  <div class="col-md-2">
-    <%= f.label :tax, "Impuesto", class: "form-label" %>
-    <%= f.number_field :tax, step: "0.01", value: 0, class: "form-control" %>
-  </div>
-
-  <div class="col-md-2">
-    <label class="form-label">Total estimado</label>
-    <div class="form-control-plaintext fw-semibold" id="purchase_total_display">—</div>
-  </div>
-
-  <div class="col-12">
-    <%= f.label :notes, "Notas", class: "form-label" %>
-    <%= f.text_area :notes, class: "form-control", rows: 2 %>
-  </div>
-
-  <div class="col-12">
-    <%= f.submit "Registrar compra", class: "btn btn-primary" %>
-    <%= link_to "Cancelar", purchases_path, class: "btn btn-secondary" %>
+<% if @purchase.errors.any? %>
+  <div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle me-1"></i>
+    <strong>Revisa los errores:</strong>
+    <ul class="mb-0 mt-1">
+      <% @purchase.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %>
+    </ul>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
   </div>
 <% end %>
 
-<script>
-  function addPurchaseDetail() {
-    const container = document.getElementById("purchase_details");
-    const template = document.getElementById("purchase_detail_template");
-    const index = Date.now();
-    container.insertAdjacentHTML("beforeend", template.innerHTML.replace(/NEW/g, index));
-    recalcPurchaseTotal();
-  }
+<% if flash.now[:alert] %>
+  <div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle me-1"></i><%= flash.now[:alert] %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+<% end %>
 
-  function recalcPurchaseTotal() {
-    let subtotal = 0;
-    document.querySelectorAll(".purchase-detail-row").forEach(row => {
-      const qty = parseFloat(row.querySelector("[data-field='quantity']").value) || 0;
-      const cost = parseFloat(row.querySelector("[data-field='unit_cost']").value) || 0;
-      const line = qty * cost;
-      row.querySelector("[data-line-subtotal]").textContent = line.toFixed(2);
-      subtotal += line;
-    });
+<div data-controller="purchase-form"
+     data-purchase-form-tax-rate-value="<%= @default_tax %>"
+     data-action="supplier-search:selected->purchase-form#onSupplierSelected supplier-search:cleared->purchase-form#onSupplierCleared">
 
-    const tax = parseFloat(document.querySelector("input[name='purchase[tax]']").value) || 0;
-    const total = subtotal + tax;
-    const totalField = document.getElementById("purchase_total_display");
-    if (totalField) {
-      totalField.textContent = total.toFixed(2);
-    }
-  }
+  <%= form_with model: @purchase, url: purchases_path, method: :post, local: true, class: "row g-3" do |f| %>
 
-  document.addEventListener("input", function (e) {
-    if (e.target.closest(".purchase-detail-row") || e.target.name === "purchase[tax]") {
-      recalcPurchaseTotal();
-    }
-  });
+    <%# ========== PROVEEDOR Y FACTURA ========== %>
+    <div class="col-12"
+     data-controller="supplier-search"
+     data-supplier-search-url-value="/suppliers/search">
+      <div class="card shadow-sm">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-truck me-2"></i>Proveedor y factura</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Proveedor <span class="text-danger">*</span></label>
+              <%= f.hidden_field :supplier_id,
+                    value: @purchase.supplier_id,
+                    data: { supplier_search_target: "hidden" } %>
 
-  document.addEventListener("DOMContentLoaded", recalcPurchaseTotal);
-</script>
+              <div data-supplier-search-target="selectedWrapper"
+                   class="<%= 'd-none' if @purchase.supplier_id.blank? %>">
+                <div class="alert alert-info d-flex justify-content-between align-items-center mb-2">
+                  <div>
+                    <i class="bi bi-truck me-1"></i>
+                    <strong data-supplier-search-target="selectedName">
+                      <%= @purchase.supplier&.name %>
+                    </strong>
+                    <small class="text-muted d-block" data-supplier-search-target="selectedRif">
+                      <%= @purchase.supplier&.rif %>
+                    </small>
+                  </div>
+                  <button type="button"
+                          class="btn btn-sm btn-outline-secondary"
+                          data-action="click->supplier-search#clearSelection">
+                    <i class="bi bi-x-circle me-1"></i>Cambiar
+                  </button>
+                </div>
+              </div>
+
+              <div data-supplier-search-target="inputWrapper"
+                   class="<%= 'd-none' if @purchase.supplier_id.present? %>">
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-search"></i></span>
+                  <input type="text"
+                         class="form-control"
+                         placeholder="Buscar por RIF o nombre (mín. 2)..."
+                         data-supplier-search-target="input"
+                         data-action="input->supplier-search#search"
+                         autocomplete="off">
+                </div>
+                <div class="mt-2" data-supplier-search-target="results"></div>
+                <div class="mt-2">
+                  <% if can?(:create, Supplier) %>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+                            data-bs-toggle="modal"
+                            data-bs-target="#newSupplierModal">
+                      <i class="bi bi-plus-lg"></i> Registrar nuevo proveedor
+                    </button>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-2">
+              <%= f.label :date, "Fecha", class: "form-label" %>
+              <%= f.date_field :date, class: "form-control", required: true %>
+            </div>
+
+            <div class="col-md-3">
+              <%= f.label :invoice_number, "Nº factura", class: "form-label" %>
+              <%= f.text_field :invoice_number,
+                    class: "form-control",
+                    placeholder: "Opcional",
+                    data: {
+                      purchase_form_target: "invoiceNumberInput",
+                      action: "input->purchase-form#recalculate"
+                    } %>
+            </div>
+
+            <div class="col-md-3">
+              <%= f.label :payment_type_id, "Forma de pago", class: "form-label" %>
+              <%= f.collection_select :payment_type_id, @payment_types, :id, :name,
+                    { prompt: "Seleccionar" },
+                    { class: "form-select",
+                      data: {
+                        purchase_form_target: "paymentTypeSelect",
+                        action: "change->purchase-form#recalculate"
+                      } } %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <%# Modal de proveedor %>
+      <%= render "purchases/new_supplier_modal" %>
+    </div>
+
+    <%# ========== NOTAS ========== %>
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="form-check">
+            <input class="form-check-input"
+                   type="checkbox"
+                   id="purchase_notes_toggle"
+                   data-action="change->purchase-form#toggleNotes">
+            <label class="form-check-label" for="purchase_notes_toggle">
+              ¿Agregar nota a la compra?
+            </label>
+          </div>
+          <div class="mt-2 d-none" data-purchase-form-target="notesWrapper">
+            <%= f.label :notes, "Nota de la compra", class: "form-label" %>
+            <%= f.text_area :notes, class: "form-control", rows: 2,
+                  placeholder: "Ej: factura sin peso fiscal, observaciones..." %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <%# ========== DETALLES ========== %>
+    <div class="col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Detalles de la compra</h5>
+          <span class="badge bg-secondary" data-purchase-form-target="count">0</span>
+        </div>
+        <div class="card-body">
+          <div data-purchase-form-target="container" id="purchase_details"></div>
+
+          <template data-purchase-form-target="template">
+            <%= render "purchase_detail_fields",
+                  detail: PurchaseDetail.new,
+                  index: "NEW",
+                  ingredients: @ingredients,
+                  dishes: @dishes,
+                  measures: @measures %>
+          </template>
+
+          <div class="d-flex justify-content-end align-items-center mt-3">
+            <button type="button"
+                    class="btn btn-primary d-inline-flex align-items-center gap-1"
+                    data-bs-toggle="modal" data-bs-target="#purchaseItemPickerModal">
+              <i class="bi bi-plus-lg"></i> Elegir ítem
+            </button>
+          </div>
+
+          <p class="text-muted small mt-2 mb-0">
+            <i class="bi bi-info-circle me-1"></i>
+            Usa el botón <strong>+ Agregar</strong> en cada carta del modal para sumar ítems a la compra.
+            Completa cantidad y costo en cada fila.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <%# ========== RESUMEN ========== %>
+    <div class="col-lg-4">
+      <div class="card shadow-sm position-sticky" style="top: 1rem;">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>Resumen</h5>
+        </div>
+        <div class="card-body">
+          <dl class="row mb-2">
+            <dt class="col-7 text-muted">Subtotal</dt>
+            <dd class="col-5 text-end" data-purchase-form-target="summarySubtotal">Bs. 0,00</dd>
+
+            <dt class="col-7 text-muted">Impuesto</dt>
+            <dd class="col-5 text-end" data-purchase-form-target="summaryTax">Bs. 0,00</dd>
+
+            <dt class="col-7 fw-bold fs-5 border-top pt-2">Total</dt>
+            <dd class="col-5 text-end fw-bold fs-5 border-top pt-2" data-purchase-form-target="summaryTotal">Bs. 0,00</dd>
+          </dl>
+
+          <div class="mt-3">
+            <%= f.label :tax, "Impuesto (monto)", class: "form-label small" %>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text">Bs.</span>
+              <%= f.number_field :tax, step: "0.01", min: "0",
+                    value: 0,
+                    class: "form-control",
+                    data: {
+                      purchase_form_target: "taxInput",
+                      action: "input->purchase-form#onTaxInput"
+                    } %>
+            </div>
+            <small class="text-muted">
+              Se calcula automáticamente al <%= @default_tax.round(0) %>% del subtotal.
+              Editable si la compra no tiene peso fiscal.
+            </small>
+          </div>
+        </div>
+        <div class="card-footer d-grid gap-2">
+          <%= f.submit "Registrar compra",
+                class: "btn btn-primary d-inline-flex align-items-center justify-content-center gap-1",
+                disabled: true,
+                data: { purchase_form_target: "submitBtn" } %>
+          <%= link_to "Cancelar", purchases_path, class: "btn btn-outline-secondary" %>
+        </div>
+      </div>
+    </div>
+
+  <% end %>
+
+  <%# ========== MODAL PICKER ========== %>
+  <%= render "purchases/item_picker_modal" %>
+
+</div>

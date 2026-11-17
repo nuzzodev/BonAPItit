@@ -36,7 +36,7 @@
         { header: "Proveedor",
           value: ->(p) { p.supplier.name } },
         { header: "Factura",
-          value: ->(p) { p.invoice_number || "—" } },
+          value: ->(p) { p.invoice_number.presence || content_tag(:span, "—", class: "text-muted") } },
         { header: "Subtotal",
           value: ->(p) { format_currency(p.subtotal) },
           class: "text-end" },

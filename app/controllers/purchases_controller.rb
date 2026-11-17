@@ -1,5 +1,5 @@
 class PurchasesController < ApplicationController
-  load_and_authorize_resource
+  load_and_authorize_resource except: [:create]
 
   def index
     @show_discarded = params[:show_discarded].present?
@@ -27,14 +27,13 @@ class PurchasesController < ApplicationController
   def new
     @purchase = Purchase.new(date: Date.current)
     @purchase.purchase_details.build
-    @ingredients = Ingredient.kept.order(:name)
-    @dishes = Dish.kept.where(type: "resale").order(:name)
-    @measures = Measure.order(:type, :name)
-    @suppliers = Supplier.kept.order(:name)
-    @payment_types = PaymentType.kept.order(:name)
+    @new_supplier = Supplier.new
+    load_form_collections
   end
 
   def create
+    authorize! :create, Purchase
+
     details = build_details_from_params
 
     purchase = Purchases::Create.call(
@@ -42,7 +41,7 @@ class PurchasesController < ApplicationController
       date: Date.parse(params.dig(:purchase, :date)),
       details: details,
       invoice_number: params.dig(:purchase, :invoice_number),
-      payment_type: params.dig(:purchase, :payment_type_id).present? ? PaymentType.find(params.dig(:purchase, :payment_type_id)) : nil,
+      payment_type: PaymentType.find(params.dig(:purchase, :payment_type_id)),
       tax: params.dig(:purchase, :tax).presence || 0,
       notes: params.dig(:purchase, :notes),
       created_by: current_user
@@ -52,11 +51,8 @@ class PurchasesController < ApplicationController
   rescue StandardError => e
     @purchase = Purchase.new(purchase_params_for_display)
     @purchase.purchase_details.build
-    @ingredients = Ingredient.kept.order(:name)
-    @dishes = Dish.kept.where(type: "resale").order(:name)
-    @measures = Measure.order(:type, :name)
-    @suppliers = Supplier.kept.order(:name)
-    @payment_types = PaymentType.kept.order(:name)
+    @new_supplier = Supplier.new
+    load_form_collections
     flash.now[:alert] = "Error al registrar compra: #{e.message}"
     render :new, status: :unprocessable_entity
   end
@@ -69,6 +65,25 @@ class PurchasesController < ApplicationController
   end
 
   private
+
+  def load_form_collections
+    @ingredients = Ingredient.kept.includes(:base_measure).order(:name)
+    @dishes = Dish.kept.where(type: "resale").order(:name)
+    @measures = Measure.order(:type, :name)
+    @suppliers = Supplier.kept.order(:name)
+    @payment_types = PaymentType.kept.order(:name)
+    @default_tax = (Setting.find_by(key: "tax_rate")&.value.to_d * 100).round(2)
+  end
+
+  def purchase_params
+    params.require(:purchase).permit(
+      :supplier_id, :date, :invoice_number, :payment_type_id, :tax, :notes,
+      purchase_details_attributes: %i[
+        ingredient_id dish_id measure_id quantity unit_cost_purchase
+        batch expiration_date _destroy
+      ]
+    )
+  end
 
   def purchase_params_for_display
     params.require(:purchase).permit(:supplier_id, :date, :invoice_number, :payment_type_id, :tax, :notes)
@@ -83,10 +98,13 @@ class PurchasesController < ApplicationController
 
       ingredient = attrs[:ingredient_id].present? ? Ingredient.find(attrs[:ingredient_id]) : nil
       dish = attrs[:dish_id].present? ? Dish.find(attrs[:dish_id]) : nil
+      next if ingredient.nil? && dish.nil?
+      next if attrs[:measure_id].blank? || attrs[:quantity].blank? || attrs[:unit_cost_purchase].blank?
+
       measure = Measure.find(attrs[:measure_id])
       quantity = attrs[:quantity].to_d
       unit_cost = attrs[:unit_cost_purchase].to_d
-      next if quantity.zero? && ingredient.nil? && dish.nil?
+      next if quantity.zero?
 
       details << {
         ingredient: ingredient,

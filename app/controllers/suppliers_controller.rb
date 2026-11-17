@@ -15,10 +15,39 @@ class SuppliersController < ApplicationController
 
   def create
     if @supplier.save
-      redirect_to suppliers_path, notice: "Proveedor creado correctamente."
+      respond_to do |format|
+        format.html { redirect_to suppliers_path, notice: "Proveedor creado correctamente." }
+        format.json do
+          render json: {
+            id: @supplier.id,
+            name: @supplier.name,
+            rif: @supplier.rif,
+            phone: @supplier.phone,
+            email: @supplier.email
+          }, status: :created
+        end
+      end
     else
-      render :new, status: :unprocessable_entity
+      respond_to do |format|
+        format.html { render :new, status: :unprocessable_entity }
+        format.json { render json: { errors: @supplier.errors.full_messages }, status: :unprocessable_entity }
+      end
     end
+  end
+
+  def search
+    authorize! :read, Supplier
+    q = params[:q].to_s.strip
+    return render json: [] if q.length < 2
+
+    suppliers = Supplier.kept
+                       .where("name ILIKE :q OR rif ILIKE :q", q: "%#{q}%")
+                       .order(:name)
+                       .limit(20)
+
+    render json: suppliers.map { |s|
+      { id: s.id, name: s.name, rif: s.rif }
+    }
   end
 
   def edit; end

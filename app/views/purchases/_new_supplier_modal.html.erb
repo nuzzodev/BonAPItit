@@ -1,0 +1,62 @@
+<%#
+  Modal de creación rápida de proveedor (subset mínimo + email).
+  Se renderiza DENTRO del scope del controller `supplier-search`.
+  NO usa <form> para evitar anidamiento con el form_with de la compra.
+%>
+<div class="modal fade" id="newSupplierModal" tabindex="-1" data-supplier-search-target="newSupplierModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-truck me-2"></i>Registrar nuevo proveedor</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body" data-supplier-search-target="newSupplierForm">
+        <div class="alert alert-danger d-none" data-supplier-search-target="newSupplierErrors"></div>
+
+        <div class="mb-3">
+          <label for="new_supplier_rif" class="form-label">
+            RIF <span class="text-danger">*</span>
+          </label>
+          <input type="text" class="form-control" id="new_supplier_rif"
+                 name="supplier[rif]" placeholder="J-12345678" autocomplete="off"
+                 aria-required="true" data-required="true">
+          <div class="form-text">Formato venezolano: V-, E-, J-, P- o G- seguido de 6 a 9 dígitos.</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="new_supplier_name" class="form-label">
+            Nombre <span class="text-danger">*</span>
+          </label>
+          <input type="text" class="form-control" id="new_supplier_name"
+                 name="supplier[name]" placeholder="Ej: Distribuidora XYZ" autocomplete="off"
+                 aria-required="true" data-required="true">
+        </div>
+
+        <div class="mb-3">
+          <label for="new_supplier_phone" class="form-label">Teléfono</label>
+          <input type="text" class="form-control" id="new_supplier_phone"
+                 name="supplier[phone]" placeholder="0412-1234567" autocomplete="off">
+        </div>
+
+        <div class="mb-3">
+          <label for="new_supplier_email" class="form-label">Correo electrónico</label>
+          <input type="email" class="form-control" id="new_supplier_email"
+                 name="supplier[email]" placeholder="proveedor@ejemplo.com" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+          Cancelar
+        </button>
+        <button type="button"
+                class="btn btn-primary d-inline-flex align-items-center gap-1"
+                data-action="click->supplier-search#submitNewSupplier"
+                data-supplier-search-target="newSupplierSubmit">
+          <i class="bi bi-check-circle"></i> Crear proveedor
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

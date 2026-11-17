@@ -1,80 +1,227 @@
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0">
-    Compra <%= @purchase.invoice_number.present? ? "##{@purchase.invoice_number}" : "##{@purchase.id[0..7]}" %>
+<% content_for :title, "Compra #{@purchase.invoice_number.present? ? "##{@purchase.invoice_number}" : "##{@purchase.id[0..7]}"}" %>
+
+<%= render "shared/page_header",
+      title: "Compra #{@purchase.invoice_number.present? ? "##{@purchase.invoice_number}" : "##{@purchase.id[0..7]}"}",
+      subtitle: "Detalle de la compra y movimientos de stock generados",
+      actions: -> {
+        safe_join([
+          (!@purchase.discarded? && can?(:manage, @purchase) && @purchase.annullable? ?
+            button_to(annul_purchase_path(@purchase), method: :patch,
+                      form: { data: { turbo_confirm: "¿Anular esta compra y revertir stock?" } },
+                      class: "btn btn-outline-danger d-inline-flex align-items-center gap-1") {
+              safe_join([content_tag(:i, "", class: "bi bi-x-circle"), " Anular compra"])
+            } : nil),
+          link_to(purchases_path, class: "btn btn-outline-secondary d-inline-flex align-items-center gap-1") {
+            safe_join([content_tag(:i, "", class: "bi bi-arrow-left"), " Volver"])
+          }
+        ].compact)
+      } %>
+
+<%# ========== INFO GENERAL ========== %>
+<div class="card shadow-sm mb-3">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Información</h5>
     <% if @purchase.discarded? %>
       <span class="badge bg-secondary">Anulada</span>
+    <% else %>
+      <span class="badge bg-success">Activa</span>
     <% end %>
-  </h1>
-  <div>
-    <% if !@purchase.discarded? && can?(:manage, @purchase) && @purchase.annullable? %>
-      <%= button_to "Anular compra", annul_purchase_path(@purchase), method: :patch, form: { data: { turbo_confirm: "¿Anular esta compra y revertir stock?" } }, class: "btn btn-outline-danger" %>
-    <% end %>
-    <%= link_to "Volver", purchases_path, class: "btn btn-outline-secondary" %>
+  </div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="d-flex align-items-center gap-2">
+          <div class="bg-primary bg-opacity-10 text-primary rounded-2 p-2">
+            <i class="bi bi-truck fs-5"></i>
+          </div>
+          <div>
+            <small class="text-muted d-block">Proveedor</small>
+            <strong><%= @purchase.supplier.name %></strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="d-flex align-items-center gap-2">
+          <div class="bg-secondary bg-opacity-10 text-secondary rounded-2 p-2">
+            <i class="bi bi-calendar fs-5"></i>
+          </div>
+          <div>
+            <small class="text-muted d-block">Fecha</small>
+            <strong><%= l(@purchase.date, format: :short) %></strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="d-flex align-items-center gap-2">
+          <div class="bg-info bg-opacity-10 text-info rounded-2 p-2">
+            <i class="bi bi-receipt fs-5"></i>
+          </div>
+          <div>
+            <small class="text-muted d-block">Nº factura</small>
+            <strong><%= @purchase.invoice_number.presence || "—" %></strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="d-flex align-items-center gap-2">
+          <div class="bg-warning bg-opacity-10 text-warning rounded-2 p-2">
+            <i class="bi bi-credit-card fs-5"></i>
+          </div>
+          <div>
+            <small class="text-muted d-block">Forma de pago</small>
+            <strong><%= @purchase.payment_type&.name || "—" %></strong>
+          </div>
+        </div>
+      </div>
+
+      <% if @purchase.notes.present? %>
+        <div class="col-12">
+          <div class="d-flex align-items-start gap-2">
+            <div class="bg-warning bg-opacity-10 text-warning rounded-2 p-2">
+              <i class="bi bi-sticky fs-5"></i>
+            </div>
+            <div class="flex-grow-1">
+              <small class="text-muted d-block">Notas</small>
+              <div><%= @purchase.notes %></div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
   </div>
 </div>
 
-<dl class="row bg-white p-3 rounded shadow-sm">
-  <dt class="col-sm-3">Proveedor</dt><dd class="col-sm-9"><%= @purchase.supplier.name %></dd>
-  <dt class="col-sm-3">Fecha</dt><dd class="col-sm-9"><%= l(@purchase.date, format: :short) %></dd>
-  <dt class="col-sm-3">Nº factura</dt><dd class="col-sm-9"><%= @purchase.invoice_number %></dd>
-  <dt class="col-sm-3">Forma de pago</dt><dd class="col-sm-9"><%= @purchase.payment_type&.name || "—" %></dd>
-  <dt class="col-sm-3">Subtotal</dt><dd class="col-sm-9"><%= number_to_currency(@purchase.subtotal) %></dd>
-  <dt class="col-sm-3">Impuesto</dt><dd class="col-sm-9"><%= number_to_currency(@purchase.tax) %></dd>
-  <dt class="col-sm-3">Total</dt><dd class="col-sm-9 fw-semibold"><%= number_to_currency(@purchase.total) %></dd>
-  <dt class="col-sm-3">Notas</dt><dd class="col-sm-9"><%= @purchase.notes %></dd>
-</dl>
+<%# ========== DETALLES + RESUMEN ========== %>
+<div class="row g-3 mb-3">
+  <div class="col-lg-8">
+    <div class="card shadow-sm h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Detalles</h5>
+        <span class="badge bg-secondary">
+          <%= pluralize(@purchase.purchase_details.size, "ítem", plural: "ítems") %>
+        </span>
+      </div>
+      <div class="card-body p-0">
+        <% if @purchase.purchase_details.empty? %>
+          <div class="text-center py-5">
+            <i class="bi bi-inbox fs-1 text-muted d-block mb-2"></i>
+            <p class="text-muted mb-0">Sin detalles en esta compra.</p>
+          </div>
+        <% else %>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Ítem</th>
+                  <th>Medida</th>
+                  <th class="text-end">Cant.</th>
+                  <th class="text-end">Cant. base</th>
+                  <th class="text-end">Costo unit.</th>
+                  <th class="text-end">Subtotal</th>
+                  <th>Lote</th>
+                  <th>Vence</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @purchase.purchase_details.includes(:ingredient, :dish, :measure).each do |detail| %>
+                  <tr>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-2 p-2">
+                          <i class="bi bi-<%= detail.dish_id ? 'box-seam' : 'egg' %> fs-5"></i>
+                        </div>
+                        <div>
+                          <div class="fw-semibold"><%= detail.ingredient&.name || detail.dish&.name %></div>
+                          <small class="text-muted"><%= detail.dish_id ? "Reventa" : "Ingrediente" %></small>
+                        </div>
+                      </div>
+                    </td>
+                    <td><%= detail.measure.name %> (<%= detail.measure.abbreviation %>)</td>
+                    <td class="text-end"><%= number_with_precision(detail.quantity, precision: 3) %></td>
+                    <td class="text-end"><%= number_with_precision(detail.base_quantity, precision: 6) %></td>
+                    <td class="text-end"><%= format_currency(detail.unit_cost_purchase) %></td>
+                    <td class="text-end fw-semibold"><%= format_currency(detail.line_subtotal) %></td>
+                    <td><%= detail.batch.presence || content_tag(:span, "—", class: "text-muted") %></td>
+                    <td><%= detail.expiration_date ? l(detail.expiration_date, format: :short) : content_tag(:span, "—", class: "text-muted") %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
 
-<h5 class="mt-4">Detalles</h5>
-<table class="table table-sm bg-white">
-  <thead class="table-light">
-    <tr>
-      <th>Ítem</th>
-      <th>Medida</th>
-      <th>Cantidad</th>
-      <th>Cant. base</th>
-      <th>Costo unit.</th>
-      <th>Costo base</th>
-      <th>Subtotal</th>
-      <th>Lote</th>
-      <th>Vence</th>
-    </tr>
-  </thead>
-  <tbody>
-    <% @purchase.purchase_details.includes(:ingredient, :dish, :measure).each do |detail| %>
-      <tr>
-        <td><%= detail.ingredient&.name || detail.dish&.name %></td>
-        <td><%= detail.measure.name %> (<%= detail.measure.abbreviation %>)</td>
-        <td><%= number_with_precision(detail.quantity, precision: 3) %></td>
-        <td><%= number_with_precision(detail.base_quantity, precision: 6) %></td>
-        <td><%= number_to_currency(detail.unit_cost_purchase) %></td>
-        <td><%= number_to_currency(detail.unit_cost_base) %></td>
-        <td><%= number_to_currency(detail.line_subtotal) %></td>
-        <td><%= detail.batch %></td>
-        <td><%= detail.expiration_date ? l(detail.expiration_date, format: :short) : "" %></td>
-      </tr>
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>Resumen</h5>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-7 text-muted">Subtotal</dt>
+          <dd class="col-5 text-end"><%= format_currency(@purchase.subtotal) %></dd>
+
+          <dt class="col-7 text-muted">Impuesto</dt>
+          <dd class="col-5 text-end"><%= format_currency(@purchase.tax) %></dd>
+
+          <dt class="col-7 fw-bold fs-5 border-top pt-2 mt-2">Total</dt>
+          <dd class="col-5 text-end fw-bold fs-5 border-top pt-2 mt-2"><%= format_currency(@purchase.total) %></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# ========== MOVIMIENTOS DE STOCK ========== %>
+<% movements = StockMovement.where(reference_type: "PurchaseDetail", reference_id: @purchase.purchase_details.select(:id)).includes(:ingredient, :dish).order(created_at: :asc) %>
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-arrow-left-right me-2"></i>Movimientos de stock generados</h5>
+    <span class="badge bg-secondary"><%= movements.size %></span>
+  </div>
+  <div class="card-body p-0">
+    <% if movements.any? %>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Fecha</th>
+              <th>Tipo</th>
+              <th>Ítem</th>
+              <th class="text-end">Cant. base</th>
+              <th class="text-end">Valor</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% movements.each do |mv| %>
+              <tr>
+                <td><%= l(mv.date, format: :short) %></td>
+                <td><%= status_badge(mv.type) %></td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="bg-secondary bg-opacity-10 text-secondary rounded-2 p-2">
+                      <i class="bi bi-<%= mv.dish_id ? 'box-seam' : 'egg' %> fs-5"></i>
+                    </div>
+                    <span><%= mv.ingredient&.name || mv.dish&.name %></span>
+                  </div>
+                </td>
+                <td class="text-end"><%= number_with_precision(mv.base_quantity, precision: 6) %></td>
+                <td class="text-end"><%= format_currency(mv.value) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="text-center py-4">
+        <i class="bi bi-inbox fs-1 text-muted d-block mb-2"></i>
+        <p class="text-muted mb-0">No hay movimientos de stock para esta compra.</p>
+      </div>
     <% end %>
-  </tbody>
-</table>
-
-<h5 class="mt-4">Movimientos de stock generados</h5>
-<% movements = StockMovement.where(reference_type: "PurchaseDetail", reference_id: @purchase.purchase_details.select(:id)).order(created_at: :asc) %>
-<% if movements.any? %>
-  <table class="table table-sm bg-white">
-    <thead class="table-light">
-      <tr><th>Fecha</th><th>Tipo</th><th>Ítem</th><th>Cantidad</th><th>Valor</th></tr>
-    </thead>
-    <tbody>
-      <% movements.each do |mv| %>
-        <tr>
-          <td><%= l(mv.date, format: :short) %></td>
-          <td><%= mv.type %></td>
-          <td><%= mv.ingredient&.name || mv.dish&.name %></td>
-          <td><%= number_with_precision(mv.base_quantity, precision: 6) %></td>
-          <td><%= number_to_currency(mv.value) %></td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-<% else %>
-  <p class="text-muted">No hay movimientos de stock para esta compra.</p>
-<% end %>
+  </div>
+</div>
