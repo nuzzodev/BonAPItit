@@ -24,9 +24,7 @@ class WastesController < ApplicationController
 
   def new
     @waste = Waste.new(date: Time.current, reported_by: current_user, status: "pending")
-    @ingredients = Ingredient.kept.order(:name)
-    @dishes = Dish.kept.where(type: "resale").order(:name)
-    @measures = Measure.order(:type, :name)
+    load_form_collections
   end
 
   def create
@@ -45,9 +43,7 @@ class WastesController < ApplicationController
     redirect_to wastes_path, notice: "Merma reportada. Pendiente de aprobación."
   rescue Wastes::Create::InvalidWasteError, ActiveRecord::RecordInvalid => e
     @waste = Waste.new
-    @ingredients = Ingredient.kept.order(:name)
-    @dishes = Dish.kept.where(type: "resale").order(:name)
-    @measures = Measure.order(:type, :name)
+    load_form_collections
     flash.now[:alert] = e.respond_to?(:record) ? e.record.errors.full_messages.join(", ") : e.message
     render :new, status: :unprocessable_entity
   end
@@ -69,6 +65,12 @@ class WastesController < ApplicationController
   end
 
   private
+
+  def load_form_collections
+    @ingredients = Ingredient.kept.includes(:base_measure).order(:name)
+    @dishes = Dish.kept.where(type: "resale").order(:name)
+    @measures = Measure.order(:type, :name)
+  end
 
   def waste_params
     params.require(:waste).permit(

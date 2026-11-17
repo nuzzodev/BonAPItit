@@ -13,16 +13,14 @@
     <%= select_tag :status,
           options_for_select(Waste::STATUSES.map { |s| [s.humanize, s] }, params[:status]),
           include_blank: "Todos",
-          class: "form-select form-select-sm",
-          onchange: "this.form.submit()" %>
+          class: "form-select form-select-sm" %>
   </div>
   <div class="col-md-3">
     <%= label_tag :type, "Tipo", class: "form-label" %>
     <%= select_tag :type,
           options_for_select(Waste::TYPES.map { |t| [t.humanize, t] }, params[:type]),
           include_blank: "Todos",
-          class: "form-select form-select-sm",
-          onchange: "this.form.submit()" %>
+          class: "form-select form-select-sm" %>
   </div>
 <% end %>
 
@@ -34,14 +32,32 @@
         { header: "Fecha",
           value: ->(w) { l(w.date, format: :short) } },
         { header: "Ítem",
-          value: ->(w) { w.ingredient&.name || w.dish&.name || "—" } },
+          value: ->(w) {
+            icon = w.dish_id ? "box-seam" : "egg"
+            type = w.dish_id ? "Reventa" : "Ingrediente"
+            safe_join([
+              content_tag(:div, class: "d-flex align-items-center gap-2") {
+                safe_join([
+                  content_tag(:div, class: "bg-primary bg-opacity-10 text-primary rounded-2 p-2") {
+                    content_tag(:i, "", class: "bi bi-#{icon} fs-5")
+                  },
+                  content_tag(:div) {
+                    safe_join([
+                      content_tag(:div, w.ingredient&.name || w.dish&.name || "—", class: "fw-semibold"),
+                      content_tag(:small, type, class: "text-muted")
+                    ])
+                  }
+                ])
+              }
+            ])
+          } },
         { header: "Tipo",
-          value: ->(w) { w.type.humanize } },
+          value: ->(w) { content_tag(:span, w.type.humanize, class: "badge bg-secondary") } },
         { header: "Cantidad",
           value: ->(w) { "#{number_with_precision(w.quantity, precision: 3)} #{w.measure.abbreviation}" },
           class: "text-end" },
         { header: "Valor",
-          value: ->(w) { format_currency(w.value) },
+          value: ->(w) { content_tag(:span, format_currency(w.value), class: "text-danger fw-semibold") },
           class: "text-end" },
         { header: "Reportó",
           value: ->(w) { w.reported_by&.name.presence || w.reported_by&.email || "—" } },

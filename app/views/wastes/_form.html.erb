@@ -1,0 +1,189 @@
+<% if waste.errors.any? %>
+  <div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle me-1"></i>
+    <strong>Revisa los errores:</strong>
+    <ul class="mb-0 mt-1">
+      <% waste.errors.full_messages.each do |msg| %>
+        <li><%= msg %></li>
+      <% end %>
+    </ul>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+<% end %>
+
+<div class="row g-3">
+  <%# ========== DATOS GENERALES ========== %>
+  <div class="col-12">
+  <div class="card shadow-sm">
+    <div class="card-header">
+      <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Datos de la merma</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <%= f.label :type, "Tipo de merma", class: "form-label" %>
+          <%= f.select :type, Waste::TYPES.map { |t| [t.humanize, t] },
+                { prompt: "Seleccionar" },
+                { class: "form-select", required: true,
+                  data: { action: "change->waste-form#recalculate" } } %>
+        </div>
+
+        <div class="col-md-4">
+          <%= f.label :date, "Fecha", class: "form-label" %>
+          <%= f.date_field :date, value: waste.date || Date.current,
+                class: "form-control", required: true,
+                data: { action: "change->waste-form#recalculate" } %>
+        </div>
+
+        <div class="col-12">
+          <%= f.label :reason, "Motivo / descripción", class: "form-label" %>
+          <%= f.text_field :reason, class: "form-control", required: true,
+                placeholder: "Ej: producto vencido, se cayó al piso, error de cocción...",
+                data: { action: "input->waste-form#recalculate" } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <%# ========== ÍTEM ========== %>
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-box me-2"></i>Ítem afectado</h5>
+      </div>
+      <div class="card-body">
+        <%# Radio: ingrediente o dish resale %>
+        <div class="mb-3">
+          <div class="form-check form-check-inline">
+            <input class="form-check-input"
+                   type="radio"
+                   name="waste_item_type"
+                   id="waste_item_type_ingredient"
+                   value="ingredient"
+                   data-waste-form-target="itemType"
+                   data-action="change->waste-form#toggleItemType"
+                   <%= "checked" if waste.ingredient_id.present? || waste.dish_id.blank? %>>
+            <label class="form-check-label" for="waste_item_type_ingredient">
+              <i class="bi bi-egg me-1"></i> Ingrediente
+            </label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input"
+                   type="radio"
+                   name="waste_item_type"
+                   id="waste_item_type_dish"
+                   value="dish"
+                   data-waste-form-target="itemType"
+                   data-action="change->waste-form#toggleItemType"
+                   <%= "checked" if waste.dish_id.present? %>>
+            <label class="form-check-label" for="waste_item_type_dish">
+              <i class="bi bi-box-seam me-1"></i> Plato de reventa
+            </label>
+          </div>
+        </div>
+
+        <%# Select ingrediente (con data attributes para auto-completar) %>
+        <div data-waste-form-target="ingredientWrapper"
+             class="<%= 'd-none' if waste.dish_id.present? %>">
+          <%= f.label :ingredient_id, "Ingrediente", class: "form-label" %>
+          <%= f.select :ingredient_id,
+                @ingredients.map { |i| [
+                  "#{i.name} (#{i.base_measure&.abbreviation})",
+                  i.id,
+                  {
+                    "data-base-measure-id" => i.base_measure_id,
+                    "data-base-factor" => i.base_measure&.factor_base.to_f,
+                    "data-unit-cost" => i.current_base_price.to_f
+                  }
+                ] },
+                { prompt: "Seleccionar" },
+                { class: "form-select",
+                  data: {
+                    waste_form_target: "ingredientSelect",
+                    action: "change->waste-form#onIngredientChange"
+                  } } %>
+        </div>
+
+        <%# Select dish resale (con data attributes) %>
+        <div data-waste-form-target="dishWrapper"
+             class="<%= 'd-none' if waste.ingredient_id.present? %>">
+          <%= f.label :dish_id, "Plato de reventa", class: "form-label" %>
+          <%= f.select :dish_id,
+                @dishes.map { |d| [
+                  "#{d.name} — #{format_currency(d.cost)}",
+                  d.id,
+                  { "data-unit-cost" => d.cost.to_f }
+                ] },
+                { prompt: "Seleccionar" },
+                { class: "form-select",
+                  data: {
+                    waste_form_target: "dishSelect",
+                    action: "change->waste-form#onDishChange"
+                  } } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%# ========== CANTIDAD ========== %>
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-calculator me-2"></i>Cantidad</h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <%= f.label :measure_id, "Medida", class: "form-label" %>
+            <%= f.select :measure_id,
+                  @measures.map { |m| [
+                    "#{m.name} (#{m.abbreviation})",
+                    m.id,
+                    {
+                      "data-factor" => m.factor_base.to_f,
+                      "data-type" => m.type
+                    }
+                  ] },
+                  { prompt: "Seleccionar" },
+                  { class: "form-select",
+                    data: {
+                      waste_form_target: "measureSelect",
+                      action: "change->waste-form#recalculate"
+                    } } %>
+            <div class="form-text">
+              <i class="bi bi-info-circle me-1"></i>
+              Se auto-completa al elegir el ítem. Debe ser del mismo tipo que la medida base.
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <%= f.label :quantity, "Cantidad", class: "form-label" %>
+            <%= f.number_field :quantity, step: "0.001", min: "0.001",
+                  class: "form-control", required: true, placeholder: "0.000",
+                  data: {
+                    waste_form_target: "quantity",
+                    action: "input->waste-form#recalculate"
+                  } %>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Costo unitario (base)</label>
+            <input type="text" class="form-control" readonly
+                   value="—"
+                   data-waste-form-target="unitCostDisplay">
+            <div class="form-text">
+              <i class="bi bi-lock me-1"></i>
+              Calculado automáticamente (precio actual del ingrediente o costo del plato).
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%# ========== ACCIONES (solo cancelar; el submit va en el resumen del `new`) ========== %>
+  <div class="col-12 d-flex justify-content-end gap-2">
+    <%= link_to "Cancelar", wastes_path, class: "btn btn-outline-secondary" %>
+  </div>
+</div>

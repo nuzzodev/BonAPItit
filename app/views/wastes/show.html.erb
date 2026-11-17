@@ -1,54 +1,259 @@
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0">Merma <%= @waste.id[0..7] %></h1>
-  <div>
-    <% if @waste.status == "pending" && can?(:approve, @waste) %>
-      <%= button_to "Aprobar", approve_waste_path(@waste), method: :patch, form: { data: { turbo_confirm: "¿Aprobar merma? Se descontará stock." } }, class: "btn btn-success" %>
-      <%= button_to "Rechazar", reject_waste_path(@waste), method: :patch, form: { data: { turbo_confirm: "¿Rechazar merma?" } }, class: "btn btn-danger" %>
+<% content_for :title, "Merma ##{@waste.id.to_s[0..7]}" %>
+
+<%= render "shared/page_header",
+      title: "Merma ##{@waste.id.to_s[0..7]}",
+      subtitle: "Detalle de la merma y su estado",
+      actions: -> {
+        safe_join([
+          (if @waste.status == "pending" && can?(:approve, @waste)
+            button_to(approve_waste_path(@waste), method: :patch,
+                      form: { data: { turbo_confirm: "¿Aprobar merma? Se descontará stock." } },
+                      class: "btn btn-success d-inline-flex align-items-center gap-1") {
+              safe_join([content_tag(:i, "", class: "bi bi-check-circle"), " Aprobar"])
+            }
+          end),
+          (if @waste.status == "pending" && can?(:approve, @waste)
+            button_to(reject_waste_path(@waste), method: :patch,
+                      form: { data: { turbo_confirm: "¿Rechazar merma?" } },
+                      class: "btn btn-outline-danger d-inline-flex align-items-center gap-1") {
+              safe_join([content_tag(:i, "", class: "bi bi-x-circle"), " Rechazar"])
+            }
+          end),
+          link_to(wastes_path, class: "btn btn-outline-secondary d-inline-flex align-items-center gap-1") {
+            safe_join([content_tag(:i, "", class: "bi bi-arrow-left"), " Volver"])
+          }
+        ].compact)
+      } %>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <%# ========== INFORMACIÓN ========== %>
+    <div class="card shadow-sm">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Información</h5>
+        <%= status_badge(@waste.status) %>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-primary bg-opacity-10 text-primary rounded-2 p-2">
+                <i class="bi bi-calendar fs-5"></i>
+              </div>
+              <div>
+                <small class="text-muted d-block">Fecha</small>
+                <strong><%= l(@waste.date, format: :short) %></strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-warning bg-opacity-10 text-warning rounded-2 p-2">
+                <i class="bi bi-tag fs-5"></i>
+              </div>
+              <div>
+                <small class="text-muted d-block">Tipo</small>
+                <strong><%= @waste.type.humanize %></strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-info bg-opacity-10 text-info rounded-2 p-2">
+                <i class="bi bi-person fs-5"></i>
+              </div>
+              <div>
+                <small class="text-muted d-block">Reportó</small>
+                <strong><%= @waste.reported_by&.name.presence || @waste.reported_by&.email || "—" %></strong>
+              </div>
+            </div>
+          </div>
+
+          <% if @waste.approved_by %>
+            <div class="col-md-6">
+              <div class="d-flex align-items-center gap-2">
+                <div class="bg-<%= @waste.status == 'approved' ? 'success' : 'danger' %> bg-opacity-10 text-<%= @waste.status == 'approved' ? 'success' : 'danger' %> rounded-2 p-2">
+                  <i class="bi bi-<%= @waste.status == 'approved' ? 'check-circle' : 'x-circle' %> fs-5"></i>
+                </div>
+                <div>
+                  <small class="text-muted d-block">
+                    <%= @waste.status == "approved" ? "Aprobó" : "Rechazó" %>
+                  </small>
+                  <strong><%= @waste.approved_by.name.presence || @waste.approved_by.email %></strong>
+                </div>
+              </div>
+            </div>
+          <% end %>
+
+          <div class="col-12">
+            <div class="d-flex align-items-start gap-2">
+              <div class="bg-secondary bg-opacity-10 text-secondary rounded-2 p-2">
+                <i class="bi bi-chat-left-text fs-5"></i>
+              </div>
+              <div class="flex-grow-1">
+                <small class="text-muted d-block">Motivo</small>
+                <div><%= @waste.reason %></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <%# ========== ÍTEM Y CANTIDADES ========== %>
+    <div class="card shadow-sm mt-3">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-box me-2"></i>Ítem y cantidades</h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-<%= @waste.dish_id ? 'primary' : 'warning' %> bg-opacity-10 text-<%= @waste.dish_id ? 'primary' : 'warning' %> rounded-2 p-2">
+                <i class="bi bi-<%= @waste.dish_id ? 'box-seam' : 'egg' %> fs-5"></i>
+              </div>
+              <div>
+                <small class="text-muted d-block">Ítem</small>
+                <strong><%= @waste.ingredient&.name || @waste.dish&.name %></strong>
+                <small class="text-muted d-block">
+                  <%= @waste.dish_id ? "Reventa" : "Ingrediente" %>
+                </small>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-secondary bg-opacity-10 text-secondary rounded-2 p-2">
+                <i class="bi bi-rulers fs-5"></i>
+              </div>
+              <div>
+                <small class="text-muted d-block">Medida</small>
+                <strong><%= @waste.measure.name %> (<%= @waste.measure.abbreviation %>)</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-3">
+
+        <div class="row g-3">
+          <div class="col-md-4">
+            <small class="text-muted d-block">Cantidad</small>
+            <strong class="fs-5">
+              <%= number_with_precision(@waste.quantity, precision: 3) %>
+              <small><%= @waste.measure.abbreviation %></small>
+            </strong>
+          </div>
+
+          <div class="col-md-4">
+            <small class="text-muted d-block">Cant. base</small>
+            <strong class="fs-5">
+              <%= number_with_precision(@waste.base_quantity, precision: 6) %>
+            </strong>
+          </div>
+
+          <div class="col-md-4">
+            <small class="text-muted d-block">Valor</small>
+            <strong class="fs-5 text-danger"><%= format_currency(@waste.value) %></strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <%# ========== MOVIMIENTO DE STOCK (solo approved) ========== %>
+    <% if @waste.status == "approved" %>
+      <% movements = StockMovement.where(reference_type: "Waste", reference_id: @waste.id) %>
+      <div class="card shadow-sm mt-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="bi bi-arrow-left-right me-2"></i>Movimiento de stock generado</h5>
+          <span class="badge bg-secondary"><%= movements.size %></span>
+        </div>
+        <div class="card-body p-0">
+          <% if movements.any? %>
+            <div class="table-responsive">
+              <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th class="text-end">Cant. base</th>
+                    <th class="text-end">Valor</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% movements.each do |mv| %>
+                    <tr>
+                      <td><%= l(mv.date, format: :short) %></td>
+                      <td><%= status_badge(mv.type) %></td>
+                      <td class="text-end"><%= number_with_precision(mv.base_quantity, precision: 6) %></td>
+                      <td class="text-end"><%= format_currency(mv.value) %></td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <div class="text-center py-4">
+              <i class="bi bi-inbox fs-1 text-muted d-block mb-2"></i>
+              <p class="text-muted mb-0">No se generó movimiento de stock.</p>
+            </div>
+          <% end %>
+        </div>
+      </div>
     <% end %>
-    <%= link_to "Volver", wastes_path, class: "btn btn-outline-secondary" %>
+  </div>
+
+  <div class="col-lg-4">
+    <%# ========== RESUMEN LATERAL ========== %>
+    <div class="card shadow-sm position-sticky" style="top: 1rem;">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>Resumen</h5>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-7 text-muted">Estado</dt>
+          <dd class="col-5 text-end"><%= status_badge(@waste.status) %></dd>
+
+          <dt class="col-7 text-muted">Cantidad</dt>
+          <dd class="col-5 text-end">
+            <%= number_with_precision(@waste.quantity, precision: 3) %>
+            <%= @waste.measure.abbreviation %>
+          </dd>
+
+          <dt class="col-7 text-muted">Valor</dt>
+          <dd class="col-5 text-end text-danger fw-semibold">
+            <%= format_currency(@waste.value) %>
+          </dd>
+
+          <dt class="col-7 text-muted border-top pt-2 mt-2">Costo unit. base</dt>
+          <dd class="col-5 text-end border-top pt-2 mt-2">
+            <%= format_currency(@waste.unit_cost_base) %>
+          </dd>
+
+          <dt class="col-7 text-muted">Reportó</dt>
+          <dd class="col-5 text-end small">
+            <%= @waste.reported_by&.name.presence || @waste.reported_by&.email || "—" %>
+          </dd>
+
+          <% if @waste.approved_by %>
+            <dt class="col-7 text-muted">
+              <%= @waste.status == "approved" ? "Aprobó" : "Rechazó" %>
+            </dt>
+            <dd class="col-5 text-end small">
+              <%= @waste.approved_by.name.presence || @waste.approved_by.email %>
+            </dd>
+          <% end %>
+
+          <dt class="col-7 text-muted">Creado</dt>
+          <dd class="col-5 text-end small"><%= l(@waste.created_at, format: :short) %></dd>
+
+          <dt class="col-7 text-muted">Actualizado</dt>
+          <dd class="col-5 text-end small"><%= l(@waste.updated_at, format: :short) %></dd>
+        </dl>
+      </div>
+    </div>
   </div>
 </div>
-
-<dl class="row bg-white p-3 rounded shadow-sm">
-  <dt class="col-sm-3">Fecha</dt><dd class="col-sm-9"><%= l(@waste.date, format: :short) %></dd>
-  <dt class="col-sm-3">Ítem</dt><dd class="col-sm-9"><%= @waste.ingredient&.name || @waste.dish&.name %></dd>
-  <dt class="col-sm-3">Tipo</dt><dd class="col-sm-9"><%= @waste.type.humanize %></dd>
-  <dt class="col-sm-3">Cantidad</dt><dd class="col-sm-9"><%= number_with_precision(@waste.quantity, precision: 3) %> <%= @waste.measure.abbreviation %></dd>
-  <dt class="col-sm-3">Cantidad base</dt><dd class="col-sm-9"><%= number_with_precision(@waste.base_quantity, precision: 6) %></dd>
-  <dt class="col-sm-3">Costo unit. base</dt><dd class="col-sm-9"><%= number_to_currency(@waste.unit_cost_base) %></dd>
-  <dt class="col-sm-3">Valor</dt><dd class="col-sm-9 fw-semibold"><%= number_to_currency(@waste.value) %></dd>
-  <dt class="col-sm-3">Motivo</dt><dd class="col-sm-9"><%= @waste.reason %></dd>
-  <dt class="col-sm-3">Reportó</dt><dd class="col-sm-9"><%= @waste.reported_by&.name.presence || @waste.reported_by&.email || "—" %></dd>
-  <dt class="col-sm-3">Estado</dt>
-  <dd class="col-sm-9">
-    <span class="badge
-      <%= case @waste.status
-          when 'pending' then 'bg-warning text-dark'
-          when 'approved' then 'bg-success'
-          when 'rejected' then 'bg-danger'
-          end %>"><%= @waste.status.humanize %></span>
-  </dd>
-  <% if @waste.approved_by %>
-    <dt class="col-sm-3">Aprobó/Rechazó</dt><dd class="col-sm-9"><%= @waste.approved_by.name.presence || @waste.approved_by.email %></dd>
-  <% end %>
-</dl>
-
-<% if @waste.status == "approved" %>
-  <h5 class="mt-4">Movimiento de stock generado</h5>
-  <% movements = StockMovement.where(reference_type: "Waste", reference_id: @waste.id) %>
-  <% if movements.any? %>
-    <table class="table table-sm bg-white">
-      <thead class="table-light"><tr><th>Fecha</th><th>Tipo</th><th>Cantidad</th><th>Valor</th></tr></thead>
-      <tbody>
-        <% movements.each do |mv| %>
-          <tr>
-            <td><%= l(mv.date, format: :short) %></td>
-            <td><%= mv.type.humanize %></td>
-            <td><%= number_with_precision(mv.base_quantity, precision: 6) %></td>
-            <td><%= number_to_currency(mv.value) %></td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
-  <% end %>
-<% end %>
