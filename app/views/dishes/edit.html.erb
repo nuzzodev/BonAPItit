@@ -1,3 +1,74 @@
-<%# edit.html.erb %>
-<div class="mb-3"><h1 class="h3">Editar platillo</h1></div>
-<%= render "form", dish: @dish %>
+<% content_for :title, "Editar platillo" %>
+
+<%= render "shared/page_header",
+      title: "Editar platillo",
+      subtitle: @dish.name,
+      actions: -> {
+        safe_join([
+          link_to(dish_path(@dish),
+                  class: "btn btn-outline-secondary d-inline-flex align-items-center gap-1") {
+            safe_join([content_tag(:i, "", class: "bi bi-eye"), " Ver"])
+          },
+          link_to(dishes_path,
+                  class: "btn btn-outline-secondary d-inline-flex align-items-center gap-1") {
+            safe_join([content_tag(:i, "", class: "bi bi-arrow-left"), " Volver"])
+          }
+        ])
+      } %>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <%= form_with model: @dish, url: dish_path(@dish), method: :patch,
+          local: true, data: { controller: "dish-form" } do |f| %>
+      <%= render "form", dish: @dish, f: f %>
+    <% end %>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm position-sticky" style="top: 1rem;">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Información</h5>
+      </div>
+      <div class="card-body small">
+        <dl class="row mb-0">
+          <dt class="col-5 text-muted">Creado</dt>
+          <dd class="col-7"><%= l(@dish.created_at, format: :short) %></dd>
+
+          <dt class="col-5 text-muted">Actualizado</dt>
+          <dd class="col-7"><%= l(@dish.updated_at, format: :short) %></dd>
+
+          <dt class="col-5 text-muted">Tipo</dt>
+          <dd class="col-7">
+            <%= @dish.type == "recipe" ?
+                  content_tag(:span, "Receta", class: "badge bg-info") :
+                  content_tag(:span, "Reventa", class: "badge bg-primary") %>
+          </dd>
+
+          <dt class="col-5 text-muted">Rentabilidad</dt>
+          <dd class="col-7">
+            <%= number_to_percentage(@dish.profitability.to_d * 100, precision: 2) %>
+          </dd>
+
+          <dt class="col-5 text-muted">Estado</dt>
+          <dd class="col-7">
+            <%= @dish.discarded? ?
+                  content_tag(:span, "Descartado", class: "badge bg-secondary") :
+                  content_tag(:span, "Activo", class: "badge bg-success") %>
+          </dd>
+        </dl>
+
+        <% if @dish.type == "recipe" %>
+          <hr class="my-3">
+          <div class="d-flex justify-content-between">
+            <span class="text-muted">Costo actual</span>
+            <strong><%= format_currency(@dish.cost) %></strong>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span class="text-muted">Precio venta</span>
+            <strong><%= format_currency(@dish.sale_price) %></strong>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

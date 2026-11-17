@@ -65,6 +65,14 @@ module ApplicationHelper
     content_tag(:span, "Descartado", class: "badge bg-secondary ms-1")
   end
 
+  # Convierte una fracción (0.0 - 1.0) a porcentaje (0 - 100) para mostrar en forms.
+  # Ej: 1.0 -> 100, 0.8 -> 80, 0.3333 -> 33.33.
+  def yield_pct_to_display(value)
+    return 100 if value.blank?
+    return 100 if value.to_d <= 0
+    (value.to_d * 100).round(2)
+  end
+
   # action_button: link_to para :get, button_to para el resto.
   # `method:` va como keyword de `button_to`, NO dentro de `form:`.
   # `form:` solo se usa para opciones del <form> (data, class, etc.).

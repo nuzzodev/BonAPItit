@@ -1,90 +1,198 @@
-<%= form_with model: dish, local: true, class: "row g-3" do |f| %>
-  <% if dish.errors.any? %>
-    <div class="col-12">
-      <div class="alert alert-danger">
-        <ul class="mb-0">
-          <% dish.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %>
-        </ul>
-      </div>
-    </div>
-  <% end %>
-
-  <div class="col-md-6">
-    <%= f.label :name, "Nombre", class: "form-label" %>
-    <%= f.text_field :name, class: "form-control", required: true %>
-  </div>
-
-  <div class="col-md-6">
-    <%= f.label :category, "Categoría", class: "form-label" %>
-    <%= f.text_field :category, class: "form-control" %>
-  </div>
-
-  <div class="col-md-4">
-    <%= f.label :type, "Tipo", class: "form-label" %>
-    <%= f.select :type, Dish::TYPES, { prompt: "Seleccionar" }, { class: "form-select", required: true, disabled: dish.persisted? } %>
-    <% if dish.persisted? %>
-      <%= f.hidden_field :type %>
-    <% end %>
-  </div>
-
-  <div class="col-md-4">
-    <%= f.label :sale_price, "Precio de venta (inicial)", class: "form-label" %>
-    <% if dish.persisted? %>
-      <%= text_field_tag nil, number_to_currency(dish.sale_price), class: "form-control", disabled: true %>
-      <small class="form-text text-muted">Cambia el precio desde "Cambiar precio" en el detalle.</small>
-    <% else %>
-      <%= f.number_field :sale_price, step: "0.01", class: "form-control", required: true %>
-    <% end %>
-  </div>
-
-  <div class="col-md-4">
-    <%= f.label :cost, "Costo", class: "form-label" %>
-    <%= f.number_field :cost, step: "0.01", class: "form-control", readonly: dish.type == "recipe" %>
-    <small class="form-text text-muted">Calculado automáticamente para recetas.</small>
-  </div>
-
-  <div class="col-md-4">
-    <%= f.label :stock, "Stock", class: "form-label" %>
-    <%= f.number_field :stock, step: "0.001", class: "form-control", disabled: dish.type == "recipe" %>
-  </div>
-
-  <div class="col-md-4">
-    <%= f.label :stock_min, "Stock mínimo", class: "form-label" %>
-    <%= f.number_field :stock_min, step: "0.001", class: "form-control", disabled: dish.type == "recipe" %>
-  </div>
-
-  <div class="col-12">
-    <%= f.label :notes, "Notas", class: "form-label" %>
-    <%= f.text_area :notes, class: "form-control", rows: 2 %>
-  </div>
-
-  <div class="col-12">
-    <h5 class="border-bottom pb-2 mt-3">Receta (ingredientes)</h5>
-    <div id="dish_ingredients">
-      <%= f.fields_for :dish_ingredients do |di| %>
-        <%= render "dish_ingredient_fields", f: di %>
+<% if dish.errors.any? %>
+  <div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle me-1"></i>
+    <strong>Revisa los errores:</strong>
+    <ul class="mb-0 mt-1">
+      <% dish.errors.full_messages.each do |msg| %>
+        <li><%= msg %></li>
       <% end %>
-    </div>
-    <template id="dish_ingredient_template">
-      <%= f.fields_for :dish_ingredients, DishIngredient.new, child_index: "NEW" do |di| %>
-        <%= render "dish_ingredient_fields", f: di %>
-      <% end %>
-    </template>
-    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="addDishIngredient()">+ Añadir ingrediente</button>
-  </div>
-
-  <div class="col-12 mt-3">
-    <%= f.submit "Guardar", class: "btn btn-primary" %>
-    <%= link_to "Cancelar", dishes_path, class: "btn btn-secondary" %>
+    </ul>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
   </div>
 <% end %>
 
-<script>
-  function addDishIngredient() {
-    const container = document.getElementById("dish_ingredients");
-    const template = document.getElementById("dish_ingredient_template");
-    const index = Date.now();
-    const html = template.innerHTML.replace(/NEW/g, index);
-    container.insertAdjacentHTML("beforeend", html);
-  }
-</script>
+<div class="row g-3">
+  <%# ========== DATOS DEL PLATILLO ========== %>
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-egg-fried me-2"></i>Datos del platillo</h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <%= f.label :name, "Nombre", class: "form-label" %>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-tag"></i></span>
+              <%= f.text_field :name, class: "form-control", required: true,
+                    placeholder: "Ej: Hamburguesa clásica" %>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <%= f.label :category, "Categoría", class: "form-label" %>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-grid"></i></span>
+              <%= f.text_field :category, class: "form-control",
+                    placeholder: "Ej: Entradas, Platos fuertes, Postres..." %>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <%= f.label :type, "Tipo", class: "form-label" %>
+            <% if dish.persisted? %>
+              <%= f.hidden_field :type %>
+              <input type="text" class="form-control" disabled
+                     value="<%= dish.type == 'recipe' ? 'Receta' : 'Reventa' %>">
+              <div class="form-text">El tipo no se puede cambiar después de crear el platillo.</div>
+            <% else %>
+              <%= f.select :type, Dish::TYPES.map { |t| [t == "recipe" ? "Receta" : "Reventa", t] },
+                    { prompt: "Seleccionar" },
+                    { class: "form-select", required: true,
+                      data: {
+                        dish_form_target: "typeSelect",
+                        action: "change->dish-form#toggleType"
+                      } } %>
+            <% end %>
+          </div>
+
+          <div class="col-md-4">
+            <%= f.label :sale_price, "Precio de venta", class: "form-label" %>
+            <% if dish.persisted? %>
+              <input type="text" class="form-control" disabled
+                     value="<%= format_currency(dish.sale_price) %>">
+              <div class="form-text">
+                <i class="bi bi-info-circle me-1"></i>
+                Cambia el precio desde "Cambiar precio" en el detalle.
+              </div>
+            <% else %>
+              <div class="input-group">
+                <span class="input-group-text">Bs.</span>
+                <%= f.number_field :sale_price, step: "0.01", min: "0",
+                      class: "form-control", required: true, placeholder: "0.00" %>
+              </div>
+            <% end %>
+          </div>
+
+          <div class="col-md-4">
+            <%= f.label :cost, "Costo", class: "form-label" %>
+            <%= f.number_field :cost, step: "0.01", min: "0",
+                  class: "form-control", readonly: dish.type == "recipe",
+                  value: number_with_precision(dish.cost || 0, precision: 2) %>
+            <div class="form-text">
+              <% if dish.type == "recipe" %>
+                Calculado automáticamente desde la receta.
+              <% else %>
+                Costo de reventa (editable).
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%# ========== STOCK (solo resale) ========== %>
+  <div class="col-12 <%= 'd-none' unless dish.type == 'resale' %>"
+       data-dish-form-target="stockWrapper">
+    <div class="card shadow-sm">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-box-seam me-2"></i>Stock</h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <%= f.label :stock, "Stock inicial", class: "form-label" %>
+            <% if dish.persisted? %>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                <%= f.number_field :stock, class: "form-control", readonly: true,
+                      value: number_with_precision(dish.stock, precision: 3) %>
+              </div>
+              <div class="form-text">
+                <i class="bi bi-info-circle me-1"></i>
+                El stock se gestiona vía compras, ventas y ajustes. No se edita directamente.
+              </div>
+            <% else %>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-box"></i></span>
+                <%= f.number_field :stock, step: "0.001", min: 0, class: "form-control",
+                      value: dish.stock || 0, placeholder: "0.000" %>
+              </div>
+              <div class="form-text">Stock inicial del platillo de reventa.</div>
+            <% end %>
+          </div>
+
+          <div class="col-md-6">
+            <%= f.label :stock_min, "Stock mínimo", class: "form-label" %>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-exclamation-triangle"></i></span>
+              <%= f.number_field :stock_min, step: "0.001", min: 0, class: "form-control",
+                    placeholder: "Opcional" %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%# ========== NOTAS ========== %>
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <%= f.label :notes, "Notas", class: "form-label" %>
+        <%= f.text_area :notes, class: "form-control", rows: 2,
+              placeholder: "Observaciones, indicaciones, etc. (opcional)" %>
+      </div>
+    </div>
+  </div>
+
+  <%# ========== RECETA (solo recipe) ========== %>
+  <div class="col-12 <%= 'd-none' unless dish.type == 'recipe' %>"
+       data-dish-form-target="recipeWrapper">
+    <div class="card shadow-sm">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Receta (ingredientes)</h5>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-secondary" data-dish-form-target="count">
+            <%= dish.dish_ingredients.reject(&:marked_for_destruction?).size %>
+          </span>
+          <button type="button"
+                  class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1"
+                  data-action="click->dish-form#addRow">
+            <i class="bi bi-plus-lg"></i> Añadir ingrediente
+          </button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div data-dish-form-target="container">
+          <%= f.fields_for :dish_ingredients do |di| %>
+            <%= render "dish_ingredient_fields", f: di %>
+          <% end %>
+        </div>
+
+        <template data-dish-form-target="template">
+          <%= f.fields_for :dish_ingredients, DishIngredient.new, child_index: "NEW" do |di| %>
+            <%= render "dish_ingredient_fields", f: di %>
+          <% end %>
+        </template>
+
+        <p class="text-muted small mt-2 mb-0">
+          <i class="bi bi-info-circle me-1"></i>
+          El <strong>yield %</strong> indica el rendimiento después de cocción.
+          Ej: 100% (sin merma), 80% (pierde 20% al cocinar).
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <%# ========== ACCIONES ========== %>
+  <div class="col-12 d-flex justify-content-end gap-2">
+    <%= link_to "Cancelar", dishes_path, class: "btn btn-outline-secondary" %>
+    <%= f.submit dish.persisted? ? "Guardar cambios" : "Crear platillo",
+          class: "btn btn-primary d-inline-flex align-items-center gap-1" do %>
+      <i class="bi bi-check-circle"></i>
+      <%= dish.persisted? ? "Guardar cambios" : "Crear platillo" %>
+    <% end %>
+  </div>
+</div>

@@ -9,11 +9,23 @@
 
 <%= render layout: "shared/filters_card",
       locals: { url: dishes_path, show_discarded: true } do %>
+  <div class="col-md-4">
+    <%= label_tag :q, "Buscar", class: "form-label" %>
+    <%= text_field_tag :q, params[:q],
+          placeholder: "Nombre o categoría...",
+          class: "form-control form-control-sm" %>
+  </div>
+  <div class="col-md-3">
+    <%= label_tag :type, "Tipo", class: "form-label" %>
+    <%= select_tag :type,
+          options_for_select([["Todos", ""], ["Receta", "recipe"], ["Reventa", "resale"]], params[:type]),
+          class: "form-select form-select-sm" %>
+  </div>
 <% end %>
 
 <%= render "shared/index_table",
       collection: @dishes,
-      empty_message: "No hay platillos registrados.",
+      empty_message: "No hay platillos con esos filtros.",
       empty_icon: "egg-fried",
       row_class: ->(d) { d.discarded? ? "table-secondary" : "" },
       columns: [
@@ -26,7 +38,11 @@
               content_tag(:span, "Reventa", class: "badge bg-primary")
           } },
         { header: "Categoría",
-          value: ->(d) { d.category || "—" } },
+          value: ->(d) {
+            d.category.present? ?
+              content_tag(:span, d.category, class: "badge bg-light text-dark border") :
+              content_tag(:span, "—", class: "text-muted")
+          } },
         { header: "Precio venta",
           value: ->(d) { format_currency(d.sale_price) },
           class: "text-end" },
@@ -37,14 +53,25 @@
           value: ->(d) {
             if d.profitability.present?
               content_tag(:span, number_to_percentage(d.profitability.to_d * 100, precision: 2),
-                          class: d.profitability.to_d >= 0 ? "text-success" : "text-danger")
+                          class: d.profitability.to_d >= 0 ? "text-success fw-semibold" : "text-danger fw-semibold")
             else
-              "—"
+              content_tag(:span, "—", class: "text-muted")
             end
           },
           class: "text-end" },
         { header: "Stock",
-          value: ->(d) { d.stock.present? ? number_with_precision(d.stock, precision: 3) : "—" },
+          value: ->(d) {
+            if d.stock.present?
+              text = number_with_precision(d.stock, precision: 3)
+              if d.stock_min.present? && d.stock.to_d <= d.stock_min.to_d
+                safe_join([text, " ", content_tag(:span, "", class: "bi bi-exclamation-triangle text-warning ms-1", title: "Stock bajo")])
+              else
+                text
+              end
+            else
+              content_tag(:span, "—", class: "text-muted")
+            end
+          },
           class: "text-end" }
       ],
       row_actions: ->(d) {

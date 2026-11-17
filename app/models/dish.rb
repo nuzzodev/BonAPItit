@@ -16,10 +16,10 @@ class Dish < ApplicationRecord
   has_many :stock_movements, inverse_of: :dish
   has_many :wastes, inverse_of: :dish
 
-  # Fase 8: el controller `dishes_controller.rb` crea/edita con
-  # `dish_ingredients_attributes` y `dish_combos_attributes`. Sin esto,
-  # `Dish.new(attrs_con_nested)` lanza `UnknownAttributeError`.
-  accepts_nested_attributes_for :dish_ingredients, allow_destroy: true
+  # reject_if: :all_blank → ignora los DishIngredient vacíos del form
+  # (ej. en resale, donde las filas del recipeWrapper están ocultas pero en el DOM).
+  accepts_nested_attributes_for :dish_ingredients, allow_destroy: true,
+                                reject_if: :all_blank
   accepts_nested_attributes_for :dish_combos, allow_destroy: true
 
   after_update_commit :recalculate_combos_total_cost, if: :cost_or_discard_changed?
@@ -44,6 +44,9 @@ class Dish < ApplicationRecord
 
   def calculate_cost_and_profitability
     calculate_cost if type == "recipe"
+    # En resale, el costo es editable, pero si viene vacío lo dejamos en 0
+    # para que `presence: true` no falle.
+    self.cost = 0.to_d if type == "resale" && cost.blank?
     calculate_profitability
   end
 

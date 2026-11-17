@@ -1,9 +1,19 @@
 class DishesController < ApplicationController
   load_and_authorize_resource
 
-  def index
+ def index
     @show_discarded = params[:show_discarded].present?
     scope = @show_discarded ? Dish.with_discarded : Dish.kept
+
+    @q = params[:q].to_s.strip
+    if @q.present?
+      scope = scope.where("name ILIKE :q OR category ILIKE :q", q: "%#{@q}%")
+    end
+
+    if params[:type].present? && Dish::TYPES.include?(params[:type])
+      scope = scope.where(type: params[:type])
+    end
+
     @dishes = scope.order(:type, :name)
   end
 
