@@ -1,35 +1,292 @@
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0"><%= @dish.name %></h1>
-  <div>
-    <%= link_to "Cambiar precio", new_sale_price_history_path(dish_id: @dish.id), class: "btn btn-outline-warning" %>
-    <%= link_to "Volver", dishes_path, class: "btn btn-outline-secondary" %>
+<% content_for :title, @dish.name %>
+
+<%= render "shared/page_header",
+      title: @dish.name,
+      subtitle: @dish.category.presence || "Sin categoría",
+      actions: -> {
+        safe_join([
+          (if !@dish.discarded? && can?(:update, @dish)
+            link_to(new_sale_price_history_path(dish_id: @dish.id),
+                    class: "btn btn-outline-warning d-inline-flex align-items-center gap-1") {
+              safe_join([content_tag(:i, "", class: "bi bi-cash-coin"), " Cambiar precio"])
+            }
+          end),
+          (if !@dish.discarded? && can?(:update, @dish)
+            link_to(edit_dish_path(@dish),
+                    class: "btn btn-primary d-inline-flex align-items-center gap-1") {
+              safe_join([content_tag(:i, "", class: "bi bi-pencil"), " Editar"])
+            }
+          end),
+          link_to(dishes_path,
+                  class: "btn btn-outline-secondary d-inline-flex align-items-center gap-1") {
+            safe_join([content_tag(:i, "", class: "bi bi-arrow-left"), " Volver"])
+          }
+        ].compact)
+      } %>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <%# ========== INFORMACIÓN ========== %>
+    <div class="card shadow-sm">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Información</h5>
+        <%= discarded_badge(@dish) if @dish.discarded? %>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-<%= @dish.type == 'recipe' ? 'info' : 'primary' %> bg-opacity-10 text-<%= @dish.type == 'recipe' ? 'info' : 'primary' %> rounded-2 p-2">
+                <i class="bi bi-<%= @dish.type == 'recipe' ? 'egg-fried' : 'box-seam' %> fs-5"></i>
+              </div>
+              <div>
+                <small class="text-muted d-block">Tipo</small>
+                <strong><%= @dish.type == "recipe" ? "Receta" : "Reventa" %></strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-secondary bg-opacity-10 text-secondary rounded-2 p-2">
+                <i class="bi bi-grid fs-5"></i>
+              </div>
+              <div>
+                <small class="text-muted d-block">Categoría</small>
+                <strong><%= @dish.category.presence || "—" %></strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-<%= @dish.discarded? ? 'danger' : 'success' %> bg-opacity-10 text-<%= @dish.discarded? ? 'danger' : 'success' %> rounded-2 p-2">
+                <i class="bi bi-<%= @dish.discarded? ? 'x-circle' : 'check-circle' %> fs-5"></i>
+              </div>
+              <div>
+                <small class="text-muted d-block">Estado</small>
+                <%= @dish.discarded? ?
+                      content_tag(:span, "Descartado", class: "badge bg-secondary") :
+                      content_tag(:span, "Activo", class: "badge bg-success") %>
+              </div>
+            </div>
+          </div>
+
+          <% if @dish.notes.present? %>
+            <div class="col-12">
+              <div class="d-flex align-items-start gap-2">
+                <div class="bg-warning bg-opacity-10 text-warning rounded-2 p-2">
+                  <i class="bi bi-sticky fs-5"></i>
+                </div>
+                <div class="flex-grow-1">
+                  <small class="text-muted d-block">Notas</small>
+                  <div><%= @dish.notes %></div>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <%# ========== RECETA (solo recipe) ========== %>
+    <% if @dish.type == "recipe" %>
+      <div class="card shadow-sm mt-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Receta</h5>
+          <span class="badge bg-secondary">
+            <%= pluralize(@dish.dish_ingredients.size, "ingrediente", plural: "ingredientes") %>
+          </span>
+        </div>
+        <div class="card-body p-0">
+          <% if @dish.dish_ingredients.empty? %>
+            <div class="text-center py-4">
+              <i class="bi bi-inbox fs-1 text-muted d-block mb-2"></i>
+              <p class="text-muted mb-0">Sin ingredientes en la receta.</p>
+            </div>
+          <% else %>
+            <div class="table-responsive">
+              <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>Ingrediente</th>
+                    <th>Medida</th>
+                    <th class="text-end">Cantidad</th>
+                    <th class="text-end">Yield</th>
+                    <th class="text-end">Costo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% @dish.dish_ingredients.includes(:ingredient, :measure).each do |di| %>
+                    <tr>
+                      <td>
+                        <div class="d-flex align-items-center gap-2">
+                          <div class="bg-primary bg-opacity-10 text-primary rounded-2 p-2">
+                            <i class="bi bi-egg fs-5"></i>
+                          </div>
+                          <div>
+                            <div class="fw-semibold"><%= di.ingredient.name %></div>
+                            <% if di.ingredient.discarded? %>
+                              <small class="text-muted"><%= discarded_badge(di.ingredient) %></small>
+                            <% end %>
+                          </div>
+                        </div>
+                      </td>
+                      <td><%= di.measure.name %> (<%= di.measure.abbreviation %>)</td>
+                      <td class="text-end"><%= number_with_precision(di.usable_quantity, precision: 3) %></td>
+                      <td class="text-end"><%= number_to_percentage(di.yield_pct.to_d * 100, precision: 2) %></td>
+                      <td class="text-end fw-semibold"><%= format_currency(di.calculated_cost) %></td>
+                    </tr>
+                  <% end %>
+                </tbody>
+                <tfoot>
+                  <tr class="table-active">
+                    <th colspan="4" class="text-end">Costo total</th>
+                    <th class="text-end"><%= format_currency(@dish.cost) %></th>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <%# ========== COMBOS QUE LO USAN ========== %>
+    <% combos = @dish.combos.kept.order(:name) %>
+    <% if combos.any? %>
+      <div class="card shadow-sm mt-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="bi bi-boxes me-2"></i>Combos que lo incluyen</h5>
+          <span class="badge bg-secondary"><%= combos.size %></span>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Combo</th>
+                  <th class="text-end">Cantidad</th>
+                  <th class="text-end">Precio venta</th>
+                  <th class="text-end" style="width: 1%;"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% combos.each do |combo| %>
+                  <% dc = combo.dish_combos.find_by(dish_id: @dish.id) %>
+                  <tr>
+                    <td><%= combo.name %></td>
+                    <td class="text-end"><%= dc&.quantity || "—" %></td>
+                    <td class="text-end"><%= format_currency(combo.sale_price) %></td>
+                    <td class="text-end">
+                      <%= action_button(nil, combo_path(combo),
+                                        variant: :outline_secondary,
+                                        icon: "eye", title: "Ver combo") %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <%# ========== HISTORIAL DE PRECIOS ========== %>
+    <% histories = @dish.sale_price_histories.order(date: :desc, created_at: :desc).limit(20) %>
+    <% if histories.any? %>
+      <div class="card shadow-sm mt-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Historial de precios</h5>
+          <span class="badge bg-secondary"><%= histories.size %></span>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Fecha</th>
+                  <th class="text-end">Precio anterior</th>
+                  <th class="text-end">Precio nuevo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% histories.each do |h| %>
+                  <tr>
+                    <td><%= l(h.date, format: :short) %></td>
+                    <td class="text-end text-muted">
+                      <%= h.previous_price.present? ? format_currency(h.previous_price) : "—" %>
+                    </td>
+                    <td class="text-end fw-semibold"><%= format_currency(h.new_price) %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="col-lg-4">
+    <%# ========== RESUMEN LATERAL ========== %>
+    <div class="card shadow-sm position-sticky" style="top: 1rem;">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>Resumen</h5>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-7 text-muted">Precio venta</dt>
+          <dd class="col-5 text-end fw-semibold"><%= format_currency(@dish.sale_price) %></dd>
+
+          <dt class="col-7 text-muted">Costo</dt>
+          <dd class="col-5 text-end"><%= format_currency(@dish.cost) %></dd>
+
+          <dt class="col-7 text-muted border-top pt-2 mt-2">Rentabilidad</dt>
+          <dd class="col-5 text-end fw-semibold border-top pt-2 mt-2
+                     <%= @dish.profitability.to_d >= 0 ? 'text-success' : 'text-danger' %>">
+            <%= number_to_percentage(@dish.profitability.to_d * 100, precision: 2) %>
+          </dd>
+
+          <% if @dish.type == "resale" %>
+            <dt class="col-7 text-muted">Stock</dt>
+            <dd class="col-5 text-end">
+              <%= number_with_precision(@dish.stock, precision: 3) %>
+              <% if @dish.stock_min.present? && @dish.stock.to_d <= @dish.stock_min.to_d %>
+                <span class="badge bg-warning text-dark ms-1">
+                  <i class="bi bi-exclamation-triangle"></i>
+                </span>
+              <% end %>
+            </dd>
+
+            <dt class="col-7 text-muted">Stock mínimo</dt>
+            <dd class="col-5 text-end">
+              <%= @dish.stock_min.present? ? number_with_precision(@dish.stock_min, precision: 3) : "—" %>
+            </dd>
+          <% end %>
+
+          <dt class="col-7 text-muted">Creado</dt>
+          <dd class="col-5 text-end small"><%= l(@dish.created_at, format: :short) %></dd>
+
+          <dt class="col-7 text-muted">Actualizado</dt>
+          <dd class="col-5 text-end small"><%= l(@dish.updated_at, format: :short) %></dd>
+        </dl>
+      </div>
+
+      <div class="card-footer d-grid gap-2">
+        <% if @dish.discarded? %>
+          <%= button_to(restore_dish_path(@dish), method: :patch,
+                        class: "btn btn-outline-success d-inline-flex align-items-center justify-content-center gap-1") {
+            safe_join([content_tag(:i, "", class: "bi bi-arrow-counterclockwise"), " Restaurar"])
+          } %>
+        <% else %>
+          <%= button_to(dish_path(@dish), method: :delete,
+                        form: { data: { turbo_confirm: "¿Descartar #{@dish.name}?" } },
+                        class: "btn btn-outline-danger d-inline-flex align-items-center justify-content-center gap-1") {
+            safe_join([content_tag(:i, "", class: "bi bi-trash"), " Descartar"])
+          } %>
+        <% end %>
+      </div>
+    </div>
   </div>
 </div>
-
-<dl class="row bg-white p-3 rounded shadow-sm">
-  <dt class="col-sm-3">Tipo</dt><dd class="col-sm-9"><%= @dish.type %></dd>
-  <dt class="col-sm-3">Categoría</dt><dd class="col-sm-9"><%= @dish.category %></dd>
-  <dt class="col-sm-3">Precio venta</dt><dd class="col-sm-9"><%= number_to_currency(@dish.sale_price) %></dd>
-  <dt class="col-sm-3">Costo</dt><dd class="col-sm-9"><%= number_to_currency(@dish.cost) %></dd>
-  <dt class="col-sm-3">Rentabilidad</dt><dd class="col-sm-9"><%= number_to_percentage(@dish.profitability.to_d * 100, precision: 2) if @dish.profitability %></dd>
-  <dt class="col-sm-3">Stock</dt><dd class="col-sm-9"><%= @dish.stock %></dd>
-  <dt class="col-sm-3">Notas</dt><dd class="col-sm-9"><%= @dish.notes %></dd>
-</dl>
-
-<% if @dish.dish_ingredients.any? %>
-  <h5 class="mt-4">Receta</h5>
-  <table class="table table-sm bg-white">
-    <thead class="table-light"><tr><th>Ingrediente</th><th>Medida</th><th>Cantidad</th><th>Yield</th><th>Costo</th></tr></thead>
-    <tbody>
-      <% @dish.dish_ingredients.includes(:ingredient, :measure).each do |di| %>
-        <tr>
-          <td><%= di.ingredient.name %></td>
-          <td><%= di.measure.name %></td>
-          <td><%= number_with_precision(di.usable_quantity, precision: 3) %></td>
-          <td><%= number_to_percentage(di.yield_pct.to_d * 100, precision: 2) %></td>
-          <td><%= number_to_currency(di.calculated_cost) %></td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-<% end %>

@@ -1,18 +1,74 @@
-<div class="row g-2 mb-2 dish-ingredient-row">
-  <div class="col-md-4">
-    <%= f.collection_select :ingredient_id, Ingredient.kept.order(:name), :id, :name, { prompt: "Ingrediente" }, { class: "form-select form-select-sm" } %>
-  </div>
-  <div class="col-md-2">
-    <%= f.collection_select :measure_id, Measure.order(:type, :name), :id, :name, { prompt: "Medida" }, { class: "form-select form-select-sm" } %>
-  </div>
-  <div class="col-md-2">
-    <%= f.number_field :usable_quantity, step: "0.001", class: "form-control form-control-sm", placeholder: "Cantidad" %>
-  </div>
-  <div class="col-md-2">
-    <%= f.number_field :yield_pct, step: "0.01", value: yield_pct_to_display(f.object.yield_pct || 1), class: "form-control form-control-sm", placeholder: "Yield %" %>
-  </div>
-  <div class="col-md-1">
-    <%= f.hidden_field :_destroy %>
-    <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.dish-ingredient-row').querySelector('input[name*= _destroy]').value='1'; this.closest('.dish-ingredient-row').style.display='none';">×</button>
+<%#
+  Fila de ingrediente de receta.
+  Parámetros:
+  - f: form builder de DishIngredient
+%>
+<div class="dish-ingredient-row mb-2" data-dish-form-target="row">
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-3">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+          <%= f.label :ingredient_id, "Ingrediente", class: "form-label small mb-1" %>
+          <%= f.collection_select :ingredient_id,
+                Ingredient.kept.order(:name), :id,
+                ->(i) { "#{i.name} (#{i.base_measure&.abbreviation})" },
+                { prompt: "Seleccionar" },
+                { class: "form-select form-select-sm",
+                  data: { dish_form_target: "ingredientSelect" } } %>
+        </div>
+
+        <div class="col-md-2">
+          <%= f.label :measure_id, "Medida", class: "form-label small mb-1" %>
+          <%= f.collection_select :measure_id,
+                Measure.order(:type, :name), :id,
+                ->(m) { "#{m.name} (#{m.abbreviation})" },
+                { prompt: "—" },
+                { class: "form-select form-select-sm",
+                  data: { dish_form_target: "measureSelect" } } %>
+        </div>
+
+        <div class="col-md-2">
+          <%= f.label :usable_quantity, "Cantidad", class: "form-label small mb-1" %>
+          <%= f.number_field :usable_quantity, step: "0.001", min: "0",
+                class: "form-control form-control-sm",
+                placeholder: "0.000",
+                data: {
+                  dish_form_target: "quantity",
+                  action: "input->dish-form#recalculate"
+                } %>
+        </div>
+
+        <div class="col-md-2">
+          <%= f.label :yield_pct, "Yield %", class: "form-label small mb-1" %>
+          <div class="input-group input-group-sm">
+            <%= f.number_field :yield_pct, step: "0.01", min: "0.01", max: "100",
+                  value: yield_pct_to_display(f.object.yield_pct || 1),
+                  class: "form-control form-control-sm",
+                  placeholder: "100",
+                  data: {
+                    dish_form_target: "yieldPct",
+                    action: "input->dish-form#recalculate"
+                  } %>
+            <span class="input-group-text">%</span>
+          </div>
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end justify-content-between">
+          <div>
+            <small class="text-muted d-block">Costo</small>
+            <span class="fw-semibold small" data-dish-form-target="lineCost">Bs. 0,00</span>
+          </div>
+          <div>
+            <%= f.hidden_field :_destroy, data: { dish_form_target: "destroy" } %>
+            <button type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    data-action="click->dish-form#removeRow"
+                    title="Quitar ingrediente">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
