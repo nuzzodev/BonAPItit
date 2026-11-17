@@ -9,26 +9,51 @@
 
 <%= render layout: "shared/filters_card",
       locals: { url: ingredients_path, show_discarded: true } do %>
-  <%# Sin filtros adicionales por ahora %>
+  <div class="col-md-6">
+    <%= label_tag :q, "Buscar", class: "form-label" %>
+    <%= text_field_tag :q, params[:q],
+          placeholder: "Nombre o categoría...",
+          class: "form-control form-control-sm" %>
+  </div>
 <% end %>
 
 <%= render "shared/index_table",
       collection: @ingredients,
-      empty_message: "No hay ingredientes registrados.",
+      empty_message: "No hay ingredientes con esos filtros.",
       empty_icon: "basket",
       row_class: ->(i) { i.discarded? ? "table-secondary" : "" },
       columns: [
         { header: "Nombre",
           value: ->(i) { safe_join([i.name, " ", discarded_badge(i)]) } },
         { header: "Categoría",
-          value: ->(i) { i.category || "—" } },
+          value: ->(i) {
+            i.category.present? ?
+              content_tag(:span, i.category, class: "badge bg-light text-dark border") :
+              content_tag(:span, "—", class: "text-muted")
+          } },
         { header: "Medida base",
-          value: ->(i) { i.base_measure&.name || "—" } },
+          value: ->(i) { i.base_measure ? "#{i.base_measure.name} (#{i.base_measure.abbreviation})" : "—" } },
         { header: "Stock",
-          value: ->(i) { number_with_precision(i.stock, precision: 3) },
+          value: ->(i) {
+            text = "#{number_with_precision(i.stock, precision: 3)} #{i.base_measure&.abbreviation}".strip
+            if i.stock_min.present? && i.stock.to_d <= i.stock_min.to_d
+              safe_join([text, " ", content_tag(:span, "", class: "bi bi-exclamation-triangle text-warning ms-1", title: "Stock bajo")])
+            else
+              text
+            end
+          },
           class: "text-end" },
         { header: "Stock mín.",
           value: ->(i) { i.stock_min.present? ? number_with_precision(i.stock_min, precision: 3) : "—" },
+          class: "text-end" },
+        { header: "Precio actual",
+          value: ->(i) {
+            if i.current_base_price.present?
+              content_tag(:span, format_currency(i.current_base_price), class: "fw-semibold")
+            else
+              content_tag(:span, "—", class: "text-muted")
+            end
+          },
           class: "text-end" },
         { header: "Perecedero",
           value: ->(i) {
