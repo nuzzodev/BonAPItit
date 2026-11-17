@@ -1,53 +1,118 @@
-<div class="row g-2 mb-2 purchase-detail-row border-bottom pb-2">
-  <div class="col-md-3">
-    <select name="purchase[purchase_details_attributes][<%= index %>][ingredient_id]" class="form-select form-select-sm ingredient-select">
-      <option value="">Ingrediente</option>
-      <% ingredients.each do |ing| %>
-        <option value="<%= ing.id %>" <%= "selected" if detail.ingredient_id == ing.id %>><%= ing.name %></option>
-      <% end %>
-    </select>
-  </div>
-
-  <div class="col-md-3">
-    <select name="purchase[purchase_details_attributes][<%= index %>][dish_id]" class="form-select form-select-sm dish-select">
-      <option value="">Plato de reventa</option>
-      <% dishes.each do |d| %>
-        <option value="<%= d.id %>" <%= "selected" if detail.dish_id == d.id %>><%= d.name %></option>
-      <% end %>
-    </select>
-  </div>
-
-  <div class="col-md-2">
-    <select name="purchase[purchase_details_attributes][<%= index %>][measure_id]" class="form-select form-select-sm">
-      <option value="">Medida</option>
-      <% measures.each do |m| %>
-        <option value="<%= m.id %>" <%= "selected" if detail.measure_id == m.id %>><%= m.name %> (<%= m.abbreviation %>)</option>
-      <% end %>
-    </select>
-  </div>
-
-  <div class="col-md-1">
-    <input type="number" step="0.001" name="purchase[purchase_details_attributes][<%= index %>][quantity]" value="<%= detail.quantity %>" data-field="quantity" class="form-control form-control-sm" placeholder="Cant.">
-  </div>
-
-  <div class="col-md-2">
-    <input type="number" step="0.0001" name="purchase[purchase_details_attributes][<%= index %>][unit_cost_purchase]" value="<%= detail.unit_cost_purchase %>" data-field="unit_cost" class="form-control form-control-sm" placeholder="Costo unit.">
-  </div>
-
-  <div class="col-md-1">
-    <div class="form-control-plaintext small text-end" data-line-subtotal>0.00</div>
-  </div>
-
-  <div class="col-md-12">
-    <div class="row g-2">
-      <div class="col-md-4">
-        <input type="text" name="purchase[purchase_details_attributes][<%= index %>][batch]" value="<%= detail.batch %>" class="form-control form-control-sm" placeholder="Lote (opcional)">
+<%#
+  Fila de detalle de compra.
+  Parámetros:
+  - detail: PurchaseDetail (nuevo o existente)
+  - index: índice (número o "NEW")
+  - ingredients, dishes, measures: colecciones
+%>
+<div class="purchase-detail-row mb-2" data-purchase-form-target="row">
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-3">
+      <%# Header: badge de tipo + nombre + quitar %>
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="d-flex align-items-center gap-2 flex-grow-1"
+             data-purchase-form-target="itemBadge">
+          <div class="bg-secondary bg-opacity-10 text-secondary rounded-2 p-2 flex-shrink-0">
+            <i class="bi bi-question-circle fs-4 item-icon"></i>
+          </div>
+          <div class="min-w-0 flex-grow-1">
+            <div class="fw-bold fs-6 item-name text-truncate">Sin asignar</div>
+            <div class="text-muted small item-hint">Elige un ítem</div>
+          </div>
+        </div>
+        <button type="button"
+                class="btn btn-sm btn-outline-danger ms-2 flex-shrink-0"
+                data-action="click->purchase-form#removeRow"
+                title="Quitar línea">
+          <i class="bi bi-x-lg"></i>
+        </button>
       </div>
-      <div class="col-md-4">
-        <input type="date" name="purchase[purchase_details_attributes][<%= index %>][expiration_date]" value="<%= detail.expiration_date %>" class="form-control form-control-sm" placeholder="Vencimiento (opcional)">
+
+      <%# Hidden fields %>
+      <input type="hidden" name="purchase[purchase_details_attributes][<%= index %>][ingredient_id]"
+             value="<%= detail.ingredient_id %>"
+             data-purchase-form-target="ingredientHidden">
+      <input type="hidden" name="purchase[purchase_details_attributes][<%= index %>][dish_id]"
+             value="<%= detail.dish_id %>"
+             data-purchase-form-target="dishHidden">
+
+      <%# Fila 1: medida, cantidad, costo unitario, subtotal %>
+      <div class="row g-2 mb-2">
+        <div class="col-md-3">
+          <label class="form-label small mb-1">Medida</label>
+          <select name="purchase[purchase_details_attributes][<%= index %>][measure_id]"
+                  class="form-select form-select-sm"
+                  data-purchase-form-target="measureSelect"
+                  data-action="change->purchase-form#recalculate">
+            <option value="">—</option>
+            <% measures.group_by(&:type).each do |type, list| %>
+              <optgroup label="<%= type.humanize %>">
+                <% list.each do |m| %>
+                  <option value="<%= m.id %>"
+                          data-factor="<%= m.factor_base.to_f %>"
+                          data-type="<%= m.type %>"
+                          <%= "selected" if detail.measure_id == m.id %>>
+                    <%= m.name %> (<%= m.abbreviation %>)
+                  </option>
+                <% end %>
+              </optgroup>
+            <% end %>
+          </select>
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label small mb-1">Cantidad</label>
+          <input type="number" step="0.001" min="0"
+                 name="purchase[purchase_details_attributes][<%= index %>][quantity]"
+                 value="<%= detail.quantity %>"
+                 class="form-control form-control-sm"
+                 placeholder="0"
+                 data-purchase-form-target="quantity"
+                 data-action="input->purchase-form#recalculate">
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label small mb-1">Costo unit. (compra)</label>
+          <div class="input-group input-group-sm">
+            <span class="input-group-text">Bs.</span>
+            <input type="number" step="0.0001" min="0"
+                   name="purchase[purchase_details_attributes][<%= index %>][unit_cost_purchase]"
+                   value="<%= detail.unit_cost_purchase %>"
+                   class="form-control form-control-sm"
+                   placeholder="0.00"
+                   data-purchase-form-target="unitCost"
+                   data-action="input->purchase-form#recalculate">
+          </div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label small mb-1">Subtotal</label>
+          <div class="form-control-plaintext small fw-semibold text-end"
+               data-purchase-form-target="lineSubtotal">0,00</div>
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+          <small class="text-muted" data-purchase-form-target="stockHint"></small>
+        </div>
       </div>
-      <div class="col-md-2">
-        <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.purchase-detail-row').remove(); recalcPurchaseTotal();">Eliminar</button>
+
+      <%# Fila 2: lote + vencimiento %>
+      <div class="row g-2">
+        <div class="col-md-4">
+          <label class="form-label small mb-1">Lote (opcional)</label>
+          <input type="text"
+                 name="purchase[purchase_details_attributes][<%= index %>][batch]"
+                 value="<%= detail.batch %>"
+                 class="form-control form-control-sm"
+                 placeholder="Ej: L-2026-001">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1">Vencimiento (opcional)</label>
+          <input type="date"
+                 name="purchase[purchase_details_attributes][<%= index %>][expiration_date]"
+                 value="<%= detail.expiration_date %>"
+                 class="form-control form-control-sm">
+        </div>
       </div>
     </div>
   </div>

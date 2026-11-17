@@ -54,6 +54,9 @@ Rails.application.routes.draw do
   resources :roles, only: %i[index show new create edit update]
   resource :settings, only: %i[edit update]
   resources :suppliers do
+    collection do
+      get :search
+    end
     member { patch :restore }
   end
 
