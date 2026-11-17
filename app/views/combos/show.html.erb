@@ -1,29 +1,230 @@
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0"><%= @combo.name %></h1>
-  <div>
-    <%= link_to "Cambiar precio", new_sale_price_history_path(combo_id: @combo.id), class: "btn btn-outline-warning" %>
-    <%= link_to "Volver", combos_path, class: "btn btn-outline-secondary" %>
+<% content_for :title, @combo.name %>
+
+<%= render "shared/page_header",
+      title: @combo.name,
+      subtitle: "Combo de platos",
+      actions: -> {
+        safe_join([
+          (if !@combo.discarded? && can?(:update, @combo)
+            link_to(new_sale_price_history_path(combo_id: @combo.id),
+                    class: "btn btn-outline-warning d-inline-flex align-items-center gap-1") {
+              safe_join([content_tag(:i, "", class: "bi bi-cash-coin"), " Cambiar precio"])
+            }
+          end),
+          (if !@combo.discarded? && can?(:update, @combo)
+            link_to(edit_combo_path(@combo),
+                    class: "btn btn-primary d-inline-flex align-items-center gap-1") {
+              safe_join([content_tag(:i, "", class: "bi bi-pencil"), " Editar"])
+            }
+          end),
+          link_to(combos_path,
+                  class: "btn btn-outline-secondary d-inline-flex align-items-center gap-1") {
+            safe_join([content_tag(:i, "", class: "bi bi-arrow-left"), " Volver"])
+          }
+        ].compact)
+      } %>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <%# ========== INFORMACIÓN ========== %>
+    <div class="card shadow-sm">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Información</h5>
+        <%= discarded_badge(@combo) if @combo.discarded? %>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-<%= @combo.discarded? ? 'danger' : 'success' %> bg-opacity-10 text-<%= @combo.discarded? ? 'danger' : 'success' %> rounded-2 p-2">
+                <i class="bi bi-<%= @combo.discarded? ? 'x-circle' : 'check-circle' %> fs-5"></i>
+              </div>
+              <div>
+                <small class="text-muted d-block">Estado</small>
+                <%= @combo.discarded? ?
+                      content_tag(:span, "Descartado", class: "badge bg-secondary") :
+                      content_tag(:span, "Activo", class: "badge bg-success") %>
+              </div>
+            </div>
+          </div>
+
+          <% if @combo.notes.present? %>
+            <div class="col-12">
+              <div class="d-flex align-items-start gap-2">
+                <div class="bg-warning bg-opacity-10 text-warning rounded-2 p-2">
+                  <i class="bi bi-sticky fs-5"></i>
+                </div>
+                <div class="flex-grow-1">
+                  <small class="text-muted d-block">Notas</small>
+                  <div><%= @combo.notes %></div>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <%# ========== PLATOS DEL COMBO ========== %>
+    <div class="card shadow-sm mt-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Platos del combo</h5>
+        <span class="badge bg-secondary">
+          <%= pluralize(@combo.dish_combos.size, "plato", plural: "platos") %>
+        </span>
+      </div>
+      <div class="card-body p-0">
+        <% if @combo.dish_combos.empty? %>
+          <div class="text-center py-4">
+            <i class="bi bi-inbox fs-1 text-muted d-block mb-2"></i>
+            <p class="text-muted mb-0">Sin platos en el combo.</p>
+          </div>
+        <% else %>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Plato</th>
+                  <th class="text-center">Cantidad</th>
+                  <th class="text-end">Costo unit.</th>
+                  <th class="text-end">Subtotal</th>
+                  <th class="text-end" style="width: 1%;"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @combo.dish_combos.includes(:dish).each do |dc| %>
+                  <tr>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-2 p-2">
+                          <i class="bi bi-<%= dc.dish.type == 'recipe' ? 'egg-fried' : 'box-seam' %> fs-5"></i>
+                        </div>
+                        <div>
+                          <div class="fw-semibold"><%= dc.dish.name %></div>
+                          <small class="text-muted">
+                            <%= dc.dish.type == "recipe" ? "Receta" : "Reventa" %>
+                            <% if dc.dish.discarded? %>
+                              <%= discarded_badge(dc.dish) %>
+                            <% end %>
+                          </small>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="text-center"><%= dc.quantity %></td>
+                    <td class="text-end"><%= format_currency(dc.dish.cost) %></td>
+                    <td class="text-end fw-semibold"><%= format_currency(dc.dish.cost.to_d * dc.quantity) %></td>
+                    <td class="text-end">
+                      <%= action_button(nil, dish_path(dc.dish),
+                                        variant: :outline_secondary,
+                                        icon: "eye", title: "Ver plato") %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+              <tfoot>
+                <tr class="table-active">
+                  <th colspan="3" class="text-end">Costo total</th>
+                  <th class="text-end"><%= format_currency(@combo.total_cost) %></th>
+                  <th></th>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <%# ========== HISTORIAL DE PRECIOS ========== %>
+    <% histories = @combo.sale_price_histories.order(date: :desc, created_at: :desc).limit(20) %>
+    <% if histories.any? %>
+      <div class="card shadow-sm mt-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Historial de precios</h5>
+          <span class="badge bg-secondary"><%= histories.size %></span>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Fecha</th>
+                  <th class="text-end">Precio anterior</th>
+                  <th class="text-end">Precio nuevo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% histories.each do |h| %>
+                  <tr>
+                    <td><%= l(h.date, format: :short) %></td>
+                    <td class="text-end text-muted">
+                      <%= h.previous_price.present? ? format_currency(h.previous_price) : "—" %>
+                    </td>
+                    <td class="text-end fw-semibold"><%= format_currency(h.new_price) %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="col-lg-4">
+    <%# ========== RESUMEN LATERAL ========== %>
+    <div class="card shadow-sm position-sticky" style="top: 1rem;">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>Resumen</h5>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-7 text-muted">Precio venta</dt>
+          <dd class="col-5 text-end fw-semibold"><%= format_currency(@combo.sale_price) %></dd>
+
+          <dt class="col-7 text-muted">Costo total</dt>
+          <dd class="col-5 text-end">
+            <% if @combo.dish_combos.any? %>
+              <%= format_currency(@combo.total_cost) %>
+            <% else %>
+              <span class="text-muted">—</span>
+            <% end %>
+          </dd>
+
+          <dt class="col-7 text-muted border-top pt-2 mt-2">Rentabilidad</dt>
+          <dd class="col-5 text-end fw-semibold border-top pt-2 mt-2
+                     <%= @combo.sale_price.to_d > 0 && (@combo.sale_price - @combo.total_cost.to_d) >= 0 ? 'text-success' : 'text-danger' %>">
+            <% if @combo.sale_price.to_d > 0 %>
+              <%= number_to_percentage(((@combo.sale_price - @combo.total_cost.to_d) / @combo.sale_price) * 100, precision: 2) %>
+            <% else %>
+              <span class="text-muted">—</span>
+            <% end %>
+          </dd>
+
+          <dt class="col-7 text-muted">Platos</dt>
+          <dd class="col-5 text-end"><%= @combo.dish_combos.size %></dd>
+
+          <dt class="col-7 text-muted">Creado</dt>
+          <dd class="col-5 text-end small"><%= l(@combo.created_at, format: :short) %></dd>
+
+          <dt class="col-7 text-muted">Actualizado</dt>
+          <dd class="col-5 text-end small"><%= l(@combo.updated_at, format: :short) %></dd>
+        </dl>
+      </div>
+
+      <div class="card-footer d-grid gap-2">
+        <% if @combo.discarded? %>
+          <%= button_to(restore_combo_path(@combo), method: :patch,
+                        class: "btn btn-outline-success d-inline-flex align-items-center justify-content-center gap-1") {
+            safe_join([content_tag(:i, "", class: "bi bi-arrow-counterclockwise"), " Restaurar"])
+          } %>
+        <% else %>
+          <%= button_to(combo_path(@combo), method: :delete,
+                        form: { data: { turbo_confirm: "¿Descartar #{@combo.name}?" } },
+                        class: "btn btn-outline-danger d-inline-flex align-items-center justify-content-center gap-1") {
+            safe_join([content_tag(:i, "", class: "bi bi-trash"), " Descartar"])
+          } %>
+        <% end %>
+      </div>
+    </div>
   </div>
 </div>
-
-<dl class="row bg-white p-3 rounded shadow-sm">
-  <dt class="col-sm-3">Precio venta</dt><dd class="col-sm-9"><%= number_to_currency(@combo.sale_price) %></dd>
-  <dt class="col-sm-3">Costo total</dt><dd class="col-sm-9"><%= number_to_currency(@combo.total_cost) %></dd>
-  <dt class="col-sm-3">Rentabilidad</dt><dd class="col-sm-9"><%= number_to_percentage(((@combo.sale_price - @combo.total_cost.to_d) / @combo.sale_price) * 100, precision: 2) if @combo.sale_price.to_d > 0 %></dd>
-  <dt class="col-sm-3">Notas</dt><dd class="col-sm-9"><%= @combo.notes %></dd>
-</dl>
-
-<h5 class="mt-4">Platos del combo</h5>
-<table class="table table-sm bg-white">
-  <thead class="table-light"><tr><th>Plato</th><th>Cantidad</th><th>Costo unitario</th><th>Subtotal</th></tr></thead>
-  <tbody>
-    <% @combo.dish_combos.includes(:dish).each do |dc| %>
-      <tr>
-        <td><%= dc.dish.name %></td>
-        <td><%= dc.quantity %></td>
-        <td><%= number_to_currency(dc.dish.cost) %></td>
-        <td><%= number_to_currency(dc.dish.cost.to_d * dc.quantity) %></td>
-      </tr>
-    <% end %>
-  </tbody>
-</table>

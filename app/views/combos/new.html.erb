@@ -1,3 +1,46 @@
-<%# new.html.erb %>
-<div class="mb-3"><h1 class="h3">Nuevo combo</h1></div>
-<%= render "form", combo: @combo %>
+<% content_for :title, "Nuevo combo" %>
+
+<%= render "shared/page_header",
+      title: "Nuevo combo",
+      subtitle: "Registra un nuevo combo de platos",
+      actions: -> {
+        link_to combos_path, class: "btn btn-outline-secondary d-inline-flex align-items-center gap-1" do
+          safe_join([content_tag(:i, "", class: "bi bi-arrow-left"), " Volver"])
+        end
+      } %>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <%= form_with model: @combo, url: combos_path, local: true,
+          data: { controller: "combo-form" } do |f| %>
+      <%= render "form", combo: @combo, f: f %>
+    <% end %>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm position-sticky" style="top: 1rem;">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Ayuda</h5>
+      </div>
+      <div class="card-body small">
+        <h6 class="fw-bold"><i class="bi bi-boxes me-1"></i>Combos</h6>
+        <p class="mb-3">
+          Un combo agrupa varios platos y se vende a un precio independiente.
+          El costo total se calcula sumando el costo de cada plato.
+        </p>
+
+        <h6 class="fw-bold"><i class="bi bi-cash-coin me-1"></i>Precio de venta</h6>
+        <p class="mb-3">
+          Solo se define al crear. Para cambiarlo después, usa <strong>Cambiar precio</strong>
+          en el detalle (queda historial).
+        </p>
+
+        <h6 class="fw-bold"><i class="bi bi-list-ul me-1"></i>Platos</h6>
+        <p class="mb-0">
+          Un mismo plato no se puede repetir en el mismo combo. Si necesitas 2 unidades,
+          pon cantidad 2.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

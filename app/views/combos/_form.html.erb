@@ -1,60 +1,112 @@
-<%= form_with model: combo, local: true, class: "row g-3" do |f| %>
-  <% if combo.errors.any? %>
-    <div class="col-12">
-      <div class="alert alert-danger">
-        <ul class="mb-0">
-          <% combo.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %>
-        </ul>
-      </div>
-    </div>
-  <% end %>
-
-  <div class="col-md-6">
-    <%= f.label :name, "Nombre", class: "form-label" %>
-    <%= f.text_field :name, class: "form-control", required: true %>
-  </div>
-
-  <div class="col-md-6">
-    <%= f.label :sale_price, "Precio de venta (inicial)", class: "form-label" %>
-    <% if combo.persisted? %>
-      <%= text_field_tag nil, number_to_currency(combo.sale_price), class: "form-control", disabled: true %>
-      <small class="form-text text-muted">Cambia el precio desde "Cambiar precio" en el detalle.</small>
-    <% else %>
-      <%= f.number_field :sale_price, step: "0.01", class: "form-control", required: true %>
-    <% end %>
-  </div>
-
-  <div class="col-12">
-    <%= f.label :notes, "Notas", class: "form-label" %>
-    <%= f.text_area :notes, class: "form-control", rows: 2 %>
-  </div>
-
-  <div class="col-12">
-    <h5 class="border-bottom pb-2 mt-3">Platos del combo</h5>
-    <div id="dish_combos">
-      <%= f.fields_for :dish_combos do |dc| %>
-        <%= render "dish_combo_fields", f: dc %>
+<% if combo.errors.any? %>
+  <div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle me-1"></i>
+    <strong>Revisa los errores:</strong>
+    <ul class="mb-0 mt-1">
+      <% combo.errors.full_messages.each do |msg| %>
+        <li><%= msg %></li>
       <% end %>
-    </div>
-    <template id="dish_combo_template">
-      <%= f.fields_for :dish_combos, DishCombo.new, child_index: "NEW" do |dc| %>
-        <%= render "dish_combo_fields", f: dc %>
-      <% end %>
-    </template>
-    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="addDishCombo()">+ Añadir plato</button>
-  </div>
-
-  <div class="col-12 mt-3">
-    <%= f.submit "Guardar", class: "btn btn-primary" %>
-    <%= link_to "Cancelar", combos_path, class: "btn btn-secondary" %>
+    </ul>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
   </div>
 <% end %>
 
-<script>
-  function addDishCombo() {
-    const container = document.getElementById("dish_combos");
-    const template = document.getElementById("dish_combo_template");
-    const index = Date.now();
-    container.insertAdjacentHTML("beforeend", template.innerHTML.replace(/NEW/g, index));
-  }
-</script>
+<div class="row g-3">
+  <%# ========== DATOS DEL COMBO ========== %>
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-boxes me-2"></i>Datos del combo</h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <%= f.label :name, "Nombre", class: "form-label" %>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-tag"></i></span>
+              <%= f.text_field :name, class: "form-control", required: true,
+                    placeholder: "Ej: Combo familiar, Combo del día..." %>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <%= f.label :sale_price, "Precio de venta", class: "form-label" %>
+            <% if combo.persisted? %>
+              <input type="text" class="form-control" disabled
+                     value="<%= format_currency(combo.sale_price) %>">
+              <div class="form-text">
+                <i class="bi bi-info-circle me-1"></i>
+                Cambia el precio desde "Cambiar precio" en el detalle.
+              </div>
+            <% else %>
+              <div class="input-group">
+                <span class="input-group-text">Bs.</span>
+                <%= f.number_field :sale_price, step: "0.01", min: "0",
+                      class: "form-control", required: true, placeholder: "0.00" %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%# ========== NOTAS ========== %>
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <%= f.label :notes, "Notas", class: "form-label" %>
+        <%= f.text_area :notes, class: "form-control", rows: 2,
+              placeholder: "Observaciones, indicaciones, etc. (opcional)" %>
+      </div>
+    </div>
+  </div>
+
+  <%# ========== PLATOS DEL COMBO ========== %>
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Platos del combo</h5>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-secondary" data-combo-form-target="count">
+            <%= combo.dish_combos.reject(&:marked_for_destruction?).size %>
+          </span>
+          <button type="button"
+                  class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1"
+                  data-action="click->combo-form#addRow">
+            <i class="bi bi-plus-lg"></i> Añadir plato
+          </button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div data-combo-form-target="container">
+          <%= f.fields_for :dish_combos do |dc| %>
+            <%= render "dish_combo_fields", f: dc %>
+          <% end %>
+        </div>
+
+        <template data-combo-form-target="template">
+          <%= f.fields_for :dish_combos, DishCombo.new, child_index: "NEW" do |dc| %>
+            <%= render "dish_combo_fields", f: dc %>
+          <% end %>
+        </template>
+
+        <p class="text-muted small mt-2 mb-0">
+          <i class="bi bi-info-circle me-1"></i>
+          El costo total del combo se calcula sumando <strong>costo del plato × cantidad</strong>.
+          Solo cuenta platos no descartados.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <%# ========== ACCIONES ========== %>
+  <div class="col-12 d-flex justify-content-end gap-2">
+    <%= link_to "Cancelar", combos_path, class: "btn btn-outline-secondary" %>
+    <%= f.submit combo.persisted? ? "Guardar cambios" : "Crear combo",
+          class: "btn btn-primary d-inline-flex align-items-center gap-1" do %>
+      <i class="bi bi-check-circle"></i>
+      <%= combo.persisted? ? "Guardar cambios" : "Crear combo" %>
+    <% end %>
+  </div>
+</div>

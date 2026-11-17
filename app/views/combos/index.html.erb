@@ -9,30 +9,45 @@
 
 <%= render layout: "shared/filters_card",
       locals: { url: combos_path, show_discarded: true } do %>
+  <div class="col-md-6">
+    <%= label_tag :q, "Buscar", class: "form-label" %>
+    <%= text_field_tag :q, params[:q],
+          placeholder: "Nombre del combo...",
+          class: "form-control form-control-sm" %>
+  </div>
 <% end %>
 
 <%= render "shared/index_table",
       collection: @combos,
-      empty_message: "No hay combos registrados.",
+      empty_message: "No hay combos con esos filtros.",
       empty_icon: "box-seam",
       row_class: ->(c) { c.discarded? ? "table-secondary" : "" },
       columns: [
         { header: "Nombre",
           value: ->(c) { safe_join([c.name, " ", discarded_badge(c)]) } },
+        { header: "Platos",
+          value: ->(c) { c.dish_combos.size },
+          class: "text-center" },
         { header: "Precio venta",
           value: ->(c) { format_currency(c.sale_price) },
           class: "text-end" },
         { header: "Costo total",
-          value: ->(c) { format_currency(c.total_cost) },
+          value: ->(c) {
+            if c.dish_combos.any?
+              format_currency(c.total_cost)
+            else
+              content_tag(:span, "—", class: "text-muted")
+            end
+          },
           class: "text-end" },
         { header: "Rentabilidad",
           value: ->(c) {
-            if c.sale_price.to_d > 0
+            if c.sale_price.to_d > 0 && c.dish_combos.any?
               margin = ((c.sale_price - c.total_cost.to_d) / c.sale_price) * 100
               content_tag(:span, number_to_percentage(margin, precision: 2),
-                          class: margin >= 0 ? "text-success" : "text-danger")
+                          class: margin >= 0 ? "text-success fw-semibold" : "text-danger fw-semibold")
             else
-              "—"
+              content_tag(:span, "—", class: "text-muted")
             end
           },
           class: "text-end" }
