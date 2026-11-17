@@ -4,6 +4,12 @@ class CombosController < ApplicationController
   def index
     @show_discarded = params[:show_discarded].present?
     scope = @show_discarded ? Combo.with_discarded : Combo.kept
+
+    @q = params[:q].to_s.strip
+    if @q.present?
+      scope = scope.where("name ILIKE :q", q: "%#{@q}%")
+    end
+
     @combos = scope.order(:name)
   end
 
