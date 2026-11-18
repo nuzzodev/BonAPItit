@@ -73,6 +73,7 @@ class Ability
     # Clientes: crear y leer (no editar/descartar)
     can :create, Customer
     can :read,   Customer
+    can :search, Customer
 
     # Mermas: reportar (no aprobar)
     can :create, Waste
@@ -118,6 +119,7 @@ class Ability
     # Clientes: crear y leer (no editar/descartar)
     can :create, Customer
     can :read,   Customer
+    can :search, Customer
 
     # Sin KDS, sin mermas, sin pagos, sin inventario
     can :read, :dashboard
