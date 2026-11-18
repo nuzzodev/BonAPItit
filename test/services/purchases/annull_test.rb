@@ -4,6 +4,7 @@ class Purchases::AnnulTest < ActiveSupport::TestCase
   def create_purchase(qty: 100, cost: 2)
     Purchases::Create.call(
       supplier: suppliers(:proveedor_nacional),
+      payment_type: payment_types(:efectivo_bs),
       date: Date.current,
       details: [{
         ingredient: ingredients(:harina_maiz),

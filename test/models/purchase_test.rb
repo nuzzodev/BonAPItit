@@ -5,6 +5,7 @@ class PurchaseTest < ActiveSupport::TestCase
 
   test "invoice_number must be unique per supplier among kept" do
     dup = Purchase.new(supplier: purchases(:reciente).supplier,
+                       payment_type: payment_types(:efectivo_bs),
                        date: Date.current, invoice_number: "FAC-001")
     assert_not dup.valid?
     assert_includes dup.errors[:invoice_number], "ya está registrado"
@@ -12,12 +13,14 @@ class PurchaseTest < ActiveSupport::TestCase
 
   test "invoice_number can be nil" do
     p = Purchase.new(supplier: purchases(:sin_factura).supplier,
+                     payment_type: payment_types(:efectivo_bs),
                      date: Date.current, invoice_number: nil)
     assert p.valid?, p.errors.full_messages.inspect
   end
 
   test "invoice_number can repeat if the other one is discarded" do
     p = Purchase.new(supplier: purchases(:descartada).supplier,
+                     payment_type: payment_types(:efectivo_bs),
                      date: Date.current, invoice_number: "FAC-OLD")
     assert p.valid?, p.errors.full_messages.inspect
   end
@@ -25,7 +28,8 @@ class PurchaseTest < ActiveSupport::TestCase
   # ---------- §9: date obligatoria ----------
 
   test "date must be present" do
-    p = Purchase.new(supplier: purchases(:reciente).supplier, date: nil)
+    p = Purchase.new(supplier: purchases(:reciente).supplier,
+                     payment_type: payment_types(:efectivo_bs), date: nil)
     assert_not p.valid?
     assert_includes p.errors[:date], "no puede estar en blanco"
   end
@@ -33,7 +37,7 @@ class PurchaseTest < ActiveSupport::TestCase
   # ---------- §9: supplier obligatorio ----------
 
   test "supplier must be present" do
-    p = Purchase.new(date: Date.current)
+    p = Purchase.new(date: Date.current)  # sin supplier ni payment_type
     assert_not p.valid?
     assert_includes p.errors[:supplier], "es obligatorio"
   end

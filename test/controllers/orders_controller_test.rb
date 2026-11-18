@@ -11,7 +11,15 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     sign_in users(:cajero)
     before_ids = Order.pluck(:id)
     assert_difference "Order.count", 1 do
-      post orders_path, params: { order: { customer_id: nil, notes: "Test" } }
+      post orders_path, params: {
+        order: {
+          customer_id: nil,
+          notes: "Test",
+          order_details_attributes: {
+            "0" => { dish_id: dishes(:arepa_recipe).id, quantity: 2 }
+          }
+        }
+      }
     end
     new_order = Order.where.not(id: before_ids).first
     assert_redirected_to order_path(new_order)

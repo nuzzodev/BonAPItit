@@ -42,6 +42,7 @@ class AuditTest < ActiveSupport::TestCase
 
     Purchases::Create.call(
       supplier: suppliers(:proveedor_nacional),
+      payment_type: payment_types(:efectivo_bs),
       date: Date.current,
       details: [{ ingredient: ingredients(:harina_maiz),
                   measure: measures(:gramo),

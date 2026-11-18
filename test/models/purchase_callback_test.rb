@@ -23,6 +23,7 @@ class PurchaseCallbackTest < ActiveSupport::TestCase
 
     purchase = Purchases::Create.call(
       supplier: supplier,
+      payment_type: payment_types(:efectivo_bs),
       date: Date.current,
       details: [{ ingredient: ing, measure: measures(:gramo),
                   quantity: 100, unit_cost_purchase: 5 }],
@@ -51,6 +52,7 @@ class PurchaseCallbackTest < ActiveSupport::TestCase
 
     purchase = Purchases::Create.call(
       supplier: supplier, date: Date.current,
+      payment_type: payment_types(:efectivo_bs),
       details: [{ ingredient: ing, measure: measures(:gramo),
                   quantity: 100, unit_cost_purchase: 5 }],
       invoice_number: "CB-#{SecureRandom.hex(4)}"
