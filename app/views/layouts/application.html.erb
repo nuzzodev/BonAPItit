@@ -1,110 +1,37 @@
 <!DOCTYPE html>
 <html data-bs-theme="light" data-theme="<%= current_theme %>">
   <head>
-    <title><%= page_title %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
-    <%= csrf_meta_tags %>
-    <%= csp_meta_tag %>
-    <%= yield :head %>
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
-    <%= javascript_importmap_tags %>
-    <script>
-      (function() {
-        var saved = localStorage.getItem("bs-theme")
-        if (saved === "dark" || saved === "light") {
-          document.documentElement.setAttribute("data-bs-theme", saved)
-        }
-      })()
-    </script>
+    <%= render "shared/head" %>
   </head>
 
-  <body class="bg-body">
+  <body class="app-body">
     <% if user_signed_in? %>
-      <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container-fluid">
-          <%= link_to root_path, class: "navbar-brand d-flex align-items-center gap-2" do %>
-            <i class="bi bi-shop fs-4"></i>
-            <span><%= restaurant_name %></span>
-          <% end %>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
-            <span class="navbar-toggler-icon"></span>
-          </button>
-          <div class="collapse navbar-collapse" id="navbarMain">
-            <ul class="navbar-nav me-auto">
-              <li class="nav-item"><%= nav_link_to "Dashboard", root_path %></li>
-              <% if can? :read, :kds %>
-                <li class="nav-item"><%= nav_link_to "KDS", kds_path %></li>
-              <% end %>
-              <% if can? :read, Order %>
-                <li class="nav-item"><%= nav_link_to "Órdenes", orders_path %></li>
-              <% end %>
-              <% if can? :read, Customer %>
-                <li class="nav-item"><%= nav_link_to "Clientes", customers_path %></li>
-              <% end %>
-              <% if can? :manage, Ingredient %>
-                <li class="nav-item dropdown">
-                  <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Catálogo</a>
-                  <ul class="dropdown-menu">
-                    <li><%= link_to "Ingredientes", ingredients_path, class: "dropdown-item" %></li>
-                    
-                    <li><%= link_to "Platos", dishes_path, class: "dropdown-item" %></li>
-                    <li><%= link_to "Combos", combos_path, class: "dropdown-item" %></li>
-                  </ul>
-                </li>
-              <% end %>
-              <% if can? :manage, Purchase %>
-                <li class="nav-item"><%= nav_link_to "Compras", purchases_path %></li>
-              <% end %>
-              <% if can? :manage, Waste %>
-                <li class="nav-item"><%= nav_link_to "Mermas", wastes_path %></li>
-              <% elsif can? :create, Waste %>
-                <li class="nav-item"><%= nav_link_to "Mermas", wastes_path %></li>
-              <% end %>
-              <% if can? :manage, User %>
-                <li class="nav-item dropdown">
-                  <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Administración</a>
-                  <ul class="dropdown-menu">
-                    <li><%= link_to "Usuarios", users_path, class: "dropdown-item" %></li>
-                    
-                    <li><%= link_to "Ajustes", edit_settings_path, class: "dropdown-item" %></li>
-                  </ul>
-                </li>
-              <% end %>
-            </ul>
-            <ul class="navbar-nav align-items-center">
-              <li class="nav-item me-2">
-                <button type="button"
-                        class="btn btn-outline-light btn-sm"
-                        data-controller="theme-toggle"
-                        data-action="click->theme-toggle#toggle"
-                        title="Modo claro/oscuro">
-                  <i data-theme-toggle-target="icon" class="bi bi-moon-stars"></i>
-                </button>
-              </li>
-              <li class="nav-item">
-                <span class="navbar-text me-3">
-                  <%= current_user.name.presence || current_user.email %>
-                  <small class="text-muted">(<%= current_user.role&.name || "Sin rol" %>)</small>
-                </span>
-              </li>
-              <li class="nav-item">
-                <%= button_to "Salir", destroy_user_session_path, method: :delete, class: "btn btn-outline-light btn-sm" %>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </nav>
-    <% end %>
+      <div class="app-shell">
+        <%= render "shared/sidebar" %>
 
-    <main class="container-fluid py-4">
-      <%= render "shared/flash" %>
-      <%= yield %>
-    </main>
+        <div class="app-main">
+          <%= render "shared/topbar" %>
+
+          <main class="app-content">
+            <%= render "shared/flash" %>
+            <%= yield %>
+          </main>
+
+          <footer class="app-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span class="d-inline-flex align-items-center gap-1">
+              <i class="bi bi-shop" aria-hidden="true"></i>
+              <%= restaurant_name %>
+            </span>
+            <span>BonAPItit &middot; <%= Date.current.year %></span>
+          </footer>
+        </div>
+      </div>
+    <% else %>
+      <main class="app-content app-content--guest">
+        <%= render "shared/flash" %>
+        <%= yield %>
+      </main>
+    <% end %>
 
     <div id="toast-container"
          class="toast-container position-fixed top-0 end-0 p-3"

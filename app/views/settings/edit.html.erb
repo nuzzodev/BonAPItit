@@ -22,8 +22,8 @@
             <% @themes.each do |theme| %>
               <% active = @current_theme == theme %>
               <div class="col-md-6 col-lg-4">
-                <label class="theme-card d-block border rounded-3 p-3 h-100 position-relative <%= 'border-primary shadow-sm' if active %>"
-                       style="cursor: pointer; transition: all .15s;"
+                <label class="theme-card d-block border rounded-3 p-3 h-100 position-relative <%= 'is-active' if active %>"
+                       style="cursor: pointer;"
                        data-theme-preview="<%= theme %>">
                   <div class="d-flex align-items-start mb-3">
                     <%= radio_button_tag :theme, theme, active,
@@ -31,9 +31,12 @@
                           id: "theme_#{theme}" %>
                     <div class="flex-grow-1">
                       <div class="d-flex align-items-center justify-content-between">
-                        <span class="fw-semibold"><%= theme.humanize %></span>
+                        <span class="fw-semibold d-inline-flex align-items-center gap-2">
+                          <i class="bi bi-<%= theme_icon(theme) %> text-primary" aria-hidden="true"></i>
+                          <%= theme.humanize %>
+                        </span>
                         <% if active %>
-                          <i class="bi bi-check-circle-fill text-primary"></i>
+                          <i class="bi bi-check-circle-fill text-primary" aria-label="Tema activo"></i>
                         <% end %>
                       </div>
                       <small class="text-muted d-block"><%= theme_description(theme) %></small>

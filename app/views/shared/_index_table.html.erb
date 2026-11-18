@@ -23,42 +23,48 @@
 
 <% if collection.empty? %>
   <div class="card">
-    <div class="card-body text-center py-5">
-      <i class="bi bi-<%= empty_icon %> fs-1 text-muted d-block mb-2"></i>
+    <div class="card-body empty-state text-center py-5">
+      <span class="empty-state-icon">
+        <i class="bi bi-<%= empty_icon %>" aria-hidden="true"></i>
+      </span>
       <p class="text-muted mb-0"><%= empty_message %></p>
     </div>
   </div>
 <% else %>
-  <div class="table-responsive">
-    <table class="table table-hover align-middle bg-white">
-      <thead class="table-light">
-        <tr>
-          <% columns.each do |col| %>
-            <th class="<%= col[:class] %>">
-              <%= col[:header] %>
-            </th>
-          <% end %>
-          <% if row_actions %>
-            <th class="text-end" style="width: 1%;"></th>
-          <% end %>
-        </tr>
-      </thead>
-      <tbody>
-        <% collection.each do |record| %>
-          <tr class="<%= row_class.call(record) %>">
+  <div class="card table-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 app-table">
+        <thead>
+          <tr>
             <% columns.each do |col| %>
-              <td class="<%= col[:class] %>">
-                <%= col[:value].call(record) %>
-              </td>
+              <th scope="col" class="<%= col[:class] %>">
+                <%= col[:header] %>
+              </th>
             <% end %>
             <% if row_actions %>
-              <td class="text-end text-nowrap">
-                <%= row_actions.call(record) %>
-              </td>
+              <th scope="col" class="text-end" style="width: 1%;">
+                <span class="visually-hidden">Acciones</span>
+              </th>
             <% end %>
           </tr>
-        <% end %>
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          <% collection.each do |record| %>
+            <tr class="<%= row_class.call(record) %>">
+              <% columns.each do |col| %>
+                <td class="<%= col[:class] %>">
+                  <%= col[:value].call(record) %>
+                </td>
+              <% end %>
+              <% if row_actions %>
+                <td class="text-end text-nowrap">
+                  <%= row_actions.call(record) %>
+                </td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
   </div>
 <% end %>

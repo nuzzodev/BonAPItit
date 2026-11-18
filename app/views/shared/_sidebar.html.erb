@@ -1,0 +1,52 @@
+<aside class="app-sidebar offcanvas-lg offcanvas-start"
+       tabindex="-1"
+       id="appSidebar"
+       aria-label="<%= restaurant_name %>">
+  <div class="offcanvas-header d-lg-none justify-content-end">
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Cerrar menú"></button>
+  </div>
+
+  <div class="offcanvas-body">
+    <%= link_to root_path, class: "app-brand" do %>
+      <%= render "shared/brand_mark" %>
+      <span class="d-flex flex-column min-w-0">
+        <span class="app-brand-name text-truncate"><%= restaurant_name %></span>
+        <span class="app-brand-tag">Gestión de restaurante</span>
+      </span>
+    <% end %>
+
+    <nav class="app-nav" aria-label="Navegación principal">
+      <% app_nav_sections.each do |section| %>
+        <% if section[:title].present? %>
+          <div class="app-nav-section"><%= section[:title] %></div>
+        <% end %>
+        <% section[:items].each do |item| %>
+          <% active = nav_active?(item[:path]) %>
+          <%= link_to item[:path],
+                      class: [ "app-nav-link", ("active" if active) ].compact.join(" "),
+                      aria: (active ? { current: "page" } : {}) do %>
+            <i class="bi bi-<%= item[:icon] %>" aria-hidden="true"></i>
+            <span><%= item[:label] %></span>
+          <% end %>
+        <% end %>
+      <% end %>
+    </nav>
+
+    <div class="app-sidebar-footer">
+      <div class="app-user">
+        <span class="app-avatar" aria-hidden="true"><%= user_initials %></span>
+        <div class="flex-grow-1 min-w-0">
+          <div class="app-user-name text-truncate"><%= current_user.name.presence || current_user.email %></div>
+          <div class="app-user-role text-truncate"><%= current_user.role&.name || "Sin rol" %></div>
+        </div>
+        <%= button_to destroy_user_session_path,
+                      method: :delete,
+                      class: "app-logout",
+                      title: "Cerrar sesión",
+                      aria: { label: "Cerrar sesión" } do %>
+          <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</aside>
