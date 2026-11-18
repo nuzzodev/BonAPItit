@@ -1,5 +1,7 @@
 Rails.application.routes.draw do
-  devise_for :users
+  # El registro público está deshabilitado: las cuentas las crea un
+  # administrador/gerente desde UsersController (POST /users).
+  devise_for :users, skip: [ :registrations ]
 
   resources :ingredients do
     member { patch :restore }
@@ -50,7 +52,8 @@ Rails.application.routes.draw do
       patch :reject
     end
   end
-  resources :users, only: %i[index show new create edit update]
+  resources :users, only: %i[index show new create edit update],
+            constraints: { id: /[0-9a-f-]{36}/i }
   resources :roles, only: %i[index show new create edit update]
   resource :settings, only: %i[edit update]
   resources :suppliers do
