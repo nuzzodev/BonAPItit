@@ -1,3 +1,6 @@
+# Las credenciales se leen SIEMPRE del entorno.
+# Local: define DB_* en el archivo .env (ignorado por git; ver .env.example).
+# Producción: define DB_* como variables de entorno del servidor.
 default: &default
   adapter: postgresql
   encoding: unicode
@@ -5,7 +8,7 @@ default: &default
   host: <%= ENV.fetch("DB_HOST") { "localhost" } %>
   port: <%= ENV.fetch("DB_PORT") { 5432 } %>
   username: <%= ENV.fetch("DB_USERNAME") { "postgres" } %>
-  password: <%= ENV.fetch("DB_PASSWORD") { "DomRusso2025*." } %>
+  password: <%= ENV["DB_PASSWORD"] %>
 
 development:
   <<: *default
