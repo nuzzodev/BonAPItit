@@ -19,9 +19,41 @@ module ApplicationHelper
     "protein" => %w[#F0F0E0 #C83030 #A02020 #687858 #B09060]
   }.freeze
 
+  THEME_ICONS = {
+    "oliva"   => "tree",
+    "burger"  => "shop",
+    "candy"   => "cake2",
+    "healthy" => "flower1",
+    "beer"    => "cup-straw",
+    "protein" => "lightning-charge"
+  }.freeze
+
+  # Icono de la página según el controlador (evita tocar 33 vistas).
+  PAGE_ICONS = {
+    "dashboard"        => "grid-1x2-fill",
+    "kds"              => "fire",
+    "orders"           => "receipt",
+    "order_details"    => "receipt",
+    "payments"         => "cash-coin",
+    "customers"        => "people",
+    "ingredients"      => "egg-fried",
+    "dishes"           => "cup-hot",
+    "combos"           => "boxes",
+    "purchases"        => "bag-check",
+    "wastes"           => "trash3",
+    "users"            => "person-gear",
+    "settings"         => "sliders",
+    "suppliers"        => "truck",
+    "stock_movements"  => "arrow-repeat",
+    "stock_adjustments" => "arrow-repeat",
+    "sale_price_histories" => "tags"
+  }.freeze
+
   def current_theme
-    theme = Setting.find_by(key: "theme")&.value.presence
-    THEMES.include?(theme) ? theme : "oliva"
+    @current_theme ||= begin
+      theme = Setting.find_by(key: "theme")&.value.presence
+      THEMES.include?(theme) ? theme : "oliva"
+    end
   end
 
   def restaurant_name
@@ -30,6 +62,78 @@ module ApplicationHelper
 
   def page_title
     content_for?(:title) ? content_for(:title) : restaurant_name
+  end
+
+  # Título corto para el breadcrumb del topbar.
+  def current_page_title
+    content_for?(:title) ? content_for(:title) : controller_name.humanize
+  end
+
+  def page_icon
+    PAGE_ICONS[controller_name] || "journal-text"
+  end
+
+  def theme_icon(theme)
+    THEME_ICONS[theme] || "palette"
+  end
+
+  # Color primario del tema actual para Chartkick.
+  def theme_chart_color
+    THEME_SWATCHES.dig(current_theme, 1) || "#6B7A5E"
+  end
+
+  def user_initials(user = current_user)
+    source = user&.name.presence || user&.email.to_s
+    parts = source.to_s.split(/[\s@._-]+/).reject(&:blank?)
+    initials = parts.first(2).map { |part| part[0] }.join
+    initials.presence&.upcase || "?"
+  end
+
+  # Secciones del menú lateral. `ability` puede ser [acción, sujeto] o un Proc.
+  def app_nav_sections
+    return [] unless respond_to?(:current_user) && current_user
+
+    sections = [
+      { title: nil, items: [
+        { label: "Dashboard", icon: "grid-1x2-fill", path: root_path },
+        { label: "KDS", icon: "fire", path: kds_path, ability: [ :read, :kds ] },
+        { label: "Órdenes", icon: "receipt", path: orders_path, ability: [ :read, Order ] },
+        { label: "Clientes", icon: "people", path: customers_path, ability: [ :read, Customer ] }
+      ] },
+      { title: "Catálogo", items: [
+        { label: "Ingredientes", icon: "egg-fried", path: ingredients_path, ability: [ :manage, Ingredient ] },
+        { label: "Platos", icon: "cup-hot", path: dishes_path, ability: [ :manage, Dish ] },
+        { label: "Combos", icon: "boxes", path: combos_path, ability: [ :manage, Combo ] }
+      ] },
+      { title: "Operación", items: [
+        { label: "Compras", icon: "bag-check", path: purchases_path, ability: [ :manage, Purchase ] },
+        { label: "Mermas", icon: "trash3", path: wastes_path,
+          ability: -> { can?(:manage, Waste) || can?(:create, Waste) } }
+      ] },
+      { title: "Administración", items: [
+        { label: "Usuarios", icon: "person-gear", path: users_path, ability: [ :manage, User ] },
+        { label: "Ajustes", icon: "sliders", path: edit_settings_path, ability: [ :manage, User ] }
+      ] }
+    ]
+
+    sections.map do |section|
+      items = section[:items].select { |item| nav_item_allowed?(item) }
+      { title: section[:title], items: items }
+    end.reject { |section| section[:items].empty? }
+  end
+
+  def nav_item_allowed?(item)
+    ability = item[:ability]
+    return true if ability.nil?
+    return ability.call if ability.respond_to?(:call)
+
+    can?(*ability)
+  end
+
+  def nav_active?(path)
+    return false if path.blank?
+
+    current_page?(path) || (path != root_path && request.path.start_with?(path))
   end
 
   def nav_link_to(label, path, **options)
@@ -44,7 +148,8 @@ module ApplicationHelper
       "served" => "success", "paid" => "success", "cancelled" => "secondary",
       "pending" => "warning", "approved" => "success", "rejected" => "danger"
     }[status.to_s] || "secondary"
-    content_tag(:span, status.to_s.humanize, class: "badge bg-#{color}")
+    content_tag(:span, status.to_s.humanize,
+                class: "badge status-badge bg-#{color}")
   end
 
   def format_currency(amount)

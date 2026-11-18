@@ -1,50 +1,47 @@
 <!DOCTYPE html>
 <html data-bs-theme="light" data-theme="<%= current_theme %>">
   <head>
-    <title><%= page_title %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
-    <%= csrf_meta_tags %>
-    <%= csp_meta_tag %>
-    <%= yield :head %>
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
-    <%= javascript_importmap_tags %>
-    <script>
-      (function() {
-        var saved = localStorage.getItem("bs-theme")
-        if (saved === "dark" || saved === "light") {
-          document.documentElement.setAttribute("data-bs-theme", saved)
-        }
-      })()
-    </script>
+    <%= render "shared/head" %>
   </head>
 
-  <body class="bg-body-tertiary d-flex align-items-center min-vh-100">
-    <div class="container">
-      <div class="row justify-content-center">
-        <div class="col-md-6 col-lg-5 col-xl-4">
-          <div class="text-center mb-4">
-            <h2 class="fw-bold">
-              <i class="bi bi-shop me-2"></i><%= restaurant_name %>
-            </h2>
-          </div>
+  <body class="auth-body">
+    <button type="button"
+            class="app-icon-btn auth-theme-toggle"
+            data-controller="theme-toggle"
+            data-action="click->theme-toggle#toggle"
+            title="Modo claro/oscuro"
+            aria-label="Cambiar entre modo claro y oscuro">
+      <i data-theme-toggle-target="icon" class="bi bi-moon-stars" aria-hidden="true"></i>
+    </button>
 
-          <div class="card shadow-sm">
-            <div class="card-body p-4">
-              <%= render "shared/flash" %>
-              <%= yield %>
-            </div>
-          </div>
-
-          <div class="text-center mt-3">
-            <%= yield :devise_links %>
-          </div>
+    <main class="auth-shell">
+      <div class="auth-brand">
+        <%= render "shared/brand_mark" %>
+        <div class="min-w-0">
+          <div class="app-brand-name"><%= restaurant_name %></div>
+          <div class="app-brand-tag">Sistema de gestión</div>
         </div>
       </div>
-    </div>
+
+      <div class="card auth-card">
+        <div class="card-body p-4 p-sm-5">
+          <%= render "shared/flash" %>
+          <%= yield %>
+        </div>
+      </div>
+
+      <div class="text-center mt-3 auth-links">
+        <%= yield :devise_links %>
+      </div>
+
+      <p class="auth-footer">
+        <i class="bi bi-shop me-1" aria-hidden="true"></i>
+        <%= restaurant_name %> &middot; <%= Date.current.year %>
+      </p>
+    </main>
+
+    <div id="toast-container"
+         class="toast-container position-fixed top-0 end-0 p-3"
+         style="z-index: 1090;"></div>
   </body>
 </html>
