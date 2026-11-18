@@ -14,11 +14,12 @@ class Purchase < ApplicationRecord
   after_discard :remove_price_histories
 
   validates :date, presence: true
-  validates :invoice_number, presence: true,
+  validates :invoice_number,
             uniqueness: {
               scope: :supplier_id,
               conditions: -> { where(discarded_at: nil).where.not(invoice_number: nil) }
-            }
+            },
+            allow_nil: true
 
   def annullable?
     last_detail_at = PurchaseDetail.where(purchase_id: id).maximum(:created_at)

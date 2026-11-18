@@ -14,6 +14,7 @@ class Purchases::CreateTest < ActiveSupport::TestCase
   test "creates purchase with details in single transaction" do
     purchase = Purchases::Create.call(
       supplier: suppliers(:proveedor_nacional),
+      payment_type: payment_types(:efectivo_bs),
       date: Date.current,
       details: build_details_harina,
       invoice_number: "FAC-NEW-1",
@@ -36,6 +37,7 @@ class Purchases::CreateTest < ActiveSupport::TestCase
     assert_raises(StandardError) do
       Purchases::Create.call(
         supplier: suppliers(:proveedor_nacional), date: Date.current,
+        payment_type: payment_types(:efectivo_bs),
         details: details, invoice_number: "FAC-NEW-FAIL"
       )
     end
@@ -45,6 +47,7 @@ class Purchases::CreateTest < ActiveSupport::TestCase
   test "creates StockMovement purchase for ingredient" do
     purchase = Purchases::Create.call(
       supplier: suppliers(:proveedor_nacional), date: Date.current,
+      payment_type: payment_types(:efectivo_bs),
       details: build_details_harina, invoice_number: "FAC-NEW-2"
     )
     detail = purchase.purchase_details.first
@@ -58,6 +61,7 @@ class Purchases::CreateTest < ActiveSupport::TestCase
     before = ing.stock
     Purchases::Create.call(
       supplier: suppliers(:proveedor_nacional), date: Date.current,
+      payment_type: payment_types(:efectivo_bs),
       details: build_details_harina, invoice_number: "FAC-NEW-3"
     )
     assert_equal before + 100, ing.reload.stock
@@ -66,6 +70,7 @@ class Purchases::CreateTest < ActiveSupport::TestCase
   test "does not allow adding details to existing purchase via PurchaseDetails::Create" do
     purchase = Purchases::Create.call(
       supplier: suppliers(:proveedor_nacional), date: Date.current,
+      payment_type: payment_types(:efectivo_bs),
       details: build_details_harina, invoice_number: "FAC-NEW-4"
     )
     assert_raises(PurchaseDetails::Create::InvalidPurchaseError) do

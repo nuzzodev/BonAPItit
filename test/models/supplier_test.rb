@@ -37,8 +37,8 @@ class SupplierTest < ActiveSupport::TestCase
   end
 
   test "acepta rif con prefijos V, E, J, P y G" do
-    %w[V E J P G].each do |prefix|
-      supplier = Supplier.new(name: "Test #{prefix}", rif: "#{prefix}-12345678")
+    %w[V E J P G].each_with_index do |prefix, i|
+      supplier = Supplier.new(name: "Test #{prefix}", rif: "#{prefix}-#{90_000_001 + i}")
       assert supplier.valid?, "Esperaba válido #{prefix}: #{supplier.errors.full_messages.join(', ')}"
     end
   end

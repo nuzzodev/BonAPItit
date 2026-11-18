@@ -1,6 +1,7 @@
 # test/fixtures/purchases.yml
 reciente:
   supplier: proveedor_nacional
+  payment_type: efectivo_bs
   date: <%= Date.current %>
   invoice_number: FAC-001
   subtotal: 100.00
@@ -9,6 +10,7 @@ reciente:
 
 vieja:
   supplier: proveedor_nacional
+  payment_type: efectivo_bs
   date: <%= 2.days.ago.to_date %>
   invoice_number: FAC-002
   subtotal: 50.00
@@ -17,6 +19,7 @@ vieja:
 
 sin_factura:
   supplier: proveedor_nacional
+  payment_type: efectivo_bs
   date: <%= Date.current %>
   invoice_number:
   subtotal: 0.00
@@ -25,6 +28,7 @@ sin_factura:
 
 descartada:
   supplier: proveedor_nacional
+  payment_type: efectivo_bs
   date: <%= Date.current %>
   invoice_number: FAC-OLD
   subtotal: 10.00

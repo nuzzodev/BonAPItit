@@ -25,6 +25,7 @@ class StockConsistencyTest < ActiveSupport::TestCase
 
     Purchases::Create.call(
       supplier: suppliers(:proveedor_nacional),
+      payment_type: payment_types(:efectivo_bs),
       date: Date.current,
       details: [{ ingredient: ing, measure: measures(:gramo),
                   quantity: 100, unit_cost_purchase: 2 }],
@@ -60,6 +61,7 @@ class StockConsistencyTest < ActiveSupport::TestCase
 
     Purchases::Create.call(
       supplier: suppliers(:proveedor_nacional),
+      payment_type: payment_types(:efectivo_bs),
       date: Date.current,
       details: [{ ingredient: ing, measure: measures(:gramo),
                   quantity: 100, unit_cost_purchase: 1 }],
