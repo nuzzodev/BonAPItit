@@ -1,3 +1,6 @@
+# Las credenciales se leen SIEMPRE del entorno.
+# Local: define DB_* en el archivo .env (ignorado por git; ver .env.example).
+# Producción: define DB_* como variables de entorno del servidor.
 default: &default
   adapter: postgresql
   encoding: unicode

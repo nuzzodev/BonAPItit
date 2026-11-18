@@ -13,6 +13,8 @@ Things you may want to cover:
 - nodemon global 
 
 * Configuration
+- Copia `.env.example` a `.env` y define las credenciales de PostgreSQL (`DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`).
+- `.env` está en `.gitignore`: nunca se versiona. En producción las variables `DB_*` se definen en el servidor.
 
 * Database creation
 
