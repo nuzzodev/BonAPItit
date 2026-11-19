@@ -1,7 +1,10 @@
 class Order < ApplicationRecord
-  STATUSES = %w[open in_preparation ready served paid cancelled].freeze
+  include AASM
+
+  # Estados que cuentan como "orden en curso" para el dashboard y el KDS.
+  IN_PROGRESS_STATUSES = %w[open in_preparation ready served].freeze
+  # Estados terminales: la orden ya no admite cambios.
   LOCKED_STATUSES = %w[paid cancelled].freeze
-  
 
   belongs_to :customer, optional: true, inverse_of: :orders
   belongs_to :user, inverse_of: :orders
@@ -12,6 +15,69 @@ class Order < ApplicationRecord
 
   accepts_nested_attributes_for :order_details, allow_destroy: true, reject_if: :all_blank
   before_validation :calculate_totals
+
+  # Ciclo de vida de la orden:
+  #
+  #   open ──start_preparation──▶ in_preparation ──mark_ready──▶ ready
+  #     │                              │                          │
+  #     │                              └────────serve─────────────┤
+  #     │                                                         ▼
+  #     └──cancel──▶ cancelled                              served ──pay──▶ paid
+  #     ▲                                                         │
+  #     └───────────────────reopen (nuevos platillos)─────────────┘
+  #
+  # Las transiciones solo pueden ocurrir por eventos AASM. Los servicios
+  # (`Orders::*`, `OrderDetails::*`) son los encargados de orquestar los
+  # efectos secundarios (stock, pagos, detalles) alrededor del evento.
+  aasm column: :status do
+    state :open, initial: true
+    state :in_preparation
+    state :ready
+    state :served
+    state :paid
+    state :cancelled
+
+    event :start_preparation do
+      transitions from: :open, to: :in_preparation
+    end
+
+    event :mark_ready do
+      transitions from: %i[open in_preparation],
+                  to: :ready,
+                  guard: :all_details_ready?
+    end
+
+    event :serve do
+      transitions from: %i[open in_preparation ready],
+                  to: :served,
+                  guard: :all_details_served_or_cancelled?
+    end
+
+    event :pay do
+      transitions from: :served,
+                  to: :paid,
+                  guard: :all_details_served_or_cancelled?,
+                  after: :stamp_closed_at
+    end
+
+    event :cancel do
+      # Regla de negocio: no se cancela una orden con producción iniciada.
+      transitions from: :open,
+                  to: :cancelled,
+                  guard: :no_prepared_details?,
+                  after: :stamp_closed_at
+    end
+
+    # Reapertura: si se agregan platillos a una orden lista o servida, la
+    # orden vuelve a `open` para que los nuevos detalles aparezcan en el KDS
+    # y no se pueda cobrar una orden con producción pendiente.
+    event :reopen do
+      transitions from: %i[in_preparation ready served], to: :open
+    end
+  end
+
+  # Derivado de la máquina de estados: una sola fuente de verdad.
+  STATUSES = aasm.states.map { |state| state.name.to_s }.freeze
 
   validates :status, presence: true, length: { maximum: 30 }, inclusion: { in: STATUSES }
   validates :opened_at, presence: true
@@ -29,6 +95,30 @@ class Order < ApplicationRecord
     save!
   end
 
+  # Mantiene el estado de la orden alineado con sus detalles cuando éstos
+  # cambian por fuera de un servicio (alta, baja o cancelación). Sin esto,
+  # una orden podía quedar atascada: p. ej. `in_preparation` con todos sus
+  # detalles servidos (imposible de cobrar) o `ready`/`served` con nuevos
+  # platillos pendientes (invisibles en el KDS).
+  def reconcile_status!
+    return if changes_locked? # paid / cancelled: no se toca
+
+    details = order_details.reload.reject(&:cancelled?)
+
+    if details.empty?
+      # Ya no queda nada que producir ni servir: la orden vuelve a abrirse
+      # para poder agregar platillos o cancelarla.
+      reopen! if may_reopen?
+    elsif details.any? { |detail| detail.pending? || detail.in_preparation? }
+      # Hay producción pendiente: una orden lista o servida ya no lo está.
+      reopen! if may_reopen? && (ready? || served?)
+    elsif details.all?(&:served?)
+      serve! if may_serve?
+    elsif details.all? { |detail| detail.ready? || detail.served? }
+      mark_ready! if may_mark_ready?
+    end
+  end
+
   # §11 (revisado): la tasa de impuesto vive en Settings y se aplica
   # en `calculate_totals` para que la factura muestre subtotal + tax + total
   # desde la creación. `Orders::Pay` re-aplica el tax al cobrar (por si
@@ -40,9 +130,32 @@ class Order < ApplicationRecord
 
   private
 
+  # ---- Guardas de las transiciones ----
+
+  def all_details_ready?
+    details = order_details.reload
+    details.any? && details.all? { |detail| detail.ready? || detail.served? }
+  end
+
+  def all_details_served_or_cancelled?
+    details = order_details.reload
+    details.any? { |detail| detail.served? } &&
+      details.all? { |detail| detail.served? || detail.cancelled? }
+  end
+
+  def no_prepared_details?
+    order_details.where(status: OrderDetail::STOCK_CONSUMED_STATUSES).none?
+  end
+
+  def stamp_closed_at
+    self.closed_at = Time.current
+  end
+
+  # ---- Cálculos ----
+
   def calculate_totals
     self.subtotal = order_details.reject(&:marked_for_destruction?)
-                                .reject { |detail| detail.status == "cancelled" }
+                                .reject(&:cancelled?)
                                 .sum { |detail| detail.subtotal.to_d }
 
     # Tax calculado al vuelo con la tasa vigente en Settings.

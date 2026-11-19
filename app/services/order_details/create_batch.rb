@@ -18,8 +18,7 @@ class OrderDetails::CreateBatch < ApplicationService
           dish_id: attrs[:dish_id].presence,
           combo_id: attrs[:combo_id].presence,
           quantity: attrs[:quantity].presence || 1,
-          notes: attrs[:notes].presence,
-          status: "pending"
+          notes: attrs[:notes].presence
         )
       end
 
