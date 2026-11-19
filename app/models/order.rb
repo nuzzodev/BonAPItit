@@ -15,6 +15,7 @@ class Order < ApplicationRecord
 
   accepts_nested_attributes_for :order_details, allow_destroy: true, reject_if: :all_blank
   before_validation :calculate_totals
+  after_update_commit :broadcast_kds_refresh, if: :saved_change_to_status?
 
   # Ciclo de vida de la orden:
   #
@@ -149,6 +150,10 @@ class Order < ApplicationRecord
 
   def stamp_closed_at
     self.closed_at = Time.current
+  end
+
+  def broadcast_kds_refresh
+    KdsChannel.broadcast_refresh
   end
 
   # ---- Cálculos ----

@@ -93,6 +93,9 @@ class Ability
     can :read, OrderDetail
     can :start_preparation, OrderDetail
     can :mark_ready,        OrderDetail
+    # CanCan autoriza por el nombre de la acción del controlador. El evento
+    # AASM se llama `mark_ready`, pero la ruta y la acción son `ready`.
+    can :ready,             OrderDetail
 
     # Mermas: reportar (no aprobar)
     can :create, Waste
@@ -118,6 +121,7 @@ class Ability
     # Clientes: crear y leer (no editar/descartar)
     can :create, Customer
     can :read,   Customer
+    can :search,   Customer
 
     # Sin KDS, sin mermas, sin pagos, sin inventario
     can :read, :dashboard

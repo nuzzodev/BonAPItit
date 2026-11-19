@@ -1,63 +1,27 @@
 <% content_for :title, "Cocina (KDS)" %>
 
-<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-  <h1 class="h3 mb-0 d-flex align-items-center gap-2">
-    <i class="bi bi-fire"></i>
-    Cocina (KDS)
-    <% unless can?(:start_preparation, OrderDetail) %>
-      <span class="badge bg-secondary fs-6">Solo lectura</span>
-    <% end %>
-  </h1>
-  <div class="d-flex align-items-center gap-2">
-    <span class="text-muted small" id="kds_last_update">Actualizado: —</span>
-    <button type="button" class="btn btn-sm btn-outline-primary" onclick="refreshKds()">
-      <i class="bi bi-arrow-clockwise"></i> Actualizar
-    </button>
+<div data-controller="kds"
+     data-kds-refresh-url-value="<%= kds_board_path %>"
+     data-kds-fallback-interval-value="30000">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h1 class="h3 mb-0 d-flex align-items-center gap-2">
+      <i class="bi bi-fire"></i>
+      Cocina (KDS)
+      <% unless can?(:start_preparation, OrderDetail) %>
+        <span class="badge bg-secondary fs-6">Solo lectura</span>
+      <% end %>
+    </h1>
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge text-bg-secondary" data-kds-target="status">Conectando…</span>
+      <span class="text-muted small" data-kds-target="lastUpdate">Actualizado: —</span>
+      <button type="button" class="btn btn-sm btn-outline-primary"
+              data-action="click->kds#refreshNow">
+        <i class="bi bi-arrow-clockwise"></i> Actualizar
+      </button>
+    </div>
+  </div>
+
+  <div id="kds_board" data-kds-target="board">
+    <%= render "board" %>
   </div>
 </div>
-
-<div id="kds_board"
-     data-poll-interval="5000"
-     data-board-url="<%= kds_board_path %>">
-  <%= render "board" %>
-</div>
-
-<script>
-  let kdsTimer = null;
-
-  function refreshKds() {
-    const board = document.getElementById("kds_board");
-    if (!board) return;
-
-    fetch(board.dataset.boardUrl, {
-      headers: { "Accept": "text/html", "X-Requested-With": "XMLHttpRequest" }
-    })
-    .then(r => r.text())
-    .then(html => {
-      board.innerHTML = html;
-      const now = new Date();
-      document.getElementById("kds_last_update").textContent =
-        "Actualizado: " + now.toLocaleTimeString();
-    })
-    .catch(err => console.error("KDS refresh error:", err));
-  }
-
-  function startKdsPolling() {
-    const board = document.getElementById("kds_board");
-    if (!board) return;
-
-    if (kdsTimer) clearInterval(kdsTimer);
-    const interval = parseInt(board.dataset.pollInterval) || 5000;
-    kdsTimer = setInterval(refreshKds, interval);
-  }
-
-  document.addEventListener("turbo:load", () => {
-    if (document.getElementById("kds_board")) {
-      startKdsPolling();
-    }
-  });
-
-  document.addEventListener("turbo:before-cache", () => {
-    if (kdsTimer) { clearInterval(kdsTimer); kdsTimer = null; }
-  });
-</script>
