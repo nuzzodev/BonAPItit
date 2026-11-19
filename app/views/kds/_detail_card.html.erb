@@ -42,8 +42,8 @@
     <% end %>
 
     <%# Botón de acción (si aplica) %>
-    <% if next_status.present? && can?(next_status == "in_preparation" ? :start_preparation : :mark_ready, detail) %>
-      <%= button_to url_for_kds_action(detail, next_status),
+    <% if next_event.present? && can?(next_event, detail) %>
+      <%= button_to url_for_kds_action(detail, next_event),
                     method: :patch,
                     class: "btn btn-sm #{action_class} w-100 mt-2 d-flex align-items-center justify-content-center gap-1" do %>
         <i class="bi bi-<%= local_assigns[:action_icon] || 'arrow-right' %>"></i>

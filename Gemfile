@@ -23,6 +23,8 @@ gem "devise"
 gem "discard"
 gem "audited"
 gem "cancancan"
+# Máquina de estados explícita para órdenes y detalles
+gem "aasm"
 gem "chartkick"
 gem "groupdate"
 gem "rails-i18n"
