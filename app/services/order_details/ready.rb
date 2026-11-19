@@ -12,7 +12,7 @@ class OrderDetails::Ready < ApplicationService
       ensure_in_preparation!(detail)
       ensure_order_not_locked!(detail)
 
-      detail.update!(status: "ready")
+      detail.mark_ready!
 
       transition_order_to_ready!(detail.order)
 
@@ -23,7 +23,7 @@ class OrderDetails::Ready < ApplicationService
   private
 
   def ensure_in_preparation!(detail)
-    return if detail.status == "in_preparation"
+    return if detail.in_preparation?
 
     raise InvalidStatusError, "el detalle no está en preparación"
   end
@@ -35,13 +35,6 @@ class OrderDetails::Ready < ApplicationService
   end
 
   def transition_order_to_ready!(order)
-    return unless %w[open in_preparation].include?(order.status)
-
-    all_ready_or_served = order.order_details.reload.all? do |detail|
-      %w[ready served].include?(detail.status)
-    end
-    return unless all_ready_or_served
-
-    order.update!(status: "ready")
+    order.mark_ready! if order.may_mark_ready?
   end
 end

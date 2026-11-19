@@ -39,9 +39,9 @@
       row_actions: ->(o) {
         safe_join([
           action_button("Ver", order_path(o), variant: :outline_secondary),
-          (o.status == "served" && can?(:create, Payment) ?
+          (o.served? && can?(:create, Payment) ?
             action_button("Cobrar", new_order_payment_path(o), variant: :outline_success) : nil),
-          (o.status == "open" && can?(:cancel, o) ?
+          (o.open? && can?(:cancel, o) ?
             action_button("Cancelar", cancel_order_path(o), variant: :outline_danger,
                           method: :patch, confirm: "¿Cancelar la orden?") : nil)
         ].compact)

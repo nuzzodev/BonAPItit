@@ -2,8 +2,6 @@ class Orders::Pay < ApplicationService
   class InvalidPaymentError < StandardError; end
   class InvalidStatusError < StandardError; end
 
-  PAYABLE_STATUSES = %w[served].freeze
-
   def initialize(order:, details:, tip: 0, date: Time.current, created_by: nil)
     @order = order
     @details = details
@@ -27,7 +25,7 @@ class Orders::Pay < ApplicationService
 
       payment = create_payment!(order, details)
 
-      mark_order_as_paid!(order)
+      order.pay!
 
       payment
     end
@@ -36,7 +34,7 @@ class Orders::Pay < ApplicationService
   private
 
   def ensure_payable!(order)
-    return if PAYABLE_STATUSES.include?(order.status)
+    return if order.may_pay?
 
     raise InvalidStatusError, "la orden no está lista para pago (estado actual: #{order.status})"
   end
@@ -98,9 +96,5 @@ class Orders::Pay < ApplicationService
 
     payment.save!
     payment
-  end
-
-  def mark_order_as_paid!(order)
-    order.update!(status: "paid", closed_at: Time.current)
   end
 end

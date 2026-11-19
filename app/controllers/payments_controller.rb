@@ -8,7 +8,7 @@ class PaymentsController < ApplicationController
     if @order.subtotal.to_d > 0 && @order.tax.to_d.zero? && @order.tax_rate.positive?
       subtotal = @order.order_details
                       .reject(&:marked_for_destruction?)
-                      .reject { |d| d.status == "cancelled" }
+                      .reject(&:cancelled?)
                       .sum { |d| d.subtotal.to_d }
       tax = (subtotal * @order.tax_rate).round(2)
       total = subtotal + tax + @order.tip.to_d

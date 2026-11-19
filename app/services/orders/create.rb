@@ -15,7 +15,6 @@ class Orders::Create < ApplicationService
         user: @user,
         customer_id: @order_params[:customer_id],
         notes: @order_params[:notes],
-        status: "open",
         opened_at: Time.current,
         order_details_attributes: @details_params
       )

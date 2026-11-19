@@ -1,8 +1,6 @@
 class OrderDetails::Cancel < ApplicationService
   class InvalidStatusError < StandardError; end
 
-  CANCELLABLE_STATUSES = %w[pending].freeze
-
   def initialize(order_detail:, created_by: nil)
     @order_detail = order_detail
     @created_by = created_by
@@ -14,7 +12,7 @@ class OrderDetails::Cancel < ApplicationService
       ensure_cancellable!(detail)
       ensure_order_not_locked!(detail)
 
-      detail.update!(status: "cancelled")
+      detail.cancel!
 
       detail.order.recalculate_totals!
 
@@ -25,7 +23,7 @@ class OrderDetails::Cancel < ApplicationService
   private
 
   def ensure_cancellable!(detail)
-    return if CANCELLABLE_STATUSES.include?(detail.status)
+    return if detail.pending?
 
     raise InvalidStatusError, "solo se puede cancelar un detalle pendiente (estado actual: #{detail.status})"
   end
