@@ -2,7 +2,6 @@ class OrderDetails::Serve < ApplicationService
   class InvalidStatusError < StandardError; end
 
   SERVABLE_STATUSES = %w[in_preparation ready].freeze
-  NON_BLOCKING_STATUSES = %w[served cancelled].freeze
 
   def initialize(order_detail:, created_by: nil)
     @order_detail = order_detail
@@ -15,7 +14,7 @@ class OrderDetails::Serve < ApplicationService
       ensure_servable!(detail)
       ensure_order_not_locked!(detail)
 
-      detail.update!(status: "served")
+      detail.serve!
 
       transition_order_to_served!(detail.order)
 
@@ -26,7 +25,7 @@ class OrderDetails::Serve < ApplicationService
   private
 
   def ensure_servable!(detail)
-    return if SERVABLE_STATUSES.include?(detail.status)
+    return if detail.in_preparation? || detail.ready?
 
     raise InvalidStatusError, "el detalle no puede servirse desde el estado #{detail.status}"
   end
@@ -38,12 +37,6 @@ class OrderDetails::Serve < ApplicationService
   end
 
   def transition_order_to_served!(order)
-    return unless %w[open in_preparation ready].include?(order.status)
-
-    details = order.order_details.reload
-    return unless details.any? { |detail| detail.status == "served" }
-    return unless details.all? { |detail| NON_BLOCKING_STATUSES.include?(detail.status) }
-
-    order.update!(status: "served")
+    order.serve! if order.may_serve?
   end
 end

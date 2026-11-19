@@ -3,7 +3,6 @@ class OrderDetails::ServeAll < ApplicationService
   class NoServableDetailsError < StandardError; end
 
   SERVABLE_STATUSES = %w[in_preparation ready].freeze
-  NON_BLOCKING_STATUSES = %w[served cancelled].freeze
 
   def initialize(order:, created_by: nil)
     @order = order
@@ -18,8 +17,7 @@ class OrderDetails::ServeAll < ApplicationService
       details = lock_servable_details!(order)
       raise NoServableDetailsError, "la orden no tiene detalles servibles" if details.empty?
 
-      ids = details.map(&:id)
-      OrderDetail.where(id: ids).update_all(status: "served", updated_at: Time.current)
+      details.each(&:serve!)
 
       transition_order_to_served!(order)
 
@@ -44,12 +42,6 @@ class OrderDetails::ServeAll < ApplicationService
   end
 
   def transition_order_to_served!(order)
-    return unless %w[open in_preparation ready].include?(order.status)
-
-    details = order.order_details.reload
-    return unless details.any? { |detail| detail.status == "served" }
-    return unless details.all? { |detail| NON_BLOCKING_STATUSES.include?(detail.status) }
-
-    order.update!(status: "served")
+    order.serve! if order.may_serve?
   end
 end

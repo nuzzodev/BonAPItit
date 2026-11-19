@@ -18,7 +18,7 @@
           </p>
         <% else %>
           <% @pending_details.each do |detail| %>
-            <%= render "kds/detail_card", detail: detail, next_status: "in_preparation",
+            <%= render "kds/detail_card", detail: detail, next_event: :start_preparation,
                        action_label: "Iniciar preparación", action_icon: "play-fill", action_class: "btn-info" %>
           <% end %>
         <% end %>
@@ -44,7 +44,7 @@
           </p>
         <% else %>
           <% @in_preparation_details.each do |detail| %>
-            <%= render "kds/detail_card", detail: detail, next_status: "ready",
+            <%= render "kds/detail_card", detail: detail, next_event: :mark_ready,
                        action_label: "Marcar listo", action_icon: "check2-all", action_class: "btn-warning" %>
           <% end %>
         <% end %>
@@ -70,7 +70,7 @@
           </p>
         <% else %>
           <% @ready_details.each do |detail| %>
-            <%= render "kds/detail_card", detail: detail, next_status: nil %>
+            <%= render "kds/detail_card", detail: detail, next_event: nil %>
           <% end %>
         <% end %>
       </div>

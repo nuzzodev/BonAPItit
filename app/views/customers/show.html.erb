@@ -180,12 +180,12 @@
 
           <dt class="col-7 text-muted">Total gastado</dt>
           <dd class="col-5 text-end fw-semibold">
-            <%= format_currency(@customer.orders.where(status: "paid").sum(:total)) %>
+            <%= format_currency(@customer.orders.paid.sum(:total)) %>
           </dd>
 
           <dt class="col-7 text-muted">Promedio por orden</dt>
           <dd class="col-5 text-end">
-            <% paid = @customer.orders.where(status: "paid") %>
+            <% paid = @customer.orders.paid %>
             <% if paid.count > 0 %>
               <%= format_currency(paid.sum(:total) / paid.count) %>
             <% else %>

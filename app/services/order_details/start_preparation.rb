@@ -22,7 +22,7 @@ class OrderDetails::StartPreparation < ApplicationService
       apply_resale_consumption!(detail, resale_consumption)
 
       detail.stock_consumed = true
-      detail.update!(status: "in_preparation")
+      detail.start_preparation!
 
       transition_order_to_in_preparation!(detail.order)
 
@@ -33,7 +33,7 @@ class OrderDetails::StartPreparation < ApplicationService
   private
 
   def ensure_pending!(detail)
-    return if detail.status.blank? || detail.status == "pending"
+    return if detail.pending?
 
     raise InvalidStatusError, "el detalle no está pendiente de preparación"
   end
@@ -154,8 +154,6 @@ class OrderDetails::StartPreparation < ApplicationService
   end
 
   def transition_order_to_in_preparation!(order)
-    return unless order.status == "open"
-
-    order.update!(status: "in_preparation")
+    order.start_preparation! if order.open?
   end
 end

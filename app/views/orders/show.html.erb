@@ -5,14 +5,14 @@
       subtitle: "Detalles, pagos y acciones de la orden",
       actions: -> {
         safe_join([
-          (if @order.status == "open" && can?(:cancel, @order)
+          (if @order.open? && can?(:cancel, @order)
             button_to(cancel_order_path(@order), method: :patch,
                       form: { data: { turbo_confirm: "¿Cancelar esta orden completa?" } },
                       class: "btn btn-outline-danger d-inline-flex align-items-center gap-1") {
               safe_join([content_tag(:i, "", class: "bi bi-x-circle"), " Cancelar"])
             }
           end),
-          (if @order.status == "served" && can?(:create, Payment)
+          (if @order.served? && can?(:create, Payment)
             link_to(new_order_payment_path(@order),
                     class: "btn btn-success d-inline-flex align-items-center gap-1") {
               safe_join([content_tag(:i, "", class: "bi bi-cash-coin"), " Cobrar"])
@@ -89,8 +89,8 @@
 
       <div class="col-12">
         <div class="d-flex align-items-center gap-2">
-          <div class="bg-<%= @order.status == 'paid' ? 'success' : (@order.status == 'cancelled' ? 'danger' : 'primary') %> bg-opacity-10 text-<%= @order.status == 'paid' ? 'success' : (@order.status == 'cancelled' ? 'danger' : 'primary') %> rounded-2 p-2">
-            <i class="bi bi-<%= @order.status == 'paid' ? 'check-circle' : (@order.status == 'cancelled' ? 'x-circle' : 'circle') %> fs-5"></i>
+          <div class="bg-<%= @order.paid? ? 'success' : (@order.cancelled? ? 'danger' : 'primary') %> bg-opacity-10 text-<%= @order.paid? ? 'success' : (@order.cancelled? ? 'danger' : 'primary') %> rounded-2 p-2">
+            <i class="bi bi-<%= @order.paid? ? 'check-circle' : (@order.cancelled? ? 'x-circle' : 'circle') %> fs-5"></i>
           </div>
           <div>
             <small class="text-muted d-block">Estado</small>
@@ -157,17 +157,17 @@
                     <td><%= status_badge(detail.status) %></td>
                     <td class="text-end text-nowrap">
                       <div class="d-inline-flex gap-1">
-                        <% if detail.status == "pending" && can?(:cancel, detail) %>
+                        <% if detail.pending? && can?(:cancel, detail) %>
                           <%= action_button(nil, cancel_order_order_detail_path(@order, detail),
                                             variant: :outline_danger, method: :patch,
                                             icon: "x-circle", title: "Cancelar") %>
                         <% end %>
-                        <% if detail.status == "in_preparation" && can?(:mark_ready, detail) %>
+                        <% if detail.in_preparation? && can?(:mark_ready, detail) %>
                           <%= action_button(nil, ready_order_order_detail_path(@order, detail),
                                             variant: :outline_warning, method: :patch,
                                             icon: "check2", title: "Marcar listo") %>
                         <% end %>
-                        <% if detail.status == "ready" && can?(:serve, detail) %>
+                        <% if detail.ready? && can?(:serve, detail) %>
                           <%= action_button(nil, serve_order_order_detail_path(@order, detail),
                                             variant: :outline_success, method: :patch,
                                             icon: "check2-all", title: "Servir") %>
@@ -267,7 +267,7 @@
 <% end %>
 
 <%# ========== PAGOS (solo si está pagada) ========== %>
-<% if @order.status == "paid" %>
+<% if @order.paid? %>
   <% persisted_payments = @order.payments.select(&:persisted?) %>
   <div class="card shadow-sm">
     <div class="card-header d-flex justify-content-between align-items-center">

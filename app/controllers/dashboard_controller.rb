@@ -3,8 +3,8 @@ class DashboardController < ApplicationController
     authorize! :read, :dashboard
 
     # KPIs
-    @open_orders_count = visible_orders.where(status: %w[open in_preparation ready served]).count
-    @orders_in_preparation_count = visible_orders.where(status: "in_preparation").count
+    @open_orders_count = visible_orders.where(status: Order::IN_PROGRESS_STATUSES).count
+    @orders_in_preparation_count = visible_orders.in_preparation.count
     @pending_wastes_count = visible_wastes.where(status: "pending").count
     @today_sales_total = today_sales_total
 
@@ -43,14 +43,14 @@ class DashboardController < ApplicationController
   end
 
   def today_sales_total
-    Order.where(status: "paid")
+    Order.paid
          .where(closed_at: Time.current.all_day)
          .sum(:total)
   end
 
   def yesterday_sales_total
     yesterday = 1.day.ago
-    Order.where(status: "paid")
+    Order.paid
          .where(closed_at: yesterday.all_day)
          .sum(:total)
   end
@@ -61,14 +61,14 @@ class DashboardController < ApplicationController
   end
 
   def sales_by_hour
-    Order.where(status: "paid")
+    Order.paid
          .where(closed_at: Time.current.all_day)
          .group_by_hour(:closed_at, format: "%H:00")
          .sum(:total)
   end
 
   def sales_last_7_days
-    Order.where(status: "paid")
+    Order.paid
          .where(closed_at: 7.days.ago..Time.current)
          .group_by_day(:closed_at, format: "%a %d")
          .sum(:total)
@@ -80,7 +80,7 @@ class DashboardController < ApplicationController
 
   def top_dishes
     OrderDetail.joins(:order, :dish)
-               .where(orders: { id: visible_orders.select(:id), status: "paid" })
+               .where(orders: { id: visible_orders.paid.select(:id) })
                .where(created_at: 30.days.ago..Time.current)
                .group("dishes.name")
                .order("sum(order_details.quantity) DESC")
@@ -90,7 +90,7 @@ class DashboardController < ApplicationController
 
   def top_combos
     OrderDetail.joins(:order, :combo)
-               .where(orders: { id: visible_orders.select(:id), status: "paid" })
+               .where(orders: { id: visible_orders.paid.select(:id) })
                .where(created_at: 30.days.ago..Time.current)
                .group("combos.name")
                .order("sum(order_details.quantity) DESC")
