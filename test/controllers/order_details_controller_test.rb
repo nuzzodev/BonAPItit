@@ -21,6 +21,22 @@ class OrderDetailsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "in_preparation", detail.reload.status
   end
 
+  test "cocinero returns to kds after starting preparation" do
+    detail = order_details(:pending_dish)
+    sign_in users(:cocinero)
+    patch start_preparation_order_order_detail_path(detail.order, detail, return_to: "kds")
+    assert_redirected_to kds_path
+    assert_equal "in_preparation", detail.reload.status
+  end
+
+  test "cocinero returns to kds after marking a detail ready" do
+    detail = order_details(:in_prep_dish)
+    sign_in users(:cocinero)
+    patch ready_order_order_detail_path(detail.order, detail, return_to: "kds")
+    assert_redirected_to kds_path
+    assert_equal "ready", detail.reload.status
+  end
+
   test "cajero cannot start preparation" do
     detail = order_details(:pending_dish)
     sign_in users(:cajero)

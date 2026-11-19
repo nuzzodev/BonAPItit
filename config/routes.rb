@@ -1,4 +1,7 @@
 Rails.application.routes.draw do
+  # WebSockets (Action Cable) para el KDS en vivo.
+  mount ActionCable.server => "/cable"
+
   # El registro público está deshabilitado: las cuentas las crea un
   # administrador/gerente desde UsersController (POST /users).
   devise_for :users, skip: [ :registrations ]
