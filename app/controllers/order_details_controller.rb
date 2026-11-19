@@ -1,6 +1,6 @@
 class OrderDetailsController < ApplicationController
   load_and_authorize_resource :order
-  load_and_authorize_resource :order_detail, through: :order, except: [:create_batch]
+  load_and_authorize_resource :order_detail, through: :order, except: [ :create_batch ]
 
   def create
     if @order_detail.save
@@ -38,17 +38,17 @@ class OrderDetailsController < ApplicationController
   def start_preparation
     authorize! :start_preparation, @order_detail
     OrderDetails::StartPreparation.call(order_detail: @order_detail, created_by: current_user)
-    redirect_to order_path(@order), notice: "Preparación iniciada."
+    redirect_to after_detail_action_path, notice: "Preparación iniciada."
   rescue OrderDetails::StartPreparation::InvalidStatusError, OrderDetails::StartPreparation::InsufficientStockError => e
-    redirect_to order_path(@order), alert: e.message
+    redirect_to after_detail_action_path, alert: e.message
   end
 
   def ready
     authorize! :mark_ready, @order_detail
     OrderDetails::Ready.call(order_detail: @order_detail, created_by: current_user)
-    redirect_to order_path(@order), notice: "Platillo listo."
+    redirect_to after_detail_action_path, notice: "Platillo listo."
   rescue OrderDetails::Ready::InvalidStatusError => e
-    redirect_to order_path(@order), alert: e.message
+    redirect_to after_detail_action_path, alert: e.message
   end
 
   def serve
@@ -68,6 +68,14 @@ class OrderDetailsController < ApplicationController
   end
 
   private
+
+  # El cocinero trabaja en el tablero: tras mover un detalle se le devuelve
+  # al KDS en lugar de sacarlo a la vista de la orden.
+  def after_detail_action_path
+    return kds_path if params[:return_to] == "kds"
+
+    order_path(@order)
+  end
 
   def order_detail_params
     params.require(:order_detail).permit(:dish_id, :combo_id, :quantity, :notes)
