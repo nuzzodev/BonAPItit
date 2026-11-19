@@ -19,6 +19,12 @@ class OrderDetail < ApplicationRecord
   after_save_commit :recalculate_affected_order_totals
   after_destroy_commit :recalculate_order_total
 
+  # Notificaciones en vivo al KDS. Se emiten después del commit para que el
+  # cliente, al reconsultar el tablero, ya vea el estado nuevo. Un solo
+  # `after_commit` cubre alta, edición y borrado: registrar el mismo método
+  # en varias variantes `after_*_commit` hace que Rails lo deduplique.
+  after_commit :broadcast_kds_refresh
+
   # Ciclo de vida del detalle:
   #
   #   pending ──start_preparation──▶ in_preparation ──mark_ready──▶ ready
@@ -170,6 +176,10 @@ class OrderDetail < ApplicationRecord
   # para que nunca quede atascada.
   def reconcile_order_status
     order.reconcile_status!
+  end
+
+  def broadcast_kds_refresh
+    KdsChannel.broadcast_refresh
   end
 
   def cancelled_only_from_pending
