@@ -25,13 +25,13 @@ class Ability
   def manager_abilities
     # Catálogo completo
     can :manage, Ingredient
-    can :manage, Measure
+    can :read, Measure
     can :manage, Dish
     can :manage, Combo
     can :manage, Supplier
     can :manage, Customer
     can :manage, PaymentType
-    can :manage, Role
+    can :read, Role
     can :manage, User
     can :manage, Setting
 

@@ -1,11 +1,44 @@
-<% content_for :title, "Configuración — Tema" %>
+<% content_for :title, "Configuración" %>
 
 <%= render "shared/page_header",
       title: "Configuración",
-      subtitle: "Apariencia visual del sistema" %>
+      subtitle: "Apariencia visual y ajustes del sistema" %>
 
 <div class="row">
   <div class="col-lg-10 mx-auto">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header">
+        <h5 class="mb-0">
+          <i class="bi bi-sliders me-2"></i>Ajustes generales
+        </h5>
+      </div>
+      <div class="card-body">
+        <%= form_with url: settings_path, method: :patch, local: true, data: { turbo: false } do |f| %>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <%= f.label :restaurant_name, "Nombre del restaurante", class: "form-label" %>
+              <%= f.text_field :restaurant_name, value: @restaurant_name, class: "form-control", required: true %>
+            </div>
+            <div class="col-md-6">
+              <%= f.label :tax_rate, "Tasa de impuesto", class: "form-label" %>
+              <%= f.number_field :tax_rate,
+                    value: @tax_rate,
+                    step: "0.0001",
+                    min: 0,
+                    class: "form-control",
+                    required: true %>
+              <div class="form-text">
+                Fracción: 0.16 = 16%. Se aplica a órdenes nuevas; no altera órdenes congeladas.
+              </div>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end mt-3">
+            <%= f.submit "Guardar ajustes", class: "btn btn-primary" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
     <div class="card shadow-sm">
       <div class="card-header">
         <h5 class="mb-0">
@@ -61,19 +94,6 @@
             <%= f.submit "Guardar tema", class: "btn btn-primary" %>
           </div>
         <% end %>
-      </div>
-    </div>
-
-    <div class="card mt-3 border-info">
-      <div class="card-body">
-        <h6 class="mb-2">
-          <i class="bi bi-info-circle me-1"></i>Nota
-        </h6>
-        <p class="mb-0 small text-muted">
-          El tema se aplica inmediatamente después de guardar. Los demás ajustes del sistema
-          (<code>restaurant_name</code>, <code>tax_rate</code>) se gestionan por seed y no son
-          editables desde la interfaz.
-        </p>
       </div>
     </div>
   </div>

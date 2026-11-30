@@ -9,7 +9,7 @@ Rails.application.routes.draw do
   resources :ingredients do
     member { patch :restore }
   end
-  resources :measures, only: %i[index show new create edit update]
+  resources :measures, only: %i[index show]
   resources :dishes do
     member { patch :restore }
   end
@@ -25,7 +25,9 @@ Rails.application.routes.draw do
       patch :update_tip
     end
 
-    resource :invoice, only: :show
+  resource :invoice, only: :show do
+    member { get :ticket }
+  end
 
     resources :order_details, only: %i[create destroy] do
       collection do
@@ -58,9 +60,13 @@ Rails.application.routes.draw do
       patch :reject
     end
   end
-  resources :users, only: %i[index show new create edit update],
-            constraints: { id: /[0-9a-f-]{36}/i }
-  resources :roles, only: %i[index show new create edit update]
+  resources :users,
+            constraints: { id: /[0-9a-f-]{36}/i } do
+    member do
+      patch :restore
+    end
+  end
+  resources :roles, only: %i[index show]
   resource :settings, only: %i[edit update]
   resources :suppliers do
     collection do

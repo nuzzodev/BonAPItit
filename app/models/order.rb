@@ -89,6 +89,8 @@ class Order < ApplicationRecord
             presence: true, numericality: { greater_than_or_equal_to: 0 }
   validate :total_equals_subtotal_plus_tax_and_tip
   validate :totals_immutable_when_locked
+  validate :closed_at_immutable_when_locked
+  validate :customer_must_be_kept
 
   def changes_locked?
     LOCKED_STATUSES.include?(status)
@@ -139,8 +141,7 @@ class Order < ApplicationRecord
   end
 
   def current_tax_rate
-    raw = Setting.find_by(key: "tax_rate")&.value
-    raw.present? ? raw.to_d : 0.to_d
+    Setting.tax_rate
   end
 
   # Una orden pagada o cancelada ya no recalcula sus totales.
@@ -167,6 +168,21 @@ class Order < ApplicationRecord
 
   def stamp_closed_at
     self.closed_at = Time.current
+  end
+
+  def closed_at_immutable_when_locked
+    return unless persisted? && LOCKED_STATUSES.include?(status_in_database)
+    return if will_save_change_to_status? && !attribute_in_database(:closed_at).present? && closed_at.present?
+    return unless will_save_change_to_closed_at?
+
+    errors.add(:closed_at, "una orden cerrada no puede modificar closed_at")
+  end
+
+  def customer_must_be_kept
+    return if customer.nil?
+    return unless customer.discarded?
+
+    errors.add(:customer, "un cliente descartado no puede asociarse a una orden")
   end
 
   def broadcast_kds_refresh

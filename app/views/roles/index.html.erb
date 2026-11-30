@@ -1,0 +1,21 @@
+<% content_for :title, "Roles" %>
+
+<%= render "shared/page_header",
+      title: "Roles",
+      subtitle: "Roles y permisos del sistema" %>
+
+<%= render layout: "shared/filters_card", locals: { url: roles_path, show_discarded: true } do %>
+<% end %>
+
+<%= render "shared/index_table",
+      collection: @roles,
+      pagy: @pagy,
+      empty_message: "No hay roles.",
+      empty_icon: "person-badge",
+      row_class: ->(r) { r.discarded? ? "table-secondary" : "" },
+      columns: [
+        { header: "Nombre", value: ->(r) { safe_join([r.name, " ", discarded_badge(r)]) } },
+        { header: "Descripción", value: ->(r) { r.description.presence || "—" } },
+        { header: "Usuarios", value: ->(r) { r.users.kept.count }, class: "text-end" }
+      ],
+      row_actions: ->(r) { action_button("Ver", role_path(r), variant: :outline_secondary) } %>

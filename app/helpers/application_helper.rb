@@ -54,6 +54,8 @@ module ApplicationHelper
     "purchases"        => "bag-check",
     "wastes"           => "trash3",
     "users"            => "person-gear",
+    "roles"            => "person-badge",
+    "measures"         => "rulers",
     "settings"         => "sliders",
     "suppliers"        => "truck",
     "stock_movements"  => "arrow-repeat",
@@ -63,13 +65,13 @@ module ApplicationHelper
 
   def current_theme
     @current_theme ||= begin
-      theme = Setting.find_by(key: "theme")&.value.presence
+      theme = Setting.theme
       THEMES.include?(theme) ? theme : "oliva"
     end
   end
 
   def restaurant_name
-    @restaurant_name ||= Setting.find_by(key: "restaurant_name")&.value.presence || "BonAPItit"
+    @restaurant_name ||= Setting.restaurant_name
   end
 
   def page_title
@@ -128,6 +130,8 @@ module ApplicationHelper
       ] },
       { title: "Administración", items: [
         { label: "Usuarios", icon: "person-gear", path: users_path, ability: [ :manage, User ] },
+        { label: "Roles", icon: "person-badge", path: roles_path, ability: [ :read, Role ] },
+        { label: "Medidas", icon: "rulers", path: measures_path, ability: [ :read, Measure ] },
         { label: "Ajustes", icon: "sliders", path: edit_settings_path, ability: [ :manage, User ] }
       ] }
     ]

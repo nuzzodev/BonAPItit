@@ -1,0 +1,21 @@
+<% content_for :title, @role.name %>
+
+<%= render "shared/page_header",
+      title: @role.name,
+      subtitle: @role.description.presence || "Rol del sistema",
+      actions: capture { concat link_to("Volver", roles_path, class: "btn btn-outline-secondary") } %>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Nombre</dt>
+      <dd class="col-sm-9"><%= @role.name %></dd>
+      <dt class="col-sm-3">Descripción</dt>
+      <dd class="col-sm-9"><%= @role.description.presence || "—" %></dd>
+      <dt class="col-sm-3">Estado</dt>
+      <dd class="col-sm-9"><%= @role.discarded? ? "Descartado" : "Activo" %></dd>
+      <dt class="col-sm-3">Usuarios activos</dt>
+      <dd class="col-sm-9"><%= @role.users.kept.count %></dd>
+    </dl>
+  </div>
+</div>

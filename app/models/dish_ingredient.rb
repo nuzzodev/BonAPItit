@@ -5,6 +5,9 @@ class DishIngredient < ApplicationRecord
   belongs_to :ingredient, inverse_of: :dish_ingredients
   belongs_to :measure, inverse_of: :dish_ingredients
 
+  before_update :prevent_changes_on_sold_dish
+  before_destroy :prevent_destroy_on_sold_dish
+
   after_save_commit :recalculate_affected_dish_costs
   after_destroy_commit :recalculate_dish_cost
 
@@ -47,6 +50,20 @@ class DishIngredient < ApplicationRecord
     return if measure.type == ingredient.base_measure.type
 
     errors.add(:measure, "debe ser del mismo tipo que la medida base del ingrediente")
+  end
+
+  def prevent_changes_on_sold_dish
+    return if dish.nil? || !dish.sold?
+
+    errors.add(:base, "no se puede modificar un ingrediente de un plato que ya se vendió")
+    throw :abort
+  end
+
+  def prevent_destroy_on_sold_dish
+    return if dish.nil? || !dish.sold?
+
+    errors.add(:base, "no se puede eliminar un ingrediente de un plato que ya se vendió")
+    throw :abort
   end
 
   def recalculate_affected_dish_costs

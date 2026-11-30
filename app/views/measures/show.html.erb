@@ -1,0 +1,23 @@
+<% content_for :title, @measure.name %>
+
+<%= render "shared/page_header",
+      title: @measure.name,
+      subtitle: "#{@measure.type} · #{@measure.abbreviation}",
+      actions: capture { concat link_to("Volver", measures_path, class: "btn btn-outline-secondary") } %>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-4">Nombre</dt>
+      <dd class="col-sm-8"><%= @measure.name %></dd>
+      <dt class="col-sm-4">Abreviatura</dt>
+      <dd class="col-sm-8"><%= @measure.abbreviation %></dd>
+      <dt class="col-sm-4">Tipo</dt>
+      <dd class="col-sm-8"><%= @measure.type %></dd>
+      <dt class="col-sm-4">Factor base</dt>
+      <dd class="col-sm-8"><%= number_with_precision(@measure.factor_base, precision: 6) %></dd>
+      <dt class="col-sm-4">Es base</dt>
+      <dd class="col-sm-8"><%= @measure.is_base ? "Sí" : "No" %></dd>
+    </dl>
+  </div>
+</div>

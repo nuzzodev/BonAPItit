@@ -41,6 +41,11 @@ class Dish < ApplicationRecord
     save!
   end
 
+  def sold?
+    order_details.where.not(status: "cancelled").exists? ||
+      combos.joins(:order_details).where.not(order_details: { status: "cancelled" }).exists?
+  end
+
   private
 
   def calculate_cost_and_profitability

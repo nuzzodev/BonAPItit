@@ -12,6 +12,7 @@ class Payment < ApplicationRecord
   validate :total_must_complete_order
   validate :details_must_not_be_empty
   validate :payment_types_must_be_unique
+  validate :payment_type_must_be_kept
   validate :order_must_accept_payment
 
   before_update :prevent_changes
@@ -62,6 +63,19 @@ class Payment < ApplicationRecord
     return if type_ids.size == type_ids.uniq.size
 
     errors.add(:base, "No se permite repetir el mismo método de pago")
+  end
+
+  def payment_type_must_be_kept
+    kept_type_ids = PaymentType.kept.pluck(:id)
+    payment_details
+      .reject(&:marked_for_destruction?)
+      .map(&:payment_type_id)
+      .compact
+      .each do |type_id|
+        next if kept_type_ids.include?(type_id)
+
+        errors.add(:base, "un método de pago descartado no puede usarse")
+      end
   end
 
   # El pago es un comprobante: no se edita ni se elimina después de creado.

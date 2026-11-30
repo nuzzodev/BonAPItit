@@ -1,0 +1,71 @@
+<% content_for :pdf_title, "Ticket" %>
+<% content_for :pdf_subtitle, "Orden ##{@order.id.to_s[0..7]}" %>
+<% content_for :back_label, "Volver a la orden" %>
+<% content_for :back_path, order_path(@order) %>
+
+<% details = @order.order_details.reject(&:cancelled?) %>
+<% payment_details = @order.payments.flat_map(&:payment_details) %>
+
+<style>
+  @page { size: 80mm auto; margin: 4mm; }
+  body { width: 72mm; margin: 0 auto; font-size: 11px; line-height: 1.35; }
+  .ticket-center { text-align: center; }
+  .ticket-brand { font-weight: bold; font-size: 14px; }
+  .ticket-muted { color: #374151; font-size: 10px; }
+  .ticket-line { border-top: 1px dashed #111; margin: 6px 0; }
+  .ticket-row { display: flex; justify-content: space-between; gap: 8px; }
+  .ticket-total { font-weight: bold; font-size: 13px; }
+</style>
+
+<div class="ticket-center">
+  <div class="ticket-brand"><%= restaurant_name %></div>
+  <div class="ticket-muted">Ticket interno · No sustituye factura fiscal</div>
+</div>
+
+<div class="ticket-line"></div>
+
+<div class="ticket-row"><span>Orden</span><span>#<%= @order.id.to_s[0..7] %></span></div>
+<div class="ticket-row"><span>Estado</span><span><%= order_status_label(@order.status) %></span></div>
+<div class="ticket-row"><span>Cliente</span><span><%= @order.customer&.full_name || "Consumidor final" %></span></div>
+<div class="ticket-row"><span>Mesonero</span><span><%= @order.user.name.presence || @order.user.email %></span></div>
+<div class="ticket-row"><span>Apertura</span><span><%= l(@order.opened_at, format: :short) %></span></div>
+<% if @order.closed_at.present? %>
+  <div class="ticket-row"><span>Cierre</span><span><%= l(@order.closed_at, format: :short) %></span></div>
+<% end %>
+
+<div class="ticket-line"></div>
+
+<% if details.empty? %>
+  <p class="ticket-center ticket-muted">Sin detalles activos.</p>
+<% else %>
+  <% details.each do |detail| %>
+    <div class="ticket-row">
+      <span><%= detail.quantity %>x <%= detail.dish&.name || detail.combo&.name %></span>
+      <span><%= format_currency(detail.subtotal) %></span>
+    </div>
+  <% end %>
+<% end %>
+
+<div class="ticket-line"></div>
+
+<div class="ticket-row"><span>Subtotal</span><span><%= format_currency(@order.subtotal) %></span></div>
+<div class="ticket-row"><span>IVA (<%= number_to_percentage(@order.tax_rate.to_d * 100, precision: 0) %>)</span><span><%= format_currency(@order.tax) %></span></div>
+<div class="ticket-row"><span>Propina</span><span><%= format_currency(@order.tip) %></span></div>
+<div class="ticket-row ticket-total"><span>TOTAL</span><span><%= format_currency(@order.total) %></span></div>
+
+<div class="ticket-line"></div>
+
+<% if payment_details.any? %>
+  <% payment_details.each do |payment_detail| %>
+    <div class="ticket-row">
+      <span><%= payment_detail.payment_type.name %></span>
+      <span><%= format_currency(payment_detail.amount) %></span>
+    </div>
+  <% end %>
+<% else %>
+  <p class="ticket-center ticket-muted">Sin pagos registrados.</p>
+<% end %>
+
+<div class="ticket-line"></div>
+
+<p class="ticket-center ticket-muted">Montos en Bs. · <%= l(Time.current, format: :short) %></p>

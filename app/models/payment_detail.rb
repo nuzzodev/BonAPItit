@@ -10,6 +10,7 @@ class PaymentDetail < ApplicationRecord
   validate :payment_details_must_match_payment_total
   validate :payment_details_must_match_order_total
   validate :payment_type_must_be_unique_per_payment
+  validate :payment_type_must_be_kept
 
   before_update :prevent_changes
   before_destroy :prevent_destroy
@@ -56,6 +57,13 @@ class PaymentDetail < ApplicationRecord
     return if duplicates.empty?
 
     errors.add(:payment_type_id, "ya está registrado en este pago")
+  end
+
+  def payment_type_must_be_kept
+    return if payment_type.nil?
+    return if payment_type.kept?
+
+    errors.add(:payment_type, "no puede estar descartado")
   end
 
   # El desglose forma parte del comprobante: no se edita ni se elimina.

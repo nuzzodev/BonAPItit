@@ -1,0 +1,19 @@
+<% content_for :title, "Medidas" %>
+
+<%= render "shared/page_header",
+      title: "Medidas",
+      subtitle: "Unidades y conversión a medida base" %>
+
+<%= render "shared/index_table",
+      collection: @measures,
+      pagy: @pagy,
+      empty_message: "No hay medidas.",
+      empty_icon: "rulers",
+      columns: [
+        { header: "Nombre", value: ->(m) { m.name } },
+        { header: "Abreviatura", value: ->(m) { m.abbreviation } },
+        { header: "Tipo", value: ->(m) { m.type } },
+        { header: "Factor base", value: ->(m) { number_with_precision(m.factor_base, precision: 6) }, class: "text-end" },
+        { header: "Base", value: ->(m) { m.is_base ? "Sí" : "No" }, class: "text-end" }
+      ],
+      row_actions: ->(m) { action_button("Ver", measure_path(m), variant: :outline_secondary) } %>

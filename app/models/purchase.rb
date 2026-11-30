@@ -14,6 +14,7 @@ class Purchase < ApplicationRecord
   after_discard :remove_price_histories
 
   validates :date, presence: true
+  validate :payment_type_must_be_kept
   validates :invoice_number,
             uniqueness: {
               scope: :supplier_id,
@@ -38,6 +39,13 @@ class Purchase < ApplicationRecord
 
     errors.add(:base, "solo se puede anular una compra dentro del día siguiente a su carga")
     throw :abort
+  end
+
+  def payment_type_must_be_kept
+    return if payment_type.nil?
+    return if payment_type.kept?
+
+    errors.add(:payment_type, "no puede estar descartado")
   end
 
   def ensure_stock_reversed

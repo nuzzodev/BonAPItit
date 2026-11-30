@@ -59,6 +59,11 @@ class UsersController < ApplicationController
       return
     end
 
+    if last_kept_administrator?(@user)
+      redirect_to users_path, alert: "No se puede descartar el último administrador."
+      return
+    end
+
     @user.discard
     redirect_to users_path, notice: "Usuario descartado."
   end
@@ -74,5 +79,11 @@ class UsersController < ApplicationController
 
   def user_params
     params.require(:user).permit(:name, :username, :email, :role_id, :password, :password_confirmation)
+  end
+
+  def last_kept_administrator?(user)
+    return false unless user.role&.name == "Administrador" && user.kept?
+
+    User.kept.joins(:role).where(roles: { name: "Administrador" }).count <= 1
   end
 end

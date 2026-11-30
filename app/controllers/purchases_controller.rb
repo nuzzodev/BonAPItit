@@ -41,7 +41,7 @@ class PurchasesController < ApplicationController
       date: Date.parse(params.dig(:purchase, :date)),
       details: details,
       invoice_number: params.dig(:purchase, :invoice_number),
-      payment_type: PaymentType.find(params.dig(:purchase, :payment_type_id)),
+      payment_type: PaymentType.kept.find(params.dig(:purchase, :payment_type_id)),
       tax: params.dig(:purchase, :tax).presence || 0,
       notes: params.dig(:purchase, :notes),
       created_by: current_user
@@ -72,7 +72,7 @@ class PurchasesController < ApplicationController
     @measures = Measure.order(:type, :name)
     @suppliers = Supplier.kept.order(:name)
     @payment_types = PaymentType.kept.order(:name)
-    @default_tax = (Setting.find_by(key: "tax_rate")&.value.to_d * 100).round(2)
+    @default_tax = (Setting.tax_rate * 100).round(2)
   end
 
   def purchase_params
