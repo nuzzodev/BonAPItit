@@ -2,10 +2,9 @@ class Orders::Pay < ApplicationService
   class InvalidPaymentError < StandardError; end
   class InvalidStatusError < StandardError; end
 
-  def initialize(order:, details:, tip: 0, date: Time.current, created_by: nil)
+  def initialize(order:, details:, date: Time.current, created_by: nil)
     @order = order
     @details = details
-    @tip = tip.to_d
     @date = date
     @created_by = created_by
   end
@@ -15,11 +14,10 @@ class Orders::Pay < ApplicationService
       order = Order.lock.find(@order.id)
       ensure_payable!(order)
       ensure_no_previous_payment!(order)
+      ensure_all_details_served!(order)
 
-      apply_tax!(order)
-      apply_tip!(order)
-      recalculate_total!(order)
-
+      # El pago es el comprobante de una orden ya cerrada: no recalcula
+      # subtotal, IVA, propina ni total. Solo valida y registra el desglose.
       details = normalize_details(@details)
       validate_details_total!(details, order)
 
@@ -45,19 +43,11 @@ class Orders::Pay < ApplicationService
     raise InvalidPaymentError, "la orden ya tiene un pago registrado"
   end
 
-  def apply_tax!(order)
-    # Re-calcula con la tasa vigente. Si la tasa no cambió desde la creación,
-    # el resultado es el mismo. Si cambió, el tax final es el de la tasa actual.
-    order.tax = (order.subtotal.to_d * order.tax_rate).round(2)
-  end
+  def ensure_all_details_served!(order)
+    details = order.order_details.reload
+    return if details.any? && details.all? { |detail| detail.served? || detail.cancelled? }
 
-  def apply_tip!(order)
-    order.tip = @tip
-  end
-
-  def recalculate_total!(order)
-    order.total = order.subtotal.to_d + order.tax.to_d + order.tip.to_d
-    order.save!
+    raise InvalidStatusError, "la orden tiene platillos pendientes de servir"
   end
 
   def normalize_details(details)
@@ -72,15 +62,16 @@ class Orders::Pay < ApplicationService
   end
 
   def validate_details_total!(details, order)
-    details_total = details.sum { |detail| detail[:amount] }
-    return if details_total == order.total.to_d
+    details_total = details.sum { |detail| detail[:amount] }.round(2)
+    expected_total = order.total.to_d.round(2)
+    return if details_total == expected_total
 
-    diff = (details_total - order.total.to_d).abs
-    direction = details_total < order.total.to_d ? "faltan" : "sobran"
+    diff = (details_total - expected_total).abs
+    direction = details_total < expected_total ? "faltan" : "sobran"
 
     raise InvalidPaymentError,
       "#{direction.capitalize} #{format('%.2f', diff)} Bs. " \
-      "para completar el total de #{format('%.2f', order.total.to_d)} Bs."
+      "para completar el total de #{format('%.2f', expected_total)} Bs."
   end
 
   def create_payment!(order, details)

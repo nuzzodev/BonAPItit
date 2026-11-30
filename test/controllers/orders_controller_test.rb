@@ -47,4 +47,28 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     get orders_path
     assert_response :success
   end
+
+  test "cajero updates tip on served order without changing tax" do
+    order = orders(:served)
+    order.update!(tax_rate: 0.16) # subtotal 100 + IVA 16
+    sign_in users(:cajero)
+
+    patch update_tip_order_path(order), params: { tip: 10 }
+
+    assert_redirected_to order_path(order)
+    order.reload
+    assert_equal 10.0, order.tip.to_f
+    assert_equal 16.0, order.tax.to_f
+    assert_equal 126.0, order.total.to_f
+  end
+
+  test "mesonero cannot update tip on served order" do
+    order = orders(:served)
+    sign_in users(:mesonero)
+
+    patch update_tip_order_path(order), params: { tip: 10 }
+
+    assert_redirected_to root_path
+    assert_equal 0.0, order.reload.tip.to_f
+  end
 end

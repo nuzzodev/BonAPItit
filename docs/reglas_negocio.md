@@ -210,8 +210,9 @@
   - `served → paid`: solo `Orders::Pay`.
   - `open → cancelled`: solo si ningún detalle salió de `pending` (`Orders::Cancel`).
 - ✅ `subtotal` = suma de detalles no cancelados (`calculate_totals`).
-- ✅ `tax = subtotal × Setting[tax_rate]` (fracción). Solo en `Orders::Pay`.
-- ✅ `tip` manual.
+- ✅ `tax = subtotal × tax_rate` (fracción). La tasa se congela en `orders.tax_rate` al crear la orden y no cambia si `Setting[tax_rate]` cambia después.
+- ✅ `subtotal`, `tax`, `tip` y `total` se recalculan solo mientras la orden está abierta. En `paid`/`cancelled` quedan inmutables.
+- ✅ `tip` se captura en la orden antes del cobro; el pago no lo modifica.
 - ✅ `total = subtotal + tax + tip`.
 - ✅ `customer_id` opcional.
 - ✅ `user_id` obligatorio.
@@ -225,7 +226,7 @@
 - **Workaround Rails 8.1.4**: `recalculate_totals!` usa `order_details.reload` antes de `calculate_totals`.
 
 ### Deudas pendientes
-- ⏳ **`recalculate_totals!` no recalcula `tax`** post-pago. Aceptable (tax solo en `Orders::Pay`).
+- ✅ **Resuelto Fase 0**: `tax` se recalcula con la tasa congelada de la orden; en órdenes pagadas/canceladas no se recalcula.
 - ⏳ **§25 #2**: validar `Customer` descartado en nuevas órdenes.
 
 ---
@@ -262,8 +263,9 @@
 ## 13. `Payment` (§13)
 
 ### Reglas originales
-- ✅ Una orden tiene exactamente un `Payment`.
-- ✅ `total = order.total` (`total_must_complete_order`).
+- ✅ Una orden tiene exactamente un `Payment` (índice único en `payments.order_id`), con varios `payment_details` si hace falta.
+- ✅ `total = order.total` (`total_must_complete_order`). El pago no recalcula los totales de la orden.
+- ✅ Solo sobre una orden `served`.
 - ✅ `sum(payment_details.amount) == payment.total`.
 - ✅ `date` obligatoria.
 - ✅ `created_by_id` opcional.
@@ -275,7 +277,7 @@
 - **Workaround Rails 8.1.4**: `details_must_match_total` usa `Array(payment_details)`.
 
 ### Deudas pendientes
-- ⏳ **§25 #8**: idempotencia en `Orders::Pay` (doble click).
+- ✅ **Resuelto Fase 0**: índice único `payments.order_id` + `Order.lock` + `ensure_no_previous_payment!` evitan doble pago.
 
 ---
 
@@ -473,8 +475,10 @@
 - Testeado end-to-end en Fase 8 (`cost_cascade_test.rb`).
 
 ### 24.8 Cálculo de `tax`
-- ✅ Solo en `Orders::Pay`, desde `Setting[tax_rate]` (fracción).
-- **Refinamiento Fase 6**: **`recalculate_totals!` no recalcula `tax`**. Aceptable en flujo normal (tax post-pago).
+- ✅ Al crear la orden se congela `orders.tax_rate` desde `Setting[tax_rate]` (fracción).
+- ✅ `tax = subtotal × tax_rate` de la orden. Cambios posteriores en `Setting[tax_rate]` no afectan órdenes existentes.
+- ✅ `Orders::Pay` no recalcula `tax` ni `total`: solo registra el comprobante y valida que los detalles sumen `order.total`.
+- ✅ `recalculate_totals!` recalcula mientras la orden está abierta; en `paid`/`cancelled` no toca los totales.
 
 ### 24.9 `Current.user`
 - ✅ Para auditoría. Servicios reciben `created_by:` explícito.
@@ -520,7 +524,7 @@
 | 5 | Bloquear `DishIngredient` si el plato ya se vendió | ⏳ Pendiente |
 | 6 | No descartar `Role` con usuarios activos (en modelo) | ⏳ Pendiente |
 | 7 | No auto-descarte de `User` (en modelo) | ⏳ Pendiente |
-| 8 | Idempotencia en `Orders::Pay` | ⏳ Pendiente |
+| 8 | Idempotencia en `Orders::Pay` | ✅ **Resuelta Fase 0** |
 | 9 | `PurchaseDetail` rollback limpio | ⏳ Parcial (transacción) |
 | 10 | `StockMovements::Adjust` no permite `date` pasado | ⏳ Pendiente |
 
@@ -534,7 +538,7 @@
 | 3 | `Dish#sale_price` cambiable fuera de `SalePriceHistories::Create` | ⏳ Pendiente |
 | 4 | `Combo#recalculate_total_cost!` no dispara callbacks (no auditable) | ⏳ Pendiente |
 | 5 | `Combo#total_cost` devuelve 0 en vez de `nil` con 0 dishes | ⚠️ Discrepancia §5 |
-| 6 | `Order#recalculate_totals!` no recalcula `tax` post-pago | ⏳ Aceptable |
+| 6 | `Order#recalculate_totals!` no recalculaba `tax` post-pago | ✅ **Resuelta Fase 0** |
 | 8 | `yield_pct` no convertía `Parameters` a `Hash` | ✅ **Resuelta Fase 8** |
 | 8 | `accepts_nested_attributes_for` faltante en Dish/Combo/Payment | ✅ **Resuelta Fase 8** |
 | 8 | `audits.*_id` como integer con UUIDs | ✅ **Resuelta Fase 8** (migración) |

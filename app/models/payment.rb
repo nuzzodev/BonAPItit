@@ -12,6 +12,10 @@ class Payment < ApplicationRecord
   validate :total_must_complete_order
   validate :details_must_not_be_empty
   validate :payment_types_must_be_unique
+  validate :order_must_accept_payment
+
+  before_update :prevent_changes
+  before_destroy :prevent_destroy
 
   private
 
@@ -29,11 +33,18 @@ class Payment < ApplicationRecord
 
   def total_must_complete_order
     return if order.nil? || order.new_record? || total.nil?
+    return if total.to_d == order.total.to_d
 
-    other_payments_total = order.payments.where.not(id: id).sum(:total).to_d
-    return if other_payments_total + total.to_d == order.total.to_d
+    errors.add(:total, "debe ser igual al total de la orden")
+  end
 
-    errors.add(:total, "debe completar el total de la orden")
+  # Un pago solo tiene sentido sobre una orden ya servida. La orden pasa a
+  # `paid` después de crear el comprobante, por eso aquí se exige `served`.
+  def order_must_accept_payment
+    return if order.nil? || order.new_record?
+    return if order.served?
+
+    errors.add(:order, "debe estar servida para registrar el pago")
   end
 
   def details_must_not_be_empty
@@ -51,5 +62,16 @@ class Payment < ApplicationRecord
     return if type_ids.size == type_ids.uniq.size
 
     errors.add(:base, "No se permite repetir el mismo método de pago")
+  end
+
+  # El pago es un comprobante: no se edita ni se elimina después de creado.
+  def prevent_changes
+    errors.add(:base, "un pago registrado no puede modificarse")
+    throw :abort
+  end
+
+  def prevent_destroy
+    errors.add(:base, "un pago registrado no puede eliminarse")
+    throw :abort
   end
 end

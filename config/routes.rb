@@ -22,6 +22,7 @@ Rails.application.routes.draw do
     member do
       patch :cancel
       patch :serve_all
+      patch :update_tip
     end
 
     resource :invoice, only: :show

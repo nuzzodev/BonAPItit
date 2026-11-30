@@ -209,6 +209,24 @@
           <dt class="col-7 fw-bold fs-5 border-top pt-2 mt-2">Total</dt>
           <dd class="col-5 text-end fw-bold fs-5 border-top pt-2 mt-2"><%= format_currency(@order.total) %></dd>
         </dl>
+
+        <% if can?(:update_tip, @order) %>
+          <hr class="my-2">
+          <%= form_with url: update_tip_order_path(@order), method: :patch,
+                        local: true, class: "row g-2 align-items-end" do %>
+            <div class="col-7">
+              <%= label_tag :tip, "Propina", class: "form-label small text-muted mb-1" %>
+              <%= number_field_tag :tip, @order.tip, min: 0, step: "0.01",
+                                   class: "form-control form-control-sm" %>
+            </div>
+            <div class="col-5">
+              <%= submit_tag "Guardar", class: "btn btn-sm btn-outline-primary w-100" %>
+            </div>
+          <% end %>
+          <p class="text-muted small mb-0 mt-2">
+            <i class="bi bi-lock me-1"></i>La tasa de IVA de esta orden no cambia al ajustar la propina.
+          </p>
+        <% end %>
       </div>
       <% if @order.closed_at.present? %>
         <div class="card-footer text-muted small">

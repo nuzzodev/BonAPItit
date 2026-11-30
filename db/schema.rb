@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_12_143548) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_120300) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -217,6 +217,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_143548) do
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "tax_rate", precision: 5, scale: 4, null: false
     t.index ["customer_id"], name: "index_orders_on_customer_id"
     t.index ["opened_at"], name: "index_orders_on_opened_at"
     t.index ["status"], name: "index_orders_on_status"
@@ -256,7 +257,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_143548) do
     t.datetime "updated_at", null: false
     t.index ["created_by_id"], name: "index_payments_on_created_by_id"
     t.index ["date"], name: "index_payments_on_date"
-    t.index ["order_id"], name: "index_payments_on_order_id"
+    t.index ["order_id"], name: "index_payments_on_order_id", unique: true
   end
 
   create_table "purchase_details", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

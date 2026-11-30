@@ -3,19 +3,6 @@ class PaymentsController < ApplicationController
   load_and_authorize_resource :payment, through: :order
 
   def new
-    # Recalcular totales si el tax no está calculado (órdenes creadas antes del fix).
-    # Usar update_columns para no validar @payment (que CanCan construyó antes).
-    if @order.subtotal.to_d > 0 && @order.tax.to_d.zero? && @order.tax_rate.positive?
-      subtotal = @order.order_details
-                      .reject(&:marked_for_destruction?)
-                      .reject(&:cancelled?)
-                      .sum { |d| d.subtotal.to_d }
-      tax = (subtotal * @order.tax_rate).round(2)
-      total = subtotal + tax + @order.tip.to_d
-      @order.update_columns(subtotal: subtotal, tax: tax, total: total)
-      @order.reload
-    end
-
     @payment = @order.payments.build
     @payment.payment_details.build
     @payment_types = PaymentType.kept.order(:name)
@@ -24,17 +11,13 @@ class PaymentsController < ApplicationController
   def create
     authorize! :create, Payment
 
-    OrderDetails::ServeAll.call(order: @order, created_by: current_user) if servable_details_exist?
-
     details = normalize_details(payment_params[:payment_details_attributes])
-    tip = tip_param
 
-    validate_details!(details, tip)
+    validate_details!(details)
 
     Orders::Pay.call(
       order: @order,
       details: details,
-      tip: tip,
       created_by: current_user
     )
 
@@ -59,10 +42,6 @@ class PaymentsController < ApplicationController
     )
   end
 
-  def tip_param
-    (params.dig(:payment, :tip).presence || 0).to_d
-  end
-
   def normalize_details(attributes_hash)
     return [] if attributes_hash.blank?
 
@@ -77,7 +56,7 @@ class PaymentsController < ApplicationController
       end
   end
 
-  def validate_details!(details, tip)
+  def validate_details!(details)
     if details.blank?
       raise InvalidPaymentError, "Debe indicar al menos un método de pago."
     end
@@ -95,22 +74,6 @@ class PaymentsController < ApplicationController
       raise InvalidPaymentError, "No se permite repetir el mismo método de pago."
     end
 
-    expected_total = (@order.subtotal.to_d + @order.tax.to_d + tip).round(2)
-    details_total = details.sum { |d| d[:amount].to_d }.round(2)
-
-    if details_total != expected_total
-      diff = (details_total - expected_total).abs
-      if details_total < expected_total
-        raise InvalidPaymentError,
-          "Faltan #{format('%.2f', diff)} Bs. para completar el total de #{format('%.2f', expected_total)} Bs."
-      else
-        raise InvalidPaymentError,
-          "El monto excede el total por #{format('%.2f', diff)} Bs. Ajusta los montos."
-      end
-    end
-  end
-
-  def servable_details_exist?
-    @order.order_details.where(status: %w[in_preparation ready]).exists?
+    # La validación del total vive en Orders::Pay: una sola fuente de verdad.
   end
 end

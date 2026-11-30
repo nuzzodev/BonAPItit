@@ -6,10 +6,6 @@ export default class extends Controller {
     "row",
     "type",
     "amount",
-    "tip",
-    "summarySubtotal",
-    "summaryTax",
-    "summaryTip",
     "summaryTotal",
     "sumAmounts",
     "diff",
@@ -18,11 +14,9 @@ export default class extends Controller {
     "submitBtn",
     "count",
   ];
-  static values = {
-    subtotal: Number,
-    taxRate: Number,
-    tip: Number,
-  };
+  // El total viene congelado desde la orden. El navegador no recalcula
+  // impuestos ni propina: solo compara la suma de los métodos con ese total.
+  static values = { total: Number };
 
   connect() {
     this.recalculate();
@@ -47,19 +41,12 @@ export default class extends Controller {
   }
 
   recalculate() {
-    const tip = parseFloat(this.tipTarget.value) || 0;
-    const subtotal = this.subtotalValue;
-    const tax = Math.round(subtotal * this.taxRateValue * 100) / 100;
-    const total = Math.round((subtotal + tax + tip) * 100) / 100;
-
+    const total = this.totalValue;
     const amounts = this.amountTargets
       .map((input) => parseFloat(input.value) || 0)
       .reduce((sum, n) => sum + n, 0);
 
     // Actualizar resumen
-    this.summarySubtotalTarget.textContent = this.formatMoney(subtotal);
-    this.summaryTaxTarget.textContent = this.formatMoney(tax);
-    this.summaryTipTarget.textContent = this.formatMoney(tip);
     this.summaryTotalTarget.textContent = this.formatMoney(total);
     this.sumAmountsTarget.textContent = this.formatMoney(amounts);
 

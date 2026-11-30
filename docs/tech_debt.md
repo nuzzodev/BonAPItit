@@ -32,7 +32,7 @@
 | 5 | Bloquear edición de DishIngredient si el plato ya se vendió | DishIngredient | ⏳ Pendiente |
 | 6 | No descartar Role con usuarios activos (en modelo) | Role | ⏳ Pendiente |
 | 7 | No auto-descarte de User (en modelo) | User | ⏳ Pendiente |
-| 8 | Idempotencia en Orders::Pay | Payment | ⏳ Pendiente |
+| 8 | Idempotencia en Orders::Pay | Payment | ✅ **Resuelta** Fase 0 |
 | 9 | PurchaseDetail rollback limpio si falla price history | PurchaseDetail | ⏳ Pendiente |
 | 10 | StockMovements::Adjust no permite date pasado sin justificación | StockMovement | ⏳ Pendiente |
 
@@ -42,10 +42,10 @@
 
 | Fase | Deuda |
 |---|---|
-| 1 | `Setting#[]` y casteo de `value` no implementados. `Setting['tax_rate']` devuelve string, no Float. `Orders::Pay` lo castea con `.to_d`. |
+| 1 | `Setting#[]` y casteo de `value` no implementados. `Setting['tax_rate']` devuelve string, no Float. `Order` lo castea con `.to_d` al congelar la tasa. |
 | 3 | `Dish#sale_price` puede cambiarse con `update!` directo. Solo el controller usa `SalePriceHistories::Create`. Validación pendiente en modelo. |
 | 4 | `Combo#recalculate_total_cost!` usa `update_column` (sin callbacks). Idempotente pero no auditable. Evaluar si se necesita. |
-| 6 | `Order#recalculate_totals!` recalcula `subtotal` y `total`, pero no `tax` (que solo se aplica en `Orders::Pay`). Después de un pago, `tax` queda fijo. Aceptable en flujo normal. |
+| 6 | ✅ **Resuelta Fase 0**: `Order#recalculate_totals!` recalcula `subtotal`, `tax` y `total` con la tasa congelada de la orden; en `paid`/`cancelled` no recalcula. |
 
 ---
 

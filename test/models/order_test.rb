@@ -64,4 +64,52 @@ class OrderTest < ActiveSupport::TestCase
     assert_not orders(:in_preparation).changes_locked?
     assert_not orders(:served).changes_locked?
   end
+
+  # ---------- Fase 0: snapshot de IVA ----------
+
+  test "tax_rate is frozen at creation" do
+    Setting.find_by(key: "tax_rate").update!(value: "0.16")
+    o = Order.create!(user: users(:mesonero), opened_at: Time.current)
+
+    assert_equal 0.16.to_d, o.tax_rate
+
+    Setting.find_by(key: "tax_rate").update!(value: "0.20")
+    o.recalculate_totals!
+
+    assert_equal 0.16.to_d, o.reload.tax_rate
+  end
+
+  test "tax amount uses the frozen rate after Setting changes" do
+    Setting.find_by(key: "tax_rate").update!(value: "0.16")
+    o = Order.create!(user: users(:mesonero), opened_at: Time.current)
+    OrderDetail.create!(order: o, dish: dishes(:refresco_resale),
+                        quantity: 5, status: "pending")
+    o.recalculate_totals!
+    assert_equal 16.0, o.reload.tax.to_f
+    assert_equal 116.0, o.reload.total.to_f
+
+    Setting.find_by(key: "tax_rate").update!(value: "0.20")
+    o.recalculate_totals!
+
+    assert_equal 16.0, o.reload.tax.to_f
+    assert_equal 116.0, o.reload.total.to_f
+  end
+
+  test "paid order keeps its totals when recalculated" do
+    order = orders(:paid)
+    order.recalculate_totals!
+
+    assert_equal 50.0, order.reload.subtotal.to_f
+    assert_equal 8.0, order.reload.tax.to_f
+    assert_equal 2.0, order.reload.tip.to_f
+    assert_equal 60.0, order.reload.total.to_f
+  end
+
+  test "paid order cannot change its totals" do
+    order = orders(:paid)
+    order.tax = 10
+
+    assert_not order.valid?
+    assert_includes order.errors[:base], "los totales de una orden cerrada no pueden modificarse"
+  end
 end
