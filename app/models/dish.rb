@@ -1,5 +1,6 @@
 class Dish < ApplicationRecord
   include Discard::Model
+  include HasImages
   audited
 
   self.inheritance_column = nil

@@ -64,6 +64,7 @@ class DishesController < ApplicationController
   def dish_params
     base = params.require(:dish).permit(
       :name, :category, :type, :cost, :notes,
+      images: [],
       dish_ingredients_attributes: %i[id ingredient_id measure_id usable_quantity yield_pct _destroy],
       dish_combos_attributes: %i[id combo_id quantity _destroy]
     )

@@ -82,4 +82,56 @@ class DishesControllerTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to root_path
   end
+
+  test "gerente can associate up to 5 images on create" do
+    sign_in users(:gerente)
+    images = Array.new(5) { fixture_file_upload("image.png", "image/png") }
+
+    assert_difference "Dish.count", 1 do
+      post dishes_path, params: {
+        dish: {
+          name: "Plato con imágenes #{SecureRandom.hex(4)}",
+          type: "recipe",
+          sale_price: 100,
+          images: images
+        }
+      }
+    end
+
+    dish = Dish.order(created_at: :desc).first
+    assert_equal 5, dish.images.count
+  end
+
+  test "show and edit render individual image handling without touching lists" do
+    dish = Dish.create!(name: "Plato con imagen", type: "recipe", sale_price: 100, cost: 0)
+    dish.images.attach(fixture_file_upload("image.png", "image/png"))
+    sign_in users(:gerente)
+
+    get dish_path(dish)
+    assert_response :success
+    assert_select "img.img-thumbnail"
+
+    get edit_dish_path(dish)
+    assert_response :success
+    assert_select 'input[type="file"][name="dish[images][]"]'
+    assert_select "img.img-thumbnail"
+  end
+
+  test "more than 5 images renders new with 422" do
+    sign_in users(:gerente)
+    images = Array.new(6) { fixture_file_upload("image.png", "image/png") }
+
+    assert_no_difference "Dish.count" do
+      post dishes_path, params: {
+        dish: {
+          name: "Plato con demasiadas #{SecureRandom.hex(4)}",
+          type: "recipe",
+          sale_price: 100,
+          images: images
+        }
+      }
+    end
+
+    assert_response :unprocessable_entity
+  end
 end

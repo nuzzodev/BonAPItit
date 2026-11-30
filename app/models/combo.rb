@@ -1,5 +1,6 @@
 class Combo < ApplicationRecord
   include Discard::Model
+  include HasImages
   audited
 
   has_many :dish_combos, inverse_of: :combo

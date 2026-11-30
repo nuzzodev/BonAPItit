@@ -22,6 +22,43 @@
           local: true, data: { controller: "combo-form" } do |f| %>
       <%= render "form", combo: @combo, f: f %>
     <% end %>
+
+    <div class="card shadow-sm mt-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-images me-2"></i>Imágenes</h5>
+        <span class="badge bg-secondary"><%= @combo.image_count %>/<%= HasImages::MAX_IMAGES %></span>
+      </div>
+      <div class="card-body">
+        <% if @combo.images.attached? %>
+          <div class="row g-2 mb-3">
+            <% @combo.images.each do |image| %>
+              <div class="col-4 col-md-3">
+                <%= image_tag image,
+                      class: "img-thumbnail w-100",
+                      style: "height: 120px; object-fit: cover;",
+                      alt: image.filename.to_s %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+
+        <%= form_with url: combo_path(@combo), scope: :combo, method: :patch,
+              local: true, multipart: true do |image_form| %>
+          <div class="mb-2">
+            <%= image_form.label :images, "Añadir / reemplazar imágenes", class: "form-label" %>
+            <%= image_form.file_field :images,
+                  multiple: true,
+                  accept: "image/*",
+                  class: "form-control" %>
+            <div class="form-text">
+              Hasta <%= HasImages::MAX_IMAGES %> imágenes por combo.
+              Si seleccionas archivos, reemplazan las imágenes actuales.
+            </div>
+          </div>
+          <%= image_form.submit "Guardar imágenes", class: "btn btn-outline-primary" %>
+        <% end %>
+      </div>
+    </div>
   </div>
 
   <div class="col-lg-4">

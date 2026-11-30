@@ -49,4 +49,54 @@ class CombosControllerTest < ActionDispatch::IntegrationTest
     delete combo_path(combo)
     assert combo.reload.discarded?
   end
+
+  test "gerente can associate up to 5 images on create" do
+    sign_in users(:gerente)
+    images = Array.new(5) { fixture_file_upload("image.png", "image/png") }
+
+    assert_difference "Combo.count", 1 do
+      post combos_path, params: {
+        combo: {
+          name: "Combo con imágenes #{SecureRandom.hex(4)}",
+          sale_price: 200,
+          images: images
+        }
+      }
+    end
+
+    combo = Combo.order(created_at: :desc).first
+    assert_equal 5, combo.images.count
+  end
+
+  test "show and edit render individual image handling without touching lists" do
+    combo = Combo.create!(name: "Combo con imagen", sale_price: 200)
+    combo.images.attach(fixture_file_upload("image.png", "image/png"))
+    sign_in users(:gerente)
+
+    get combo_path(combo)
+    assert_response :success
+    assert_select "img.img-thumbnail"
+
+    get edit_combo_path(combo)
+    assert_response :success
+    assert_select 'input[type="file"][name="combo[images][]"]'
+    assert_select "img.img-thumbnail"
+  end
+
+  test "more than 5 images renders new with 422" do
+    sign_in users(:gerente)
+    images = Array.new(6) { fixture_file_upload("image.png", "image/png") }
+
+    assert_no_difference "Combo.count" do
+      post combos_path, params: {
+        combo: {
+          name: "Combo con demasiadas #{SecureRandom.hex(4)}",
+          sale_price: 200,
+          images: images
+        }
+      }
+    end
+
+    assert_response :unprocessable_entity
+  end
 end
