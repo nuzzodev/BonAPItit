@@ -1,0 +1,123 @@
+<% content_for :pdf_title, "Factura" %>
+<% content_for :pdf_subtitle, "Orden ##{@order.id.to_s[0..7]}" %>
+<% content_for :back_label, "Volver a la orden" %>
+<% content_for :back_path, order_path(@order) %>
+
+<% details = @order.order_details.reject(&:cancelled?) %>
+<% payment_details = @order.payments.flat_map(&:payment_details) %>
+
+<table class="info-grid">
+  <tr>
+    <td class="info-label">Cliente</td>
+    <td class="strong"><%= @order.customer&.full_name || "Consumidor final" %></td>
+    <td class="info-label">Orden</td>
+    <td class="strong">#<%= @order.id.to_s[0..7] %></td>
+  </tr>
+  <tr>
+    <td class="info-label">Documento</td>
+    <td><%= @order.customer&.document_number.presence || "—" %></td>
+    <td class="info-label">Estado</td>
+    <td><span class="badge"><%= order_status_label(@order.status) %></span></td>
+  </tr>
+  <tr>
+    <td class="info-label">Mesonero</td>
+    <td><%= @order.user.name.presence || @order.user.email %></td>
+    <td class="info-label">Apertura</td>
+    <td><%= l(@order.opened_at, format: :short) %></td>
+  </tr>
+  <tr>
+    <td class="info-label">Cierre</td>
+    <td><%= @order.closed_at.present? ? l(@order.closed_at, format: :short) : "—" %></td>
+    <td class="info-label">Notas</td>
+    <td><%= @order.notes.presence || "—" %></td>
+  </tr>
+</table>
+
+<h2>Detalles de la orden</h2>
+<% if details.empty? %>
+  <div class="empty">Esta orden no tiene detalles activos.</div>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th class="center">Cant.</th>
+        <th>Descripción</th>
+        <th class="num">Precio unitario</th>
+        <th class="num">Subtotal</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% details.each do |detail| %>
+        <tr>
+          <td class="center"><%= detail.quantity %></td>
+          <td>
+            <span class="strong"><%= detail.dish&.name || detail.combo&.name %></span>
+            <span class="muted"><%= detail.combo ? " · Combo" : "" %></span>
+            <% if detail.notes.present? %>
+              <div class="muted"><%= detail.notes %></div>
+            <% end %>
+          </td>
+          <td class="num"><%= format_currency(detail.unit_price) %></td>
+          <td class="num strong"><%= format_currency(detail.subtotal) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<table class="totals">
+  <tbody>
+    <tr>
+      <td class="muted">Subtotal</td>
+      <td class="num"><%= format_currency(@order.subtotal) %></td>
+    </tr>
+    <tr>
+      <td class="muted">Impuesto (<%= number_to_percentage(@order.tax_rate * 100, precision: 0) %>)</td>
+      <td class="num"><%= format_currency(@order.tax) %></td>
+    </tr>
+    <tr>
+      <td class="muted">Propina</td>
+      <td class="num"><%= format_currency(@order.tip) %></td>
+    </tr>
+    <tr class="total-row">
+      <td>Total</td>
+      <td class="num"><%= format_currency(@order.total) %></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Pagos registrados</h2>
+<% if payment_details.empty? %>
+  <div class="empty">Esta orden todavía no tiene pagos registrados.</div>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th>Método de pago</th>
+        <th>Referencia</th>
+        <th class="num">Monto</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% payment_details.each do |detail| %>
+        <tr>
+          <td><%= detail.payment_type.name %></td>
+          <td><%= detail.reference.presence || "—" %></td>
+          <td class="num strong"><%= format_currency(detail.amount) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<table class="signatures">
+  <tr>
+    <td>Firma del cliente</td>
+    <td>Firma del cajero</td>
+  </tr>
+</table>
+
+<p class="note">
+  Documento interno de control. No sustituye la factura fiscal exigida por el SENIAT.
+  Montos expresados en bolívares (Bs.).
+</p>

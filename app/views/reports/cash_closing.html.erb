@@ -1,0 +1,130 @@
+<% content_for :pdf_title, "Cierre de caja" %>
+<% content_for :pdf_subtitle, "Fecha: #{l(@report[:date], format: :long)}" %>
+<% content_for :back_label, "Volver a reportes" %>
+<% content_for :back_path, reports_path %>
+
+<% totals = @report[:totals] %>
+
+<table class="summary-table">
+  <tr>
+    <td>
+      <span class="summary-label">Total vendido</span>
+      <span class="summary-value"><%= format_currency(totals[:total]) %></span>
+    </td>
+    <td>
+      <span class="summary-label">Órdenes cobradas</span>
+      <span class="summary-value"><%= totals[:orders_count] %></span>
+    </td>
+    <td>
+      <span class="summary-label">Ticket promedio</span>
+      <span class="summary-value"><%= format_currency(totals[:average_ticket]) %></span>
+    </td>
+    <td>
+      <span class="summary-label">Propinas</span>
+      <span class="summary-value"><%= format_currency(totals[:tip]) %></span>
+    </td>
+  </tr>
+</table>
+
+<h2>Resumen</h2>
+<table>
+  <tbody>
+    <tr>
+      <td class="muted">Subtotal</td>
+      <td class="num"><%= format_currency(totals[:subtotal]) %></td>
+      <td class="muted">Impuesto (IVA)</td>
+      <td class="num"><%= format_currency(totals[:tax]) %></td>
+      <td class="muted">Propinas</td>
+      <td class="num"><%= format_currency(totals[:tip]) %></td>
+      <td class="strong">Total</td>
+      <td class="num strong"><%= format_currency(totals[:total]) %></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Desglose por método de pago</h2>
+<% if @report[:by_payment_type].empty? %>
+  <div class="empty">No hay pagos registrados para esta fecha.</div>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th>Método de pago</th>
+        <th class="num">Monto</th>
+        <th class="num">% del total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @report[:by_payment_type].each do |name, amount| %>
+        <tr>
+          <td><%= name %></td>
+          <td class="num"><%= format_currency(amount) %></td>
+          <td class="num">
+            <%= number_to_percentage(totals[:total].zero? ? 0 : amount.to_d / totals[:total] * 100, precision: 1) %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<h2>Ventas por empleado</h2>
+<% if @report[:by_employee].empty? %>
+  <div class="empty">No hay ventas atribuidas a empleados en esta fecha.</div>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th>Empleado</th>
+        <th>Rol</th>
+        <th class="num">Órdenes</th>
+        <th class="num">Total vendido</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @report[:by_employee].each do |row| %>
+        <tr>
+          <td><%= row[:user].name.presence || row[:user].email %></td>
+          <td><%= row[:user].role&.name || "Sin rol" %></td>
+          <td class="num"><%= row[:orders_count] %></td>
+          <td class="num strong"><%= format_currency(row[:total]) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<h2>Órdenes cobradas</h2>
+<% if @report[:orders].empty? %>
+  <div class="empty">No se cobraron órdenes en esta fecha.</div>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th>Hora</th>
+        <th>Orden</th>
+        <th>Cliente</th>
+        <th>Mesonero</th>
+        <th>Métodos de pago</th>
+        <th class="num">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @report[:orders].each do |order| %>
+        <% methods = order.payments.flat_map(&:payment_details).map { |detail| detail.payment_type.name }.uniq %>
+        <tr>
+          <td><%= l(order.closed_at, format: :short) %></td>
+          <td class="strong">#<%= order.id.to_s[0..7] %></td>
+          <td><%= order.customer&.full_name || "Consumidor final" %></td>
+          <td><%= order.user.name.presence || order.user.email %></td>
+          <td><%= methods.presence&.join(" · ") || "—" %></td>
+          <td class="num strong"><%= format_currency(order.total) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<p class="note">
+  Cierre generado a partir de órdenes en estado pagado. Los montos están expresados en bolívares (Bs.).
+</p>
