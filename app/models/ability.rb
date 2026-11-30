@@ -66,6 +66,7 @@ class Ability
     can :create, Order
     can :read,   Order
     can :update, Order, status: "open"
+    can :update_tip, Order, status: %w[open served]
     can :cancel, Order
     can :create, OrderDetail
     can :update, OrderDetail, status: "pending"

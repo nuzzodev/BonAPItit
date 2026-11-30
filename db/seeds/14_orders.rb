@@ -106,15 +106,11 @@ if Order.where(status: "paid").none?
   # OrderDetail; se recarga la orden para no usar un subtotal obsoleto.
   order.reload
 
-  # Orders::Pay aplica el impuesto desde settings antes de validar el pago,
-  # por lo que el monto debe calcularse con el mismo criterio.
-  tax_rate = Setting.find_by(key: "tax_rate")&.value.to_d || 0.to_d
-  amount   = order.subtotal.to_d + (order.subtotal.to_d * tax_rate).round(2)
-
+  # El IVA quedó congelado al crear la orden; el pago usa el total ya
+  # calculado y no vuelve a aplicar la tasa vigente en Settings.
   Orders::Pay.call(
     order:      order,
-    details:    [ { payment_type_id: efectivo.id, amount: amount, reference: nil } ],
-    tip:        0,
+    details:    [ { payment_type_id: efectivo.id, amount: order.total, reference: nil } ],
     created_by: cajero
   )
   puts "    ✓ Orden paid"

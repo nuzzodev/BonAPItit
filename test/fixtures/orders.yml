@@ -7,6 +7,7 @@ open:
   tax: 0
   tip: 0
   total: 0
+  tax_rate: 0
 
 in_preparation:
   user: mesonero
@@ -16,6 +17,7 @@ in_preparation:
   tax: 0
   tip: 0
   total: 0
+  tax_rate: 0
 
 served:
   user: mesonero
@@ -25,6 +27,7 @@ served:
   tax: 0
   tip: 0
   total: 100.00
+  tax_rate: 0
 
 paid:
   user: cajero
@@ -35,6 +38,7 @@ paid:
   tax: 8.00
   tip: 2.00
   total: 60.00
+  tax_rate: 0.16
 
 cancelled:
   user: mesonero
@@ -45,3 +49,4 @@ cancelled:
   tax: 0
   tip: 0
   total: 0
+  tax_rate: 0

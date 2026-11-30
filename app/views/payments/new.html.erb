@@ -23,9 +23,7 @@
               method: :post, local: true,
               data: {
                 controller: "payment-form",
-                payment_form_subtotal_value: @order.subtotal.to_f,
-                payment_form_tax_rate_value: @order.tax_rate.to_f,
-                payment_form_tip_value: @order.tip.to_f
+                payment_form_total_value: @order.total.to_f
               },
               class: "row g-3" do |f| %>
 
@@ -54,17 +52,10 @@
           <i class="bi bi-plus-circle"></i> Añadir método
         </button>
 
-        <div class="mt-3">
-          <%= f.label :tip, "Propina", class: "form-label small" %>
-          <div class="input-group input-group-sm">
-            <span class="input-group-text">Bs.</span>
-            <%= f.number_field :tip, step: "0.01", value: @order.tip || 0,
-                               class: "form-control",
-                               data: {
-                                 payment_form_target: "tip",
-                                 action: "input->payment-form#recalculate"
-                               } %>
-          </div>
+        <div class="alert alert-light border small mt-3 mb-0">
+          <i class="bi bi-info-circle me-1"></i>
+          La propina se define en la orden antes de cobrar.
+          <%= link_to "Ajustar propina", order_path(@order), class: "alert-link" %>.
         </div>
       </div>
     </div>
@@ -78,19 +69,19 @@
       <div class="card-body">
         <dl class="row mb-2">
           <dt class="col-7 text-muted">Subtotal</dt>
-          <dd class="col-5 text-end" data-payment-form-target="summarySubtotal">
+          <dd class="col-5 text-end">
             <%= format_currency(@order.subtotal) %>
           </dd>
 
           <dt class="col-7 text-muted">
             Impuesto (<%= number_to_percentage(@order.tax_rate * 100, precision: 0) %>)
           </dt>
-          <dd class="col-5 text-end" data-payment-form-target="summaryTax">
+          <dd class="col-5 text-end">
             <%= format_currency(@order.tax) %>
           </dd>
 
           <dt class="col-7 text-muted">Propina</dt>
-          <dd class="col-5 text-end" data-payment-form-target="summaryTip">
+          <dd class="col-5 text-end">
             <%= format_currency(@order.tip || 0) %>
           </dd>
 

@@ -5,6 +5,8 @@ class Order < ApplicationRecord
   IN_PROGRESS_STATUSES = %w[open in_preparation ready served].freeze
   # Estados terminales: la orden ya no admite cambios.
   LOCKED_STATUSES = %w[paid cancelled].freeze
+  # Campos que no pueden cambiar una vez que la orden está cerrada.
+  IMMUTABLE_TOTAL_ATTRIBUTES = %w[subtotal tax tax_rate tip total].freeze
 
   belongs_to :customer, optional: true, inverse_of: :orders
   belongs_to :user, inverse_of: :orders
@@ -14,7 +16,8 @@ class Order < ApplicationRecord
   has_many :payment_details, through: :payments
 
   accepts_nested_attributes_for :order_details, allow_destroy: true, reject_if: :all_blank
-  before_validation :calculate_totals
+  before_validation :assign_tax_rate, on: :create
+  before_validation :calculate_totals, unless: :totals_locked?
   after_update_commit :broadcast_kds_refresh, if: :saved_change_to_status?
 
   # Ciclo de vida de la orden:
@@ -85,6 +88,7 @@ class Order < ApplicationRecord
   validates :subtotal, :tax, :tip, :total,
             presence: true, numericality: { greater_than_or_equal_to: 0 }
   validate :total_equals_subtotal_plus_tax_and_tip
+  validate :totals_immutable_when_locked
 
   def changes_locked?
     LOCKED_STATUSES.include?(status)
@@ -120,16 +124,29 @@ class Order < ApplicationRecord
     end
   end
 
-  # §11 (revisado): la tasa de impuesto vive en Settings y se aplica
-  # en `calculate_totals` para que la factura muestre subtotal + tax + total
-  # desde la creación. `Orders::Pay` re-aplica el tax al cobrar (por si
-  # la tasa cambió entre la creación y el pago).
+  # La tasa se congela al crear la orden. Si la tasa global cambia después,
+  # esta orden conserva la suya y su IVA no se altera.
   def tax_rate
+    self[:tax_rate] || current_tax_rate
+  end
+
+  private
+
+  # ---- Snapshot de la tasa ----
+
+  def assign_tax_rate
+    self[:tax_rate] = current_tax_rate if self[:tax_rate].nil?
+  end
+
+  def current_tax_rate
     raw = Setting.find_by(key: "tax_rate")&.value
     raw.present? ? raw.to_d : 0.to_d
   end
 
-  private
+  # Una orden pagada o cancelada ya no recalcula sus totales.
+  def totals_locked?
+    persisted? && LOCKED_STATUSES.include?(status_in_database)
+  end
 
   # ---- Guardas de las transiciones ----
 
@@ -163,8 +180,8 @@ class Order < ApplicationRecord
                                 .reject(&:cancelled?)
                                 .sum { |detail| detail.subtotal.to_d }
 
-    # Tax calculado al vuelo con la tasa vigente en Settings.
-    self.tax = (subtotal.to_d * tax_rate).round(2)
+    # IVA congelado: usa la tasa de esta orden, no la vigente en Settings.
+    self.tax = (subtotal.to_d * tax_rate.to_d).round(2)
 
     self.tip = 0.to_d if tip.blank?
     self.total = subtotal + tax + tip
@@ -174,5 +191,14 @@ class Order < ApplicationRecord
     return if total == subtotal + tax + tip
 
     errors.add(:total, "debe ser igual al subtotal más el impuesto y la propina")
+  end
+
+  def totals_immutable_when_locked
+    return unless persisted? && LOCKED_STATUSES.include?(status_in_database)
+
+    changed_totals = changed & IMMUTABLE_TOTAL_ATTRIBUTES
+    return if changed_totals.empty?
+
+    errors.add(:base, "los totales de una orden cerrada no pueden modificarse")
   end
 end

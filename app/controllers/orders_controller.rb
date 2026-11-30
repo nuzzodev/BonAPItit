@@ -65,6 +65,18 @@ class OrdersController < ApplicationController
     redirect_to order_path(@order), alert: e.message
   end
 
+  # La propina es parte de la orden, no del comprobante de pago. Se ajusta
+  # antes de cobrar y recalcula el total sin tocar la tasa de IVA congelada.
+  def update_tip
+    tip = params[:tip].presence || 0
+
+    if @order.update(tip: tip)
+      redirect_to order_path(@order), notice: "Propina actualizada."
+    else
+      redirect_to order_path(@order), alert: @order.errors.full_messages.to_sentence
+    end
+  end
+
   private
 
   def order_params
