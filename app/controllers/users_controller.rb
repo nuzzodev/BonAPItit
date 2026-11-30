@@ -15,7 +15,7 @@ class UsersController < ApplicationController
       scope = scope.where("name ILIKE :q OR email ILIKE :q OR username ILIKE :q", q: q)
     end
 
-    @users = scope
+    @pagy, @users = pagy(scope)
     @roles = Role.kept.order(:name)
   end
 

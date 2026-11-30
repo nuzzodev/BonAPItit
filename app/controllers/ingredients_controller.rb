@@ -4,7 +4,7 @@ class IngredientsController < ApplicationController
   def index
     @show_discarded = params[:show_discarded].present?
     scope = @show_discarded ? Ingredient.with_discarded : Ingredient.kept
-    @ingredients = scope.includes(:base_measure).order(:name)
+    @pagy, @ingredients = pagy(scope.includes(:base_measure).order(:name))
   end
 
   def show; end

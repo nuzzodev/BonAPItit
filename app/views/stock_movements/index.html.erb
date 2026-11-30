@@ -39,6 +39,7 @@
 
 <%= render "shared/index_table",
       collection: @movements,
+      pagy: @pagy,
       empty_message: "No hay movimientos para los filtros seleccionados.",
       empty_icon: "list",
       columns: [

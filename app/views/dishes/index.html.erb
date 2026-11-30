@@ -25,6 +25,7 @@
 
 <%= render "shared/index_table",
       collection: @dishes,
+      pagy: @pagy,
       empty_message: "No hay platillos con esos filtros.",
       empty_icon: "egg-fried",
       row_class: ->(d) { d.discarded? ? "table-secondary" : "" },

@@ -8,7 +8,7 @@ class OrdersController < ApplicationController
       scope = scope.where(status: params[:status])
     end
 
-    @orders = scope
+    @pagy, @orders = pagy(scope)
     @status_filter = params[:status]
   end
 

@@ -26,7 +26,7 @@ class StockMovementsController < ApplicationController
       scope = scope.where("date <= ?", Date.parse(params[:to]).end_of_day)
     end
 
-    @movements = scope.limit(500)
+    @pagy, @movements = pagy(scope, limit: 50)
     @ingredients = Ingredient.kept.order(:name)
     @dishes = Dish.kept.where(type: "resale").order(:name)
   end

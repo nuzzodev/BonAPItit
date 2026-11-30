@@ -19,6 +19,7 @@
 
 <%= render "shared/index_table",
       collection: @ingredients,
+      pagy: @pagy,
       empty_message: "No hay ingredientes con esos filtros.",
       empty_icon: "basket",
       row_class: ->(i) { i.discarded? ? "table-secondary" : "" },

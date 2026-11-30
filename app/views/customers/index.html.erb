@@ -18,6 +18,7 @@
 
 <%= render "shared/index_table",
       collection: @customers,
+      pagy: @pagy,
       empty_message: "No hay clientes con esos filtros.",
       empty_icon: "people",
       row_class: ->(c) { c.discarded? ? "table-secondary" : "" },

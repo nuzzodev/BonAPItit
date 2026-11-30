@@ -30,6 +30,9 @@ gem "groupdate"
 gem "rails-i18n"
 gem "devise-i18n"
 
+# Paginación de listados.
+gem "pagy", "~> 43.6"
+
 # Reportes PDF generados desde vistas HTML (requiere el binario wkhtmltopdf).
 gem "wicked_pdf"
 

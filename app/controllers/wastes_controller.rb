@@ -17,7 +17,7 @@ class WastesController < ApplicationController
       scope = scope.where(type: params[:type])
     end
 
-    @wastes = scope
+    @pagy, @wastes = pagy(scope)
   end
 
   def show; end

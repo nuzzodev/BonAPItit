@@ -1,8 +1,11 @@
 class ApplicationController < ActionController::Base
+  include Pagy::Method
+
   allow_browser versions: :modern
 
   before_action :authenticate_user!, unless: :devise_controller?
   before_action :set_current_user,    unless: :devise_controller?
+  before_action :set_pagy_locale
 
   rescue_from CanCan::AccessDenied do |exception|
     respond_to do |format|
@@ -18,6 +21,11 @@ class ApplicationController < ActionController::Base
 
   def set_current_user
     Current.user = current_user
+  end
+
+  # Pagy usa su propio I18n; sincronizarlo con el locale de Rails.
+  def set_pagy_locale
+    Pagy::I18n.locale = I18n.locale
   end
 
   def current_user

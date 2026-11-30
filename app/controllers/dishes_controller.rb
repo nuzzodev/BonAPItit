@@ -14,7 +14,7 @@ class DishesController < ApplicationController
       scope = scope.where(type: params[:type])
     end
 
-    @dishes = scope.order(:type, :name)
+    @pagy, @dishes = pagy(scope.order(:type, :name))
   end
 
   def show; end

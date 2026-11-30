@@ -8,7 +8,7 @@
   - show_discarded_label: string — texto del switch (default: "Descartados").
   - clear_path: URL del botón "Limpiar" (default: url sin query).
 %>
-<% clear_path = local_assigns.fetch(:clear_path, url_for(request.query_parameters.merge(only_path: true).except("q", "role_id", "supplier_id", "from", "to", "status", "show_discarded"))) %>
+<% clear_path = local_assigns.fetch(:clear_path, url_for(request.query_parameters.merge(only_path: true).except("q", "role_id", "supplier_id", "from", "to", "status", "show_discarded", "page"))) %>
 <% show_discarded = local_assigns.fetch(:show_discarded, false) %>
 <% show_discarded_label = local_assigns.fetch(:show_discarded_label, "Descartados") %>
 

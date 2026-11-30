@@ -6,7 +6,7 @@ class SuppliersController < ApplicationController
     scope = @show_discarded ? Supplier.with_discarded : Supplier.kept
     @q = params[:q].to_s.strip
     scope = scope.where("name ILIKE :q OR rif ILIKE :q", q: "%#{@q}%") if @q.present?
-    @suppliers = scope.order(:name)
+    @pagy, @suppliers = pagy(scope.order(:name))
   end
 
   def show; end
