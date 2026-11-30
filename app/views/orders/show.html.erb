@@ -24,6 +24,10 @@
               safe_join([content_tag(:i, "", class: "bi bi-check2-all"), " Servir todos"])
             }
           end),
+          link_to(order_invoice_path(@order, format: :pdf),
+                  class: "btn btn-outline-dark d-inline-flex align-items-center gap-1") {
+            safe_join([content_tag(:i, "", class: "bi bi-file-earmark-pdf"), " Factura PDF"])
+          },
           link_to(orders_path, class: "btn btn-outline-secondary d-inline-flex align-items-center gap-1") {
             safe_join([content_tag(:i, "", class: "bi bi-arrow-left"), " Volver"])
           }

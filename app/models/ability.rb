@@ -52,6 +52,12 @@ class Ability
     # KDS solo lectura
     can :read, :kds
     can :read, :dashboard
+
+    # Reportes
+    can :read, :reports
+    can :read, :cash_closing
+    can :read, :monthly_sales
+    can :read, :top_employees
   end
 
   # ---------- CAJERO ----------
@@ -82,6 +88,10 @@ class Ability
 
     # Sin KDS
     can :read, :dashboard
+
+    # Reportes: el cajero solo puede ver el cierre de caja.
+    can :read, :reports
+    can :read, :cash_closing
   end
 
   # ---------- COCINERO ----------

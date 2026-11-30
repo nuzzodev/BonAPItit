@@ -1,0 +1,71 @@
+<% content_for :pdf_title, "Mejores empleados" %>
+<% content_for :pdf_subtitle, "Mes: #{l(@report[:month], format: '%B %Y').capitalize}" %>
+<% content_for :back_label, "Volver a reportes" %>
+<% content_for :back_path, reports_path %>
+
+<table class="summary-table">
+  <tr>
+    <td>
+      <span class="summary-label">Total vendido</span>
+      <span class="summary-value"><%= format_currency(@report[:total_sales]) %></span>
+    </td>
+    <td>
+      <span class="summary-label">Empleados con ventas</span>
+      <span class="summary-value"><%= @report[:rows].size %></span>
+    </td>
+    <td>
+      <span class="summary-label">Primer lugar</span>
+      <span class="summary-value">
+        <%= @report[:rows].first ? (@report[:rows].first[:user].name.presence || @report[:rows].first[:user].email) : "—" %>
+      </span>
+    </td>
+    <td>
+      <span class="summary-label">Mejor total</span>
+      <span class="summary-value">
+        <%= @report[:rows].first ? format_currency(@report[:rows].first[:total]) : "—" %>
+      </span>
+    </td>
+  </tr>
+</table>
+
+<h2>Ranking del mes</h2>
+<% if @report[:rows].empty? %>
+  <div class="empty">No hay ventas atribuidas a empleados en este mes.</div>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th class="center">#</th>
+        <th>Empleado</th>
+        <th>Rol</th>
+        <th class="num">Órdenes</th>
+        <th class="num">Ticket promedio</th>
+        <th>Participación</th>
+        <th class="num">Total vendido</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @report[:rows].each.with_index(1) do |row, index| %>
+        <tr>
+          <td class="center strong"><%= index %></td>
+          <td class="strong"><%= row[:user].name.presence || row[:user].email %></td>
+          <td><%= row[:role_name] %></td>
+          <td class="num"><%= row[:orders_count] %></td>
+          <td class="num"><%= format_currency(row[:average_ticket]) %></td>
+          <td>
+            <span style="display:inline-block;width:90px;height:6px;background:#e5e7eb;vertical-align:middle;">
+              <span style="display:block;height:6px;width:<%= [[row[:share_pct], 100].min, 0].max %>%;background:#4f5b44;"></span>
+            </span>
+            <span class="muted"><%= number_to_percentage(row[:share_pct], precision: 1) %></span>
+          </td>
+          <td class="num strong"><%= format_currency(row[:total]) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<p class="note">
+  La atribución es por mesonero asignado a la orden. Solo se consideran órdenes en estado pagado
+  y montos en bolívares (Bs.).
+</p>

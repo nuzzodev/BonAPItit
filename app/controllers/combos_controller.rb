@@ -57,7 +57,7 @@ class CombosController < ApplicationController
 
   private
 
-    def combo_params
+  def combo_params
     params.require(:combo).permit(
       :name, :notes,
       dish_combos_attributes: %i[id dish_id quantity _destroy]

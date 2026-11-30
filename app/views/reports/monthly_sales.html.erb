@@ -1,0 +1,139 @@
+<% content_for :pdf_title, "Ventas mensuales" %>
+<% content_for :pdf_subtitle, "Mes: #{l(@report[:month], format: '%B %Y').capitalize}" %>
+<% content_for :back_label, "Volver a reportes" %>
+<% content_for :back_path, reports_path %>
+
+<% totals = @report[:totals] %>
+
+<table class="summary-table">
+  <tr>
+    <td>
+      <span class="summary-label">Total vendido</span>
+      <span class="summary-value"><%= format_currency(totals[:total]) %></span>
+    </td>
+    <td>
+      <span class="summary-label">Órdenes cobradas</span>
+      <span class="summary-value"><%= totals[:orders_count] %></span>
+    </td>
+    <td>
+      <span class="summary-label">Ticket promedio</span>
+      <span class="summary-value"><%= format_currency(totals[:average_ticket]) %></span>
+    </td>
+    <td>
+      <span class="summary-label">Propinas</span>
+      <span class="summary-value"><%= format_currency(totals[:tip]) %></span>
+    </td>
+  </tr>
+</table>
+
+<h2>Resumen del mes</h2>
+<table>
+  <tbody>
+    <tr>
+      <td class="muted">Subtotal</td>
+      <td class="num"><%= format_currency(totals[:subtotal]) %></td>
+      <td class="muted">Impuesto (IVA)</td>
+      <td class="num"><%= format_currency(totals[:tax]) %></td>
+      <td class="muted">Propinas</td>
+      <td class="num"><%= format_currency(totals[:tip]) %></td>
+      <td class="strong">Total</td>
+      <td class="num strong"><%= format_currency(totals[:total]) %></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Ventas por día</h2>
+<% if @report[:days].empty? %>
+  <div class="empty">No hay ventas registradas en este mes.</div>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th class="num">Órdenes</th>
+        <th class="num">Subtotal</th>
+        <th class="num">IVA</th>
+        <th class="num">Propinas</th>
+        <th class="num">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @report[:days].each do |day| %>
+        <tr>
+          <td><%= l(day[:date], format: :short) %></td>
+          <td class="num"><%= day[:orders_count] %></td>
+          <td class="num"><%= format_currency(day[:subtotal]) %></td>
+          <td class="num"><%= format_currency(day[:tax]) %></td>
+          <td class="num"><%= format_currency(day[:tip]) %></td>
+          <td class="num strong"><%= format_currency(day[:total]) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td class="strong">Total del mes</td>
+        <td class="num strong"><%= totals[:orders_count] %></td>
+        <td class="num strong"><%= format_currency(totals[:subtotal]) %></td>
+        <td class="num strong"><%= format_currency(totals[:tax]) %></td>
+        <td class="num strong"><%= format_currency(totals[:tip]) %></td>
+        <td class="num strong"><%= format_currency(totals[:total]) %></td>
+      </tr>
+    </tfoot>
+  </table>
+<% end %>
+
+<h2>Métodos de pago</h2>
+<% if @report[:by_payment_type].empty? %>
+  <div class="empty">No hay pagos registrados en este mes.</div>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th>Método de pago</th>
+        <th class="num">Monto</th>
+        <th class="num">% del total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @report[:by_payment_type].each do |name, amount| %>
+        <tr>
+          <td><%= name %></td>
+          <td class="num"><%= format_currency(amount) %></td>
+          <td class="num">
+            <%= number_to_percentage(totals[:total].zero? ? 0 : amount.to_d / totals[:total] * 100, precision: 1) %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<h2>Platillos y combos más vendidos</h2>
+<% if @report[:top_products].empty? %>
+  <div class="empty">No hay productos vendidos en este mes.</div>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th class="center">#</th>
+        <th>Producto</th>
+        <th class="num">Cantidad</th>
+        <th class="num">Total vendido</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @report[:top_products].each.with_index(1) do |product, index| %>
+        <tr>
+          <td class="center"><%= index %></td>
+          <td><%= product[:name] %></td>
+          <td class="num"><%= product[:quantity] %></td>
+          <td class="num strong"><%= format_currency(product[:subtotal]) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<p class="note">
+  Reporte generado a partir de órdenes en estado pagado. Los montos están expresados en bolívares (Bs.).
+</p>

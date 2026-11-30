@@ -24,6 +24,8 @@ Rails.application.routes.draw do
       patch :serve_all
     end
 
+    resource :invoice, only: :show
+
     resources :order_details, only: %i[create destroy] do
       collection do
         post :create_batch
@@ -64,6 +66,14 @@ Rails.application.routes.draw do
       get :search
     end
     member { patch :restore }
+  end
+
+  resources :reports, only: :index do
+    collection do
+      get :cash_closing
+      get :monthly_sales
+      get :top_employees
+    end
   end
 
   get "kds", to: "kds#index", as: :kds

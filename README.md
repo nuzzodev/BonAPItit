@@ -11,6 +11,7 @@ Things you may want to cover:
 * System dependencies
 - yarn global
 - nodemon global 
+- `wkhtmltopdf` para los reportes PDF (ver `docs/reportes_pdf.md`). En Windows: `winget install wkhtmltopdf.wkhtmltox`.
 
 * Configuration
 - Copia `.env.example` a `.env` y define las credenciales de PostgreSQL (`DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`).

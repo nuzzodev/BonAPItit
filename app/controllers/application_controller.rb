@@ -8,6 +8,7 @@ class ApplicationController < ActionController::Base
     respond_to do |format|
       format.html { redirect_to root_path, alert: "No tienes permiso para acceder a esta sección." }
       format.json { head :forbidden }
+      format.any  { head :forbidden }
     end
   end
 

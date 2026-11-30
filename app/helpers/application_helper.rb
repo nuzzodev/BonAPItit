@@ -28,11 +28,23 @@ module ApplicationHelper
     "protein" => "lightning-charge"
   }.freeze
 
+  # Estados de orden en español para documentos (PDF, factura, reportes).
+  ORDER_STATUS_LABELS = {
+    "open"           => "Abierta",
+    "in_preparation" => "En preparación",
+    "ready"          => "Lista",
+    "served"         => "Servida",
+    "paid"           => "Pagada",
+    "cancelled"      => "Cancelada"
+  }.freeze
+
   # Icono de la página según el controlador (evita tocar 33 vistas).
   PAGE_ICONS = {
     "dashboard"        => "grid-1x2-fill",
     "kds"              => "fire",
     "orders"           => "receipt",
+    "invoices"         => "receipt",
+    "reports"          => "file-earmark-bar-graph",
     "order_details"    => "receipt",
     "payments"         => "cash-coin",
     "customers"        => "people",
@@ -110,6 +122,10 @@ module ApplicationHelper
         { label: "Mermas", icon: "trash3", path: wastes_path,
           ability: -> { can?(:manage, Waste) || can?(:create, Waste) } }
       ] },
+      { title: "Análisis", items: [
+        { label: "Reportes", icon: "file-earmark-bar-graph", path: reports_path,
+          ability: [ :read, :reports ] }
+      ] },
       { title: "Administración", items: [
         { label: "Usuarios", icon: "person-gear", path: users_path, ability: [ :manage, User ] },
         { label: "Ajustes", icon: "sliders", path: edit_settings_path, ability: [ :manage, User ] }
@@ -138,7 +154,7 @@ module ApplicationHelper
 
   def nav_link_to(label, path, **options)
     active = current_page?(path) || (path != root_path && request.path.start_with?(path))
-    options[:class] = [options[:class], "nav-link", ("active" if active)].compact.join(" ")
+    options[:class] = [ options[:class], "nav-link", ("active" if active) ].compact.join(" ")
     link_to label, path, **options
   end
 
@@ -150,6 +166,10 @@ module ApplicationHelper
     }[status.to_s] || "secondary"
     content_tag(:span, status.to_s.humanize,
                 class: "badge status-badge bg-#{color}")
+  end
+
+  def order_status_label(status)
+    ORDER_STATUS_LABELS.fetch(status.to_s, status.to_s.humanize)
   end
 
   def format_currency(amount)
@@ -182,7 +202,7 @@ module ApplicationHelper
   # `method:` va como keyword de `button_to`, NO dentro de `form:`.
   # `form:` solo se usa para opciones del <form> (data, class, etc.).
   def action_button(label, path, variant: :outline_secondary, method: :get, icon: nil, confirm: nil, size: :sm, title: nil)
-    classes = ["btn", "btn-#{size}", "btn-#{variant.to_s.tr('_', '-')}"]
+    classes = [ "btn", "btn-#{size}", "btn-#{variant.to_s.tr('_', '-')}" ]
     tooltip_title = title || label
 
     content = safe_join([

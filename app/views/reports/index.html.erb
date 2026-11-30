@@ -1,0 +1,90 @@
+<% content_for :title, "Reportes" %>
+
+<%= render "shared/page_header",
+      title: "Reportes",
+      subtitle: "Cierres de caja, ventas y desempeño del equipo" %>
+
+<div class="row g-3">
+  <% if can?(:read, :cash_closing) %>
+    <div class="col-lg-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body d-flex flex-column">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="bg-primary bg-opacity-10 text-primary rounded-2 p-2">
+              <i class="bi bi-cash-stack fs-5"></i>
+            </span>
+            <h2 class="h5 mb-0">Cierre de caja</h2>
+          </div>
+          <p class="text-muted small">
+            Ventas cobradas en un día, desglose por método de pago y por empleado.
+          </p>
+
+          <%= form_with url: cash_closing_reports_path, method: :get, class: "mt-auto" do %>
+            <div class="mb-2">
+              <%= label_tag :date, "Fecha", class: "form-label small mb-1" %>
+              <%= date_field_tag :date, Date.current, class: "form-control" %>
+            </div>
+            <%= submit_tag "Ver cierre", class: "btn btn-primary w-100" %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <% if can?(:read, :monthly_sales) %>
+    <div class="col-lg-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body d-flex flex-column">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="bg-success bg-opacity-10 text-success rounded-2 p-2">
+              <i class="bi bi-graph-up-arrow fs-5"></i>
+            </span>
+            <h2 class="h5 mb-0">Ventas mensuales</h2>
+          </div>
+          <p class="text-muted small">
+            Totales del mes, ventas día a día y platillos más vendidos.
+          </p>
+
+          <%= form_with url: monthly_sales_reports_path, method: :get, class: "mt-auto" do %>
+            <div class="mb-2">
+              <%= label_tag :month, "Mes", class: "form-label small mb-1" %>
+              <%= month_field_tag :month, Date.current.strftime("%Y-%m"), class: "form-control" %>
+            </div>
+            <%= submit_tag "Ver reporte", class: "btn btn-success w-100" %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <% if can?(:read, :top_employees) %>
+    <div class="col-lg-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body d-flex flex-column">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="bg-warning bg-opacity-10 text-warning rounded-2 p-2">
+              <i class="bi bi-trophy fs-5"></i>
+            </span>
+            <h2 class="h5 mb-0">Mejores empleados</h2>
+          </div>
+          <p class="text-muted small">
+            Ranking del mes según las ventas de las órdenes atendidas.
+          </p>
+
+          <%= form_with url: top_employees_reports_path, method: :get, class: "mt-auto" do %>
+            <div class="mb-2">
+              <%= label_tag :month, "Mes", class: "form-label small mb-1" %>
+              <%= month_field_tag :month, Date.current.strftime("%Y-%m"), class: "form-control" %>
+            </div>
+            <%= submit_tag "Ver ranking", class: "btn btn-warning w-100" %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<p class="text-muted small mt-4 mb-0">
+  <i class="bi bi-info-circle me-1"></i>
+  Cada reporte se puede descargar en PDF desde su vista previa.
+</p>
