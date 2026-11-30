@@ -10,7 +10,7 @@ class CombosController < ApplicationController
       scope = scope.where("name ILIKE :q", q: "%#{@q}%")
     end
 
-    @combos = scope.order(:name)
+    @pagy, @combos = pagy(scope.order(:name))
   end
 
   def show; end

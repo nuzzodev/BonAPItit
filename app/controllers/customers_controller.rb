@@ -6,7 +6,7 @@ class CustomersController < ApplicationController
     scope = @show_discarded ? Customer.with_discarded : Customer.kept
     @q = params[:q].to_s.strip
     scope = scope.where("full_name ILIKE :q OR document_number ILIKE :q", q: "%#{@q}%") if @q.present?
-    @customers = scope.order(:full_name)
+    @pagy, @customers = pagy(scope.order(:full_name))
   end
 
   def show; end

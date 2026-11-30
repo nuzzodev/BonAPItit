@@ -50,6 +50,22 @@ class CustomersControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "John Doe"
   end
 
+  test "GET index pagina los resultados y conserva el filtro" do
+    30.times do |i|
+      Customer.create!(
+        full_name: "Paginado #{format('%02d', i)}",
+        document_number: "V-#{10_000_000 + i}"
+      )
+    end
+
+    get customers_url(q: "Paginado", page: 2)
+
+    assert_response :success
+    assert_select "table.app-table tbody tr", count: 5
+    assert_select "nav.pagy-bootstrap a.page-link[href*='q=Paginado']"
+    assert_includes response.body, "26-30 de 30"
+  end
+
   # --- SHOW ---
   test "GET show responde 200 para cliente activo" do
     get customer_url(customers(:ana))

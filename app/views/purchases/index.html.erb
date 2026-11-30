@@ -27,6 +27,7 @@
 
 <%= render "shared/index_table",
       collection: @purchases,
+      pagy: @pagy,
       empty_message: "No hay compras registradas.",
       empty_icon: "bag",
       row_class: ->(p) { p.discarded? ? "table-secondary" : "" },

@@ -13,6 +13,7 @@
   - empty_icon: icono Bootstrap para el estado vacío (default: "inbox").
   - title: título opcional (para el card, si no se renderiza page_header arriba).
   - responsive: bool (default: true).
+  - pagy: objeto Pagy con la página actual (opcional).
 %>
 <% collection = local_assigns.fetch(:collection) %>
 <% columns = local_assigns.fetch(:columns) %>
@@ -20,6 +21,7 @@
 <% row_actions = local_assigns[:row_actions] %>
 <% empty_message = local_assigns.fetch(:empty_message, "No hay registros.") %>
 <% empty_icon = local_assigns.fetch(:empty_icon, "inbox") %>
+<% pagy = local_assigns[:pagy] %>
 
 <% if collection.empty? %>
   <div class="card">
@@ -30,6 +32,12 @@
       <p class="text-muted mb-0"><%= empty_message %></p>
     </div>
   </div>
+  <%# Página fuera de rango: permite volver a una página válida. %>
+  <% if pagy && pagy.last > 1 %>
+    <div class="d-flex justify-content-end mt-2">
+      <%== pagy.series_nav(:bootstrap) %>
+    </div>
+  <% end %>
 <% else %>
   <div class="card table-card overflow-hidden">
     <div class="table-responsive">
@@ -66,5 +74,13 @@
         </tbody>
       </table>
     </div>
+    <% if pagy %>
+      <div class="card-footer bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="small text-muted"><%== pagy.info_tag %></div>
+        <% if pagy.last > 1 %>
+          <%== pagy.series_nav(:bootstrap) %>
+        <% end %>
+      </div>
+    <% end %>
   </div>
 <% end %>

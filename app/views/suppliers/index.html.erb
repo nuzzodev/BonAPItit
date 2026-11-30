@@ -19,6 +19,7 @@
 
 <%= render "shared/index_table",
       collection: @suppliers,
+      pagy: @pagy,
       empty_message: "No hay proveedores registrados.",
       empty_icon: "truck",
       row_class: ->(s) { s.discarded? ? "table-secondary" : "" },

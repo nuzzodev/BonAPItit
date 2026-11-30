@@ -19,6 +19,7 @@
 
 <%= render "shared/index_table",
       collection: @combos,
+      pagy: @pagy,
       empty_message: "No hay combos con esos filtros.",
       empty_icon: "box-seam",
       row_class: ->(c) { c.discarded? ? "table-secondary" : "" },

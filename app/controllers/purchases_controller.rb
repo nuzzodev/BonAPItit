@@ -18,7 +18,7 @@ class PurchasesController < ApplicationController
       scope = scope.where("date <= ?", Date.parse(params[:to]))
     end
 
-    @purchases = scope
+    @pagy, @purchases = pagy(scope)
     @suppliers = Supplier.kept.order(:name)
   end
 

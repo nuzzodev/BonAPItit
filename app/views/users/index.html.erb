@@ -24,6 +24,7 @@
 
 <%= render "shared/index_table",
       collection: @users,
+      pagy: @pagy,
       empty_message: "No hay usuarios con esos filtros.",
       empty_icon: "people",
       row_class: ->(u) { u.discarded? ? "table-secondary" : "" },
