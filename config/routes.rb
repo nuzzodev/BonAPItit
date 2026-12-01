@@ -11,10 +11,18 @@ Rails.application.routes.draw do
   end
   resources :measures, only: %i[index show]
   resources :dishes do
-    member { patch :restore }
+    member do
+      patch :restore
+      post :add_images
+      delete :remove_image
+    end
   end
   resources :combos do
-    member { patch :restore }
+    member do
+      patch :restore
+      post :add_images
+      delete :remove_image
+    end
   end
   resources :sale_price_histories, only: %i[new create]
 

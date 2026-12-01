@@ -29,34 +29,16 @@
         <span class="badge bg-secondary"><%= @dish.image_count %>/<%= HasImages::MAX_IMAGES %></span>
       </div>
       <div class="card-body">
-        <% if @dish.images.attached? %>
-          <div class="row g-2 mb-3">
-            <% @dish.images.each do |image| %>
-              <div class="col-4 col-md-3">
-                <%= image_tag image,
-                      class: "img-thumbnail w-100",
-                      style: "height: 120px; object-fit: cover;",
-                      alt: image.filename.to_s %>
-              </div>
-            <% end %>
-          </div>
-        <% end %>
+        <%= render "shared/image_gallery",
+              record: @dish,
+              thumb_height: 140,
+              remove_path: ->(image) { remove_image_dish_path(@dish, image_id: image.id) } %>
 
-        <%= form_with url: dish_path(@dish), scope: :dish, method: :patch,
-              local: true, multipart: true do |f| %>
-          <div class="mb-2">
-            <%= f.label :images, "Añadir / reemplazar imágenes", class: "form-label" %>
-            <%= f.file_field :images,
-                  multiple: true,
-                  accept: "image/*",
-                  class: "form-control" %>
-            <div class="form-text">
-              Hasta <%= HasImages::MAX_IMAGES %> imágenes por platillo.
-              Si seleccionas archivos, reemplazan las imágenes actuales.
-            </div>
-          </div>
-          <%= f.submit "Guardar imágenes", class: "btn btn-outline-primary" %>
-        <% end %>
+        <div class="mt-3">
+          <%= render "shared/image_uploader",
+                record: @dish,
+                upload_path: add_images_dish_path(@dish) %>
+        </div>
       </div>
     </div>
   </div>

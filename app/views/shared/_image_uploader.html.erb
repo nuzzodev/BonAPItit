@@ -1,0 +1,74 @@
+<%#
+  Uploader didáctico para agregar imágenes a un plato o combo.
+
+  Parámetros:
+  - record: Dish o Combo (obligatorio).
+  - upload_path: URL que recibe las imágenes nuevas (obligatorio).
+  - remaining_slots: espacios disponibles (default: MAX_IMAGES - image_count).
+  - max_images: máximo permitido (default: HasImages::MAX_IMAGES).
+  - input_id: id del input file (default: dom_id(record, :images_input)).
+
+  Agrega archivos sin reemplazar los existentes. La selección se confirma con
+  el botón "Guardar imágenes".
+%>
+<% record = local_assigns.fetch(:record) %>
+<% upload_path = local_assigns.fetch(:upload_path) %>
+<% max_images = local_assigns.fetch(:max_images, HasImages::MAX_IMAGES) %>
+<% remaining_slots = local_assigns.fetch(:remaining_slots, max_images - record.image_count) %>
+<% input_id = local_assigns.fetch(:input_id, dom_id(record, :images_input)) %>
+
+<% if remaining_slots <= 0 %>
+  <div class="alert alert-info d-flex align-items-center gap-2 mb-0">
+    <i class="bi bi-check2-circle fs-5"></i>
+    <span>
+      Ya tienes el máximo de <strong><%= max_images %></strong> imágenes.
+      Elimina alguna para poder agregar otra.
+    </span>
+  </div>
+<% else %>
+  <%= form_with url: upload_path,
+        scope: record.model_name.param_key,
+        method: :post,
+        local: true,
+        multipart: true,
+        class: "image-uploader",
+        data: {
+          controller: "image-upload",
+          image_upload_max_value: remaining_slots
+        } do |f| %>
+    <label class="image-uploader__dropzone" for="<%= input_id %>"
+           data-action="dragover->image-upload#dragover dragleave->image-upload#dragleave drop->image-upload#drop">
+      <span class="image-uploader__icon">
+        <i class="bi bi-cloud-arrow-up-fill"></i>
+      </span>
+      <span class="image-uploader__text">
+        <span class="fw-semibold d-block">Añadir imágenes</span>
+        <small class="text-muted">
+          Haz click o arrastra tus fotos aquí. Puedes agregar hasta
+          <strong><%= remaining_slots %></strong> imagen(es) más.
+        </small>
+      </span>
+      <span class="badge bg-secondary"><%= remaining_slots %> restantes</span>
+    </label>
+
+    <%= f.file_field :images,
+          id: input_id,
+          multiple: true,
+          accept: "image/*",
+          class: "d-none",
+          data: {
+            image_upload_target: "input",
+            action: "change->image-upload#choose"
+          } %>
+
+    <div class="image-uploader__footer">
+      <small class="text-muted" data-image-upload-target="status">
+        Ningún archivo seleccionado.
+      </small>
+      <%= f.submit "Guardar imágenes",
+            class: "btn btn-sm btn-primary d-inline-flex align-items-center gap-1",
+            disabled: true,
+            data: { image_upload_target: "submit" } %>
+    </div>
+  <% end %>
+<% end %>

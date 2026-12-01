@@ -29,34 +29,16 @@
         <span class="badge bg-secondary"><%= @combo.image_count %>/<%= HasImages::MAX_IMAGES %></span>
       </div>
       <div class="card-body">
-        <% if @combo.images.attached? %>
-          <div class="row g-2 mb-3">
-            <% @combo.images.each do |image| %>
-              <div class="col-4 col-md-3">
-                <%= image_tag image,
-                      class: "img-thumbnail w-100",
-                      style: "height: 120px; object-fit: cover;",
-                      alt: image.filename.to_s %>
-              </div>
-            <% end %>
-          </div>
-        <% end %>
+        <%= render "shared/image_gallery",
+              record: @combo,
+              thumb_height: 140,
+              remove_path: ->(image) { remove_image_combo_path(@combo, image_id: image.id) } %>
 
-        <%= form_with url: combo_path(@combo), scope: :combo, method: :patch,
-              local: true, multipart: true do |image_form| %>
-          <div class="mb-2">
-            <%= image_form.label :images, "Añadir / reemplazar imágenes", class: "form-label" %>
-            <%= image_form.file_field :images,
-                  multiple: true,
-                  accept: "image/*",
-                  class: "form-control" %>
-            <div class="form-text">
-              Hasta <%= HasImages::MAX_IMAGES %> imágenes por combo.
-              Si seleccionas archivos, reemplazan las imágenes actuales.
-            </div>
-          </div>
-          <%= image_form.submit "Guardar imágenes", class: "btn btn-outline-primary" %>
-        <% end %>
+        <div class="mt-3">
+          <%= render "shared/image_uploader",
+                record: @combo,
+                upload_path: add_images_combo_path(@combo) %>
+        </div>
       </div>
     </div>
   </div>

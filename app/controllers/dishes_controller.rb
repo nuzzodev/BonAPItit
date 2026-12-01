@@ -4,6 +4,7 @@ class DishesController < ApplicationController
  def index
     @show_discarded = params[:show_discarded].present?
     scope = @show_discarded ? Dish.with_discarded : Dish.kept
+    scope = scope.with_attached_images
 
     @q = params[:q].to_s.strip
     if @q.present?
@@ -57,6 +58,27 @@ class DishesController < ApplicationController
     authorize! :update, @dish
     @dish.undiscard
     redirect_to dishes_path(show_discarded: true), notice: "Platillo restaurado."
+  end
+
+  def add_images
+    files = Array(params.dig(:dish, :images)).reject(&:blank?)
+    remaining = HasImages::MAX_IMAGES - @dish.image_count
+
+    if files.empty?
+      redirect_to edit_dish_path(@dish), alert: "Selecciona al menos una imagen para agregar."
+    elsif files.size > remaining
+      redirect_to edit_dish_path(@dish),
+                  alert: "Solo puedes agregar #{remaining} imagen(es) más. El máximo es #{HasImages::MAX_IMAGES}."
+    else
+      @dish.images.attach(files)
+      redirect_to edit_dish_path(@dish), notice: "Imágenes agregadas correctamente."
+    end
+  end
+
+  def remove_image
+    attachment = @dish.images_attachments.find(params[:image_id])
+    attachment.purge
+    redirect_to edit_dish_path(@dish), notice: "Imagen eliminada correctamente."
   end
 
   private

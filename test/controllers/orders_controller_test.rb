@@ -34,6 +34,31 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
   end
 
+  test "new order picker shows product images" do
+    dish = Dish.create!(name: "Plato picker con foto #{SecureRandom.hex(2)}", type: "recipe",
+                        sale_price: 100, cost: 0)
+    dish.images.attach(fixture_file_upload("image.png", "image/png"))
+    sign_in users(:cajero)
+
+    get new_order_path
+
+    assert_response :success
+    assert_select "#dishPickerModal .dish-picker-card img.product-image__img[src*='/rails/active_storage']"
+  end
+
+  test "existing order add picker shows product images" do
+    dish = Dish.create!(name: "Plato picker orden #{SecureRandom.hex(2)}", type: "recipe",
+                        sale_price: 100, cost: 0)
+    dish.images.attach(fixture_file_upload("image.png", "image/png"))
+    order = orders(:open)
+    sign_in users(:cajero)
+
+    get order_path(order)
+
+    assert_response :success
+    assert_select "#dishPickerModal .dish-picker-card img.product-image__img[src*='/rails/active_storage']"
+  end
+
   test "cajero can cancel open order" do
     order = orders(:open)
     sign_in users(:cajero)

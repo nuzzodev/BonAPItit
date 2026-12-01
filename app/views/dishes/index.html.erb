@@ -23,67 +23,63 @@
   </div>
 <% end %>
 
-<%= render "shared/index_table",
+<%= render "shared/index_cards",
       collection: @dishes,
       pagy: @pagy,
       empty_message: "No hay platillos con esos filtros.",
       empty_icon: "egg-fried",
-      row_class: ->(d) { d.discarded? ? "table-secondary" : "" },
-      columns: [
-        { header: "Nombre",
-          value: ->(d) { safe_join([d.name, " ", discarded_badge(d)]) } },
-        { header: "Tipo",
-          value: ->(d) {
-            d.type == "recipe" ?
-              content_tag(:span, "Receta", class: "badge bg-info") :
-              content_tag(:span, "Reventa", class: "badge bg-primary")
-          } },
-        { header: "Categoría",
-          value: ->(d) {
-            d.category.present? ?
-              content_tag(:span, d.category, class: "badge bg-light text-dark border") :
-              content_tag(:span, "—", class: "text-muted")
-          } },
-        { header: "Precio venta",
-          value: ->(d) { format_currency(d.sale_price) },
-          class: "text-end" },
-        { header: "Costo",
-          value: ->(d) { format_currency(d.cost) },
-          class: "text-end" },
-        { header: "Rentabilidad",
-          value: ->(d) {
-            if d.profitability.present?
-              content_tag(:span, number_to_percentage(d.profitability.to_d * 100, precision: 2),
-                          class: d.profitability.to_d >= 0 ? "text-success fw-semibold" : "text-danger fw-semibold")
-            else
-              content_tag(:span, "—", class: "text-muted")
-            end
-          },
-          class: "text-end" },
-        { header: "Stock",
-          value: ->(d) {
-            if d.stock.present?
-              text = number_with_precision(d.stock, precision: 3)
-              if d.stock_min.present? && d.stock.to_d <= d.stock_min.to_d
-                safe_join([text, " ", content_tag(:span, "", class: "bi bi-exclamation-triangle text-warning ms-1", title: "Stock bajo")])
-              else
-                text
-              end
-            else
-              content_tag(:span, "—", class: "text-muted")
-            end
-          },
-          class: "text-end" }
-      ],
-      row_actions: ->(d) {
-        safe_join([
-          (d.discarded? ?
-            action_button("Restaurar", restore_dish_path(d), variant: :outline_success, method: :patch) :
-            safe_join([
-              action_button("Ver", dish_path(d), variant: :outline_secondary),
-              action_button("Editar", edit_dish_path(d), variant: :outline_primary),
-              action_button("Descartar", dish_path(d), variant: :outline_danger,
-                            method: :delete, confirm: "¿Descartar #{d.name}?")
-            ]))
-        ].compact)
+      card_locals: ->(d) {
+        type_badge = d.type == "recipe" ?
+          content_tag(:span, "Receta", class: "badge bg-info") :
+          content_tag(:span, "Reventa", class: "badge bg-primary")
+
+        category_badge = d.category.present? ?
+          content_tag(:span, d.category, class: "badge bg-light text-dark border") :
+          nil
+
+        profitability = if d.profitability.present?
+          content_tag(:span,
+                      number_to_percentage(d.profitability.to_d * 100, precision: 2),
+                      class: d.profitability.to_d >= 0 ? "text-success" : "text-danger")
+        else
+          content_tag(:span, "—", class: "text-muted")
+        end
+
+        stock = if d.type == "resale" && d.stock.present?
+          stock_text = number_with_precision(d.stock, precision: 3)
+          if d.stock_min.present? && d.stock.to_d <= d.stock_min.to_d
+            safe_join([stock_text, " ", content_tag(:i, "", class: "bi bi-exclamation-triangle text-warning ms-1", title: "Stock bajo")])
+          else
+            stock_text
+          end
+        end
+
+        actions = if d.discarded?
+          action_button(nil, restore_dish_path(d), variant: :outline_success,
+                        method: :patch, icon: "arrow-counterclockwise", title: "Restaurar")
+        else
+          safe_join([
+            action_button(nil, dish_path(d), variant: :outline_secondary,
+                          icon: "eye", title: "Ver"),
+            action_button(nil, edit_dish_path(d), variant: :outline_primary,
+                          icon: "pencil", title: "Editar"),
+            action_button(nil, dish_path(d), variant: :outline_danger,
+                          method: :delete, icon: "trash", title: "Descartar",
+                          confirm: "¿Descartar #{d.name}?")
+          ])
+        end
+
+        {
+          record: d,
+          detail_path: dish_path(d),
+          subtitle: d.notes.present? ? truncate(d.notes, length: 70) : "Platillo de #{d.type == 'recipe' ? 'receta' : 'reventa'}",
+          badges: safe_join([type_badge, category_badge, (d.discarded? ? discarded_badge(d) : nil)].compact),
+          stats: [
+            { label: "Costo", value: format_currency(d.cost) },
+            { label: "Rentabilidad", value: profitability },
+            (stock ? { label: "Stock", value: stock } : nil)
+          ].compact,
+          footer: content_tag(:div, actions, class: "d-flex justify-content-end gap-1"),
+          disabled: d.discarded?
+        }
       } %>

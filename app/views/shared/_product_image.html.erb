@@ -1,0 +1,47 @@
+<%#
+  Imagen de producto con placeholder reutilizable.
+
+  Parámetros:
+  - record: registro con Active Storage `images` (Dish, Combo). Obligatorio.
+  - image: imagen concreta (opcional; por defecto la primera del registro).
+  - icon: icono Bootstrap para el placeholder (default: "image").
+  - height: alto del contenedor en px (default: 180).
+  - link: URL opcional para abrir la imagen.
+  - show_label: bool — muestra el texto "Sin imagen" (default: true).
+  - img_class: clases extra para la etiqueta <img> (opcional).
+  - wrapper_class: clases extra para el contenedor (opcional).
+%>
+<% record = local_assigns.fetch(:record) %>
+<% image = local_assigns[:image] || record.images.first %>
+<% icon = local_assigns.fetch(:icon, "image") %>
+<% height = local_assigns.fetch(:height, 180) %>
+<% link = local_assigns[:link] %>
+<% show_label = local_assigns.fetch(:show_label, true) %>
+<% img_class = local_assigns[:img_class] %>
+<% wrapper_class = local_assigns[:wrapper_class] %>
+<% alt = record.respond_to?(:name) ? record.name : "Imagen del producto" %>
+
+<div class="product-image <%= wrapper_class %>" style="height: <%= height %>px;">
+  <% if image.present? %>
+    <% if link.present? %>
+      <%= link_to link, class: "product-image__link" do %>
+        <%= image_tag image,
+              class: "product-image__img #{img_class}",
+              alt: alt,
+              loading: "lazy" %>
+      <% end %>
+    <% else %>
+      <%= image_tag image,
+            class: "product-image__img #{img_class}",
+            alt: alt,
+            loading: "lazy" %>
+    <% end %>
+  <% else %>
+    <div class="product-image__placeholder">
+      <i class="bi bi-<%= icon %>"></i>
+      <% if show_label %>
+        <span>Sin imagen</span>
+      <% end %>
+    </div>
+  <% end %>
+</div>

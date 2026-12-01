@@ -17,51 +17,55 @@
   </div>
 <% end %>
 
-<%= render "shared/index_table",
+<%= render "shared/index_cards",
       collection: @combos,
       pagy: @pagy,
       empty_message: "No hay combos con esos filtros.",
       empty_icon: "box-seam",
-      row_class: ->(c) { c.discarded? ? "table-secondary" : "" },
-      columns: [
-        { header: "Nombre",
-          value: ->(c) { safe_join([c.name, " ", discarded_badge(c)]) } },
-        { header: "Platos",
-          value: ->(c) { c.dish_combos.size },
-          class: "text-center" },
-        { header: "Precio venta",
-          value: ->(c) { format_currency(c.sale_price) },
-          class: "text-end" },
-        { header: "Costo total",
-          value: ->(c) {
-            if c.dish_combos.any?
-              format_currency(c.total_cost)
-            else
-              content_tag(:span, "—", class: "text-muted")
-            end
-          },
-          class: "text-end" },
-        { header: "Rentabilidad",
-          value: ->(c) {
-            if c.sale_price.to_d > 0 && c.dish_combos.any?
-              margin = ((c.sale_price - c.total_cost.to_d) / c.sale_price) * 100
-              content_tag(:span, number_to_percentage(margin, precision: 2),
-                          class: margin >= 0 ? "text-success fw-semibold" : "text-danger fw-semibold")
-            else
-              content_tag(:span, "—", class: "text-muted")
-            end
-          },
-          class: "text-end" }
-      ],
-      row_actions: ->(c) {
-        safe_join([
-          (c.discarded? ?
-            action_button("Restaurar", restore_combo_path(c), variant: :outline_success, method: :patch) :
-            safe_join([
-              action_button("Ver", combo_path(c), variant: :outline_secondary),
-              action_button("Editar", edit_combo_path(c), variant: :outline_primary),
-              action_button("Descartar", combo_path(c), variant: :outline_danger,
-                            method: :delete, confirm: "¿Descartar #{c.name}?")
-            ]))
-        ].compact)
+      card_locals: ->(c) {
+        has_dishes = c.dish_combos.any?
+
+        cost = if has_dishes
+          format_currency(c.total_cost)
+        else
+          content_tag(:span, "—", class: "text-muted")
+        end
+
+        profitability = if c.sale_price.to_d > 0 && has_dishes
+          margin = ((c.sale_price - c.total_cost.to_d) / c.sale_price) * 100
+          content_tag(:span, number_to_percentage(margin, precision: 2),
+                      class: margin >= 0 ? "text-success" : "text-danger")
+        else
+          content_tag(:span, "—", class: "text-muted")
+        end
+
+        actions = if c.discarded?
+          action_button(nil, restore_combo_path(c), variant: :outline_success,
+                        method: :patch, icon: "arrow-counterclockwise", title: "Restaurar")
+        else
+          safe_join([
+            action_button(nil, combo_path(c), variant: :outline_secondary,
+                          icon: "eye", title: "Ver"),
+            action_button(nil, edit_combo_path(c), variant: :outline_primary,
+                          icon: "pencil", title: "Editar"),
+            action_button(nil, combo_path(c), variant: :outline_danger,
+                          method: :delete, icon: "trash", title: "Descartar",
+                          confirm: "¿Descartar #{c.name}?")
+          ])
+        end
+
+        {
+          record: c,
+          detail_path: combo_path(c),
+          subtitle: c.notes.present? ? truncate(c.notes, length: 70) : "Combo de platos",
+          badges: safe_join([content_tag(:span, "Combo", class: "badge bg-primary"),
+                             (c.discarded? ? discarded_badge(c) : nil)].compact),
+          stats: [
+            { label: "Platos", value: c.dish_combos.size },
+            { label: "Costo total", value: cost },
+            { label: "Rentabilidad", value: profitability }
+          ],
+          footer: content_tag(:div, actions, class: "d-flex justify-content-end gap-1"),
+          disabled: c.discarded?
+        }
       } %>

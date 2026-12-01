@@ -1,0 +1,143 @@
+<%#
+  Galería de imágenes con modal ampliado y carrusel.
+
+  Parámetros:
+  - record: Dish o Combo (obligatorio).
+  - images: colección de imágenes (default: record.images).
+  - modal_id: id del modal (default: dom_id(record, :image_gallery)).
+  - thumb_col_class: clases de columna de cada miniatura (default: "col-4 col-md-3").
+  - thumb_height: alto de las miniaturas en px (default: 120).
+  - modal_size: clase de tamaño del diálogo (default: "modal-xl").
+  - wrapper_class: clases extra para el contenedor (opcional).
+  - remove_path: Proc que recibe una imagen y devuelve la URL para eliminarla.
+    Si se define, muestra un botón "×" sobre cada miniatura (default: nil).
+  - remove_confirm: mensaje de confirmación al eliminar (default: advertencia permanente).
+
+  Al hacer click en una miniatura se abre el modal posicionado en esa imagen.
+  El carrusel permite deslizar (touch), usar flechas e indicadores.
+%>
+<% record = local_assigns.fetch(:record) %>
+<% images = local_assigns.fetch(:images, record.images).to_a %>
+<% modal_id = local_assigns.fetch(:modal_id, dom_id(record, :image_gallery)) %>
+<% thumb_col_class = local_assigns.fetch(:thumb_col_class, "col-4 col-md-3") %>
+<% thumb_height = local_assigns.fetch(:thumb_height, 120) %>
+<% modal_size = local_assigns.fetch(:modal_size, "modal-xl") %>
+<% wrapper_class = local_assigns[:wrapper_class] %>
+<% remove_path = local_assigns[:remove_path] %>
+<% remove_confirm = local_assigns.fetch(:remove_confirm, "¿Eliminar esta imagen? Esta acción es permanente y no se puede deshacer.") %>
+<% carousel_id = "#{modal_id}-carousel" %>
+<% modal_label_id = "#{modal_id}-label" %>
+
+<% if images.empty? %>
+  <p class="text-muted mb-0">Sin imágenes.</p>
+<% else %>
+  <div class="image-gallery <%= wrapper_class %>" data-controller="image-gallery">
+    <div class="row g-2">
+      <% images.each_with_index do |image, index| %>
+        <div class="<%= thumb_col_class %>">
+          <div class="image-gallery-thumb-wrapper position-relative">
+            <button type="button"
+                    class="image-gallery-thumb"
+                    data-bs-toggle="modal"
+                    data-bs-target="#<%= modal_id %>"
+                    data-action="click->image-gallery#open"
+                    data-image-gallery-index-param="<%= index %>"
+                    aria-label="Ampliar imagen <%= index + 1 %> de <%= images.size %>">
+              <%= image_tag image,
+                    class: "img-thumbnail w-100 image-gallery-thumb__img",
+                    style: "height: #{thumb_height}px; object-fit: cover;",
+                    alt: image.filename.to_s %>
+            </button>
+
+            <% if remove_path.present? %>
+              <%= button_to remove_path.call(image),
+                    method: :delete,
+                    class: "image-gallery-thumb__delete",
+                    title: "Eliminar imagen",
+                    form: {
+                      class: "image-gallery-thumb__delete-form",
+                      data: { turbo_confirm: remove_confirm }
+                    } do %>
+                <i class="bi bi-x-lg"></i>
+                <span class="visually-hidden">Eliminar imagen</span>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="modal fade"
+         id="<%= modal_id %>"
+         tabindex="-1"
+         aria-labelledby="<%= modal_label_id %>"
+         aria-hidden="true"
+         data-image-gallery-target="modal">
+      <div class="modal-dialog <%= modal_size %> modal-dialog-centered">
+        <div class="modal-content image-gallery-modal">
+          <div class="modal-header">
+            <h5 class="modal-title text-truncate" id="<%= modal_label_id %>">
+              <i class="bi bi-images me-2"></i><%= record.name %>
+            </h5>
+            <div class="d-flex align-items-center gap-2 ms-auto">
+              <span class="badge bg-secondary" data-image-gallery-target="counter">
+                1 / <%= images.size %>
+              </span>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"
+                      aria-label="Cerrar"></button>
+            </div>
+          </div>
+
+          <div class="modal-body p-0 image-gallery-modal__body">
+            <div id="<%= carousel_id %>"
+                 class="carousel slide"
+                 data-bs-touch="true"
+                 data-bs-keyboard="true"
+                 data-bs-wrap="true"
+                 data-image-gallery-target="carousel">
+              <% if images.size > 1 %>
+                <div class="carousel-indicators">
+                  <% images.each_with_index do |_image, index| %>
+                    <button type="button"
+                            data-bs-target="#<%= carousel_id %>"
+                            data-bs-slide-to="<%= index %>"
+                            class="<%= 'active' if index.zero? %>"
+                            aria-current="<%= 'true' if index.zero? %>"
+                            aria-label="Imagen <%= index + 1 %>"></button>
+                  <% end %>
+                </div>
+              <% end %>
+
+              <div class="carousel-inner">
+                <% images.each_with_index do |image, index| %>
+                  <div class="carousel-item <%= 'active' if index.zero? %>">
+                    <%= image_tag image,
+                          class: "d-block w-100 image-gallery-modal__img",
+                          alt: image.filename.to_s %>
+                  </div>
+                <% end %>
+              </div>
+
+              <% if images.size > 1 %>
+                <button type="button"
+                        class="carousel-control-prev"
+                        data-bs-target="#<%= carousel_id %>"
+                        data-bs-slide="prev">
+                  <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                  <span class="visually-hidden">Anterior</span>
+                </button>
+                <button type="button"
+                        class="carousel-control-next"
+                        data-bs-target="#<%= carousel_id %>"
+                        data-bs-slide="next">
+                  <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                  <span class="visually-hidden">Siguiente</span>
+                </button>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>

@@ -96,22 +96,7 @@
         <span class="badge bg-secondary"><%= @dish.image_count %>/<%= HasImages::MAX_IMAGES %></span>
       </div>
       <div class="card-body">
-        <% if @dish.images.attached? %>
-          <div class="row g-2">
-            <% @dish.images.each do |image| %>
-              <div class="col-4 col-md-3">
-                <a href="<%= url_for(image) %>" target="_blank" rel="noopener">
-                  <%= image_tag image,
-                        class: "img-thumbnail w-100",
-                        style: "height: 140px; object-fit: cover;",
-                        alt: image.filename.to_s %>
-                </a>
-              </div>
-            <% end %>
-          </div>
-        <% else %>
-          <p class="text-muted mb-0">Sin imágenes.</p>
-        <% end %>
+        <%= render "shared/image_gallery", record: @dish, thumb_height: 140 %>
       </div>
     </div>
 

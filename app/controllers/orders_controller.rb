@@ -15,18 +15,18 @@ class OrdersController < ApplicationController
   def show
     authorize! :read, @order
     @order = Order.includes(order_details: %i[dish combo]).find(@order.id)
-    @dishes_by_category = Dish.kept.where(type: "recipe").order(:category, :name).group_by(&:category)
-    @resale_dishes = Dish.kept.where(type: "resale").order(:name)
-    @combos = Combo.kept.order(:name)
+    @dishes_by_category = Dish.kept.with_attached_images.where(type: "recipe").order(:category, :name).group_by(&:category)
+    @resale_dishes = Dish.kept.with_attached_images.where(type: "resale").order(:name)
+    @combos = Combo.kept.with_attached_images.order(:name)
   end
 
   def new
     @order = Order.new(customer_id: params[:customer_id])
     @order.order_details.build
     @new_customer = Customer.new
-    @dishes_by_category = Dish.kept.where(type: "recipe").order(:category, :name).group_by(&:category)
-    @resale_dishes = Dish.kept.where(type: "resale").order(:name)
-    @combos = Combo.kept.order(:name)
+    @dishes_by_category = Dish.kept.with_attached_images.where(type: "recipe").order(:category, :name).group_by(&:category)
+    @resale_dishes = Dish.kept.with_attached_images.where(type: "resale").order(:name)
+    @combos = Combo.kept.with_attached_images.order(:name)
   end
 
   def create
@@ -44,9 +44,9 @@ class OrdersController < ApplicationController
     @order = Order.new(order_params)
     @order.order_details.build
     @new_customer = Customer.new
-    @dishes_by_category = Dish.kept.where(type: "recipe").order(:category, :name).group_by(&:category)
-    @resale_dishes = Dish.kept.where(type: "resale").order(:name)
-    @combos = Combo.kept.order(:name)
+    @dishes_by_category = Dish.kept.with_attached_images.where(type: "recipe").order(:category, :name).group_by(&:category)
+    @resale_dishes = Dish.kept.with_attached_images.where(type: "resale").order(:name)
+    @combos = Combo.kept.with_attached_images.order(:name)
     render :new, status: :unprocessable_entity
   end
 

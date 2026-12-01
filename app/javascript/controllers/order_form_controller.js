@@ -38,6 +38,7 @@ export default class extends Controller {
     const itemType = card.dataset.itemType;
     const itemName = card.dataset.itemName;
     const itemPrice = parseFloat(card.dataset.itemPrice || "0");
+    const itemImage = card.dataset.itemImage || "";
 
     const existingRow = this.findRowFor(itemType, itemId);
     let totalQty = 1;
@@ -51,7 +52,7 @@ export default class extends Controller {
         totalQty = parseInt(qty.value) || 1;
       }
     } else {
-      this.createRowFor(itemType, itemId, itemName, itemPrice, 1);
+      this.createRowFor(itemType, itemId, itemName, itemPrice, 1, itemImage);
       totalQty = 1;
     }
 
@@ -121,7 +122,7 @@ export default class extends Controller {
     });
   }
 
-  createRowFor(itemType, itemId, itemName, itemPrice, quantity) {
+  createRowFor(itemType, itemId, itemName, itemPrice, quantity, itemImage = "") {
     const index = Date.now();
     const html = this.templateTarget.innerHTML.replace(/NEW/g, index);
     this.containerTarget.insertAdjacentHTML("beforeend", html);
@@ -156,10 +157,14 @@ export default class extends Controller {
           : itemType === "resale"
             ? "box-seam"
             : "egg-fried";
-      badge.innerHTML = `
-    <div class="bg-primary bg-opacity-10 text-primary rounded-2 p-2 flex-shrink-0">
+      const thumbnail = itemImage
+        ? `<img src="${itemImage}" alt="" class="order-detail-thumb flex-shrink-0">`
+        : `<div class="bg-primary bg-opacity-10 text-primary rounded-2 p-2 flex-shrink-0">
       <i class="bi bi-${iconClass} fs-4 item-icon"></i>
-    </div>
+    </div>`;
+
+      badge.innerHTML = `
+    ${thumbnail}
     <div class="min-w-0 flex-grow-1">
       <div class="fw-bold fs-5 item-name text-truncate">${itemName}</div>
       <div class="text-muted small item-price">${this.formatMoney(itemPrice)}</div>

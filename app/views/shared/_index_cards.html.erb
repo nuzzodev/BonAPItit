@@ -1,0 +1,55 @@
+<%#
+  Grid de cards reutilizable para índices.
+
+  Parámetros:
+  - collection: colección de registros (obligatorio).
+  - pagy: objeto Pagy con la página actual (opcional).
+  - card_partial: partial de la card (default: "shared/product_card").
+  - card_locals: Proc que recibe cada registro y devuelve un hash de locals
+    para `card_partial` (default: ->(record) { { record: record } }).
+  - col_class: clases de la columna de cada card
+    (default: "col-12 col-sm-6 col-xl-4").
+  - empty_message: texto para el estado vacío (default: "No hay registros.").
+  - empty_icon: icono Bootstrap para el estado vacío (default: "inbox").
+%>
+<% collection = local_assigns.fetch(:collection) %>
+<% pagy = local_assigns[:pagy] %>
+<% card_partial = local_assigns.fetch(:card_partial, "shared/product_card") %>
+<% card_locals = local_assigns.fetch(:card_locals, ->(record) { { record: record } }) %>
+<% col_class = local_assigns.fetch(:col_class, "col-12 col-sm-6 col-xl-4") %>
+<% empty_message = local_assigns.fetch(:empty_message, "No hay registros.") %>
+<% empty_icon = local_assigns.fetch(:empty_icon, "inbox") %>
+
+<% if collection.empty? %>
+  <div class="card">
+    <div class="card-body empty-state text-center py-5">
+      <span class="empty-state-icon">
+        <i class="bi bi-<%= empty_icon %>" aria-hidden="true"></i>
+      </span>
+      <p class="text-muted mb-0"><%= empty_message %></p>
+    </div>
+  </div>
+  <%# Página fuera de rango: permite volver a una página válida. %>
+  <% if pagy && pagy.last > 1 %>
+    <div class="d-flex justify-content-end mt-3">
+      <%== pagy.series_nav(:bootstrap) %>
+    </div>
+  <% end %>
+<% else %>
+  <div class="row g-3">
+    <% collection.each do |record| %>
+      <div class="<%= col_class %>">
+        <%= render card_partial, **card_locals.call(record) %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if pagy %>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+      <div class="small text-muted"><%== pagy.info_tag %></div>
+      <% if pagy.last > 1 %>
+        <div><%== pagy.series_nav(:bootstrap) %></div>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

@@ -4,6 +4,7 @@ class CombosController < ApplicationController
   def index
     @show_discarded = params[:show_discarded].present?
     scope = @show_discarded ? Combo.with_discarded : Combo.kept
+    scope = scope.with_attached_images
 
     @q = params[:q].to_s.strip
     if @q.present?
@@ -53,6 +54,27 @@ class CombosController < ApplicationController
     authorize! :update, @combo
     @combo.undiscard
     redirect_to combos_path(show_discarded: true), notice: "Combo restaurado."
+  end
+
+  def add_images
+    files = Array(params.dig(:combo, :images)).reject(&:blank?)
+    remaining = HasImages::MAX_IMAGES - @combo.image_count
+
+    if files.empty?
+      redirect_to edit_combo_path(@combo), alert: "Selecciona al menos una imagen para agregar."
+    elsif files.size > remaining
+      redirect_to edit_combo_path(@combo),
+                  alert: "Solo puedes agregar #{remaining} imagen(es) más. El máximo es #{HasImages::MAX_IMAGES}."
+    else
+      @combo.images.attach(files)
+      redirect_to edit_combo_path(@combo), notice: "Imágenes agregadas correctamente."
+    end
+  end
+
+  def remove_image
+    attachment = @combo.images_attachments.find(params[:image_id])
+    attachment.purge
+    redirect_to edit_combo_path(@combo), notice: "Imagen eliminada correctamente."
   end
 
   private
