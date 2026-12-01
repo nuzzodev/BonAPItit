@@ -69,7 +69,7 @@ class PurchaseDetail < ApplicationRecord
   def base_quantity_must_match_measure
     return if measure.nil? || quantity.nil? || base_quantity.nil?
 
-    factor = measure.factor_base.to_d
+    factor = conversion_factor
     return unless factor.positive?
 
     expected = (quantity.to_d * factor).round(6)
@@ -81,13 +81,23 @@ class PurchaseDetail < ApplicationRecord
   def unit_cost_base_must_match_measure
     return if measure.nil? || unit_cost_purchase.nil? || unit_cost_base.nil?
 
-    factor = measure.factor_base.to_d
+    factor = conversion_factor
     return unless factor.positive?
 
     expected = (unit_cost_purchase.to_d / factor).round(6)
     return if unit_cost_base.to_d.round(6) == expected
 
     errors.add(:unit_cost_base, "debe ser igual al costo unitario de compra dividido por el factor")
+  end
+
+  # Convierte la medida de compra a la medida base del ingrediente. Para
+  # platillos de reventa el stock se lleva en unidades.
+  def conversion_factor
+    measure_factor = measure.factor_base.to_d
+    base_factor = ingredient&.base_measure&.factor_base&.to_d || 1.to_d
+    return 0.to_d unless base_factor.positive?
+
+    measure_factor / base_factor
   end
 
   def cannot_be_modified

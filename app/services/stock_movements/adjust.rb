@@ -62,7 +62,7 @@ class StockMovements::Adjust < ApplicationService
   def adjust_ingredient!
     ingredient = Ingredient.lock.find(@ingredient.id)
 
-    base_quantity = (@quantity * @measure.factor_base.to_d).round(6)
+    base_quantity = (@quantity * conversion_factor(ingredient)).round(6)
     unit_cost_base = (ingredient.current_base_price || 0).to_d
 
     if base_quantity.negative? && ingredient.stock.to_d < base_quantity.abs
@@ -81,7 +81,7 @@ class StockMovements::Adjust < ApplicationService
   def adjust_dish!
     dish = Dish.lock.find(@dish.id)
 
-    base_quantity = (@quantity * @measure.factor_base.to_d).round(6)
+    base_quantity = (@quantity * conversion_factor(nil)).round(6)
     unit_cost_base = dish.cost.to_d
 
     if base_quantity.negative? && dish.stock.to_d < base_quantity.abs
@@ -95,6 +95,16 @@ class StockMovements::Adjust < ApplicationService
       base_quantity: base_quantity,
       unit_cost_base: unit_cost_base
     )
+  end
+
+  # Convierte la cantidad del ajuste a la medida base del ingrediente. Los
+  # platillos de reventa siempre se llevan en unidades.
+  def conversion_factor(ingredient)
+    measure_factor = @measure.factor_base.to_d
+    base_factor = ingredient&.base_measure&.factor_base&.to_d || 1.to_d
+    return 0.to_d unless base_factor.positive?
+
+    measure_factor / base_factor
   end
 
   def create_movement!(item:, base_quantity:, unit_cost_base:)

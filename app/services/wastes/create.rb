@@ -60,7 +60,11 @@ class Wastes::Create < ApplicationService
   end
 
   def calculate_base_quantity
-    (@quantity * @measure.factor_base.to_d).round(6)
+    measure_factor = @measure.factor_base.to_d
+    base_factor = @ingredient&.base_measure&.factor_base&.to_d || 1.to_d
+    return 0.to_d unless base_factor.positive?
+
+    (@quantity * (measure_factor / base_factor)).round(6)
   end
 
   def calculate_unit_cost_base

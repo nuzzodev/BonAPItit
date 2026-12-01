@@ -1,6 +1,7 @@
-# La medida base del ingrediente debe ser la unidad base del sistema
-# (gramo, mililitro o unidad). Las compras y los costos de receta convierten
-# cantidades y precios a esa unidad base mediante Measure#factor_base.
+# La medida base del ingrediente define la unidad en la que se lleva el stock.
+# Se recomienda usar la unidad base del sistema (gramo, mililitro o unidad).
+# Compras, recetas, mermas y ajustes convierten cantidades y precios a esa
+# unidad tomando en cuenta Measure#factor_base.
 INGREDIENTS = [
   { name: "Harina de maíz",     base_type: "mass",   base_name: "gramo", category: "Secos",    perishable: false },
   { name: "Queso blanco",       base_type: "mass",   base_name: "gramo", category: "Lácteos",  perishable: true,  shelf_life_days: 7 },

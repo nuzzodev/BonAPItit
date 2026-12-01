@@ -135,7 +135,9 @@ class OrderDetails::StartPreparation < ApplicationService
 
   def create_consumption_movement(detail, ingredient, base_quantity)
     measure = ingredient.base_measure
-    quantity = (base_quantity / measure.factor_base.to_d).round(3)
+    # base_quantity ya está expresada en la medida base del ingrediente, que
+    # es la misma unidad del movimiento.
+    quantity = base_quantity
     unit_cost_base = (ingredient.current_base_price || 0).to_d
 
     StockMovement.create!(

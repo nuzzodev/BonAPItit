@@ -28,7 +28,7 @@ class PurchaseDetails::Create < ApplicationService
 
       lock_item!
 
-      factor = @measure.factor_base.to_d
+      factor = conversion_factor
       raise InvalidPurchaseError, "la medida debe tener un factor base mayor a cero" unless factor.positive?
 
       base_quantity = (@quantity.to_d * factor).round(6)
@@ -56,6 +56,18 @@ class PurchaseDetails::Create < ApplicationService
 
   def one_item?
     @ingredient.present? ^ @dish.present?
+  end
+
+  # Cantidad de la medida de compra expresada en la medida base del
+  # ingrediente (unidad en la que se lleva el stock). Para platillos de
+  # reventa el stock siempre se lleva en unidades, así que solo aplica el
+  # factor de la medida.
+  def conversion_factor
+    measure_factor = @measure.factor_base.to_d
+    base_factor = @ingredient&.base_measure&.factor_base&.to_d || 1.to_d
+    return 0.to_d unless base_factor.positive?
+
+    measure_factor / base_factor
   end
 
   def item_attributes
