@@ -81,7 +81,7 @@ del sistema siguen funcionando.
 
 ## Alcance y limitaciones
 
-- Los montos se muestran en bolívares (Bs.). El sistema todavía no maneja
+- Los montos se muestran en dólares ($). El sistema todavía no maneja
   multimoneda ni tasa de cambio congelada por pago.
 - La factura es un documento interno de control: **no** sustituye la factura
   fiscal exigida por el SENIAT (número de factura, número de control, RIF del

@@ -13,8 +13,8 @@ class InvoicesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "Factura", response.body
     assert_match "Refresco lata", response.body
-    assert_match "60,00 Bs.", response.body
-    assert_match "Efectivo Bs", response.body
+    assert_match "$ 60,00", response.body
+    assert_match "Efectivo $", response.body
   end
 
   test "mesonero sees the invoice of their own order" do

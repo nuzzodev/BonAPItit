@@ -29,7 +29,7 @@
         <tr>
           <td><%= purchase.invoice_number || "Sin número" %></td>
           <td><%= l(purchase.date, format: :short) %></td>
-          <td><%= number_to_currency(purchase.total) %></td>
+          <td><%= format_currency(purchase.total) %></td>
           <td><%= purchase.discarded? ? "Anulada" : "Activa" %></td>
         </tr>
       <% end %>

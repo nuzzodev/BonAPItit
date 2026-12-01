@@ -26,7 +26,7 @@ PURCHASES = [
     supplier_rif: "J-23456789",
     date: 5.days.ago.to_date,
     invoice_number: "FAC-000002",
-    payment_type_name: "Efectivo Bs",
+    payment_type_name: "Efectivo $",
     details: [
       { ingredient_name: "Carne de res", quantity: 15.0, measure_type: "mass", measure_name: "kilogramo", unit_cost_purchase: 8.50 },
       { ingredient_name: "Pollo",        quantity: 12.0, measure_type: "mass", measure_name: "kilogramo", unit_cost_purchase: 5.00 },
@@ -57,7 +57,7 @@ PURCHASES = [
     supplier_rif: "J-56789012",
     date: 2.days.ago.to_date,
     invoice_number: "FAC-000005",
-    payment_type_name: "Efectivo Bs",
+    payment_type_name: "Efectivo $",
     details: [
       { ingredient_name: "Pan de hamburguesa", quantity: 24.0, measure_type: "unit", measure_name: "unidad", unit_cost_purchase: 0.60 }
     ]

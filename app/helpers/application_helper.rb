@@ -178,7 +178,7 @@ module ApplicationHelper
 
   def format_currency(amount)
     return "-" if amount.blank?
-    number_to_currency(amount, unit: "Bs.", separator: ",", delimiter: ".", precision: 2)
+    number_to_currency(amount, unit: "$", format: "%u %n", separator: ",", delimiter: ".", precision: 2)
   end
 
   def theme_description(theme)

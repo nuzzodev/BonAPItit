@@ -3,7 +3,7 @@ require "bigdecimal"
 mesonero = User.kept.find_by!(email: "mesonero@bonapitit.local")
 cajero   = User.kept.find_by!(email: "cajero@bonapitit.local")
 cliente  = Customer.kept.first
-efectivo = PaymentType.kept.find_by!(name: "Efectivo Bs")
+efectivo = PaymentType.kept.find_by!(name: "Efectivo $")
 
 def create_order_with_details(user:, customer:, details:)
   order = Order.create!(

@@ -74,7 +74,7 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_match "Total vendido", response.body
-    assert_match "60,00 Bs.", response.body
+    assert_match "$ 60,00", response.body
   end
 
   test "cash closing can be rendered as pdf" do

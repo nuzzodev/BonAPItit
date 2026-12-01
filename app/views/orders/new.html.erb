@@ -152,15 +152,15 @@
         <div class="card-body">
           <dl class="row mb-2">
             <dt class="col-7 text-muted">Subtotal</dt>
-            <dd class="col-5 text-end" data-order-form-target="summarySubtotal">Bs. 0,00</dd>
+            <dd class="col-5 text-end" data-order-form-target="summarySubtotal">$ 0,00</dd>
 
             <dt class="col-7 text-muted">
               Impuesto (<%= number_to_percentage(Order.new.tax_rate * 100, precision: 0) %>)
             </dt>
-            <dd class="col-5 text-end" data-order-form-target="summaryTax">Bs. 0,00</dd>
+            <dd class="col-5 text-end" data-order-form-target="summaryTax">$ 0,00</dd>
 
             <dt class="col-7 fw-bold fs-5 border-top pt-2">Total</dt>
-            <dd class="col-5 text-end fw-bold fs-5 border-top pt-2" data-order-form-target="summaryTotal">Bs. 0,00</dd>
+            <dd class="col-5 text-end fw-bold fs-5 border-top pt-2" data-order-form-target="summaryTotal">$ 0,00</dd>
           </dl>
         </div>
         <div class="card-footer d-grid gap-2">

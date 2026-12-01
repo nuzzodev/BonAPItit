@@ -70,8 +70,8 @@ class Orders::Pay < ApplicationService
     direction = details_total < expected_total ? "faltan" : "sobran"
 
     raise InvalidPaymentError,
-      "#{direction.capitalize} #{format('%.2f', diff)} Bs. " \
-      "para completar el total de #{format('%.2f', expected_total)} Bs."
+      "#{direction.capitalize} $ #{format('%.2f', diff)} " \
+      "para completar el total de $ #{format('%.2f', expected_total)}"
   end
 
   def create_payment!(order, details)

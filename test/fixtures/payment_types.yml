@@ -1,6 +1,6 @@
 # test/fixtures/payment_types.yml
 efectivo_bs:
-  name: Efectivo Bs
+  name: Efectivo $
 
 efectivo_usd:
   name: Efectivo USD

@@ -1,5 +1,5 @@
 PAYMENT_TYPES = [
-  "Efectivo Bs",
+  "Efectivo $",
   "Efectivo USD",
   "Tarjeta de débito",
   "Tarjeta de crédito",

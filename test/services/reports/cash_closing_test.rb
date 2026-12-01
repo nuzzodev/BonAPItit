@@ -24,7 +24,7 @@ class Reports::CashClosingTest < ActiveSupport::TestCase
   test "breaks payments down by payment type" do
     report = Reports::CashClosing.call(date: Date.current)
 
-    assert_equal({ "Efectivo Bs" => 60.0 }, report[:by_payment_type].transform_values(&:to_f))
+    assert_equal({ "Efectivo $" => 60.0 }, report[:by_payment_type].transform_values(&:to_f))
   end
 
   test "breaks sales down by employee" do

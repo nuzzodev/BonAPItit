@@ -107,10 +107,11 @@ export default class extends Controller {
 
   formatMoney(value) {
     return (
+      "$ " +
       new Intl.NumberFormat("es-VE", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
-      }).format(value) + " Bs."
+      }).format(value)
     );
   }
 }

@@ -62,7 +62,7 @@
           <p class="text-muted text-center my-4">Sin ventas en los últimos 7 días.</p>
         <% else %>
           <%= column_chart @sales_last_7_days,
-                prefix: "Bs. ",
+                prefix: "$ ",
                 thousands: ".",
                 decimal: ",",
                 colors: [theme_chart_color],
@@ -105,7 +105,7 @@
           <p class="text-muted text-center my-4">Sin ventas hoy.</p>
         <% else %>
           <%= area_chart @sales_by_hour,
-                prefix: "Bs. ",
+                prefix: "$ ",
                 thousands: ".",
                 decimal: ",",
                 colors: ["#5B8266"],
