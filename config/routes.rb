@@ -94,5 +94,7 @@ Rails.application.routes.draw do
   get "kds", to: "kds#index", as: :kds
   get "kds/board", to: "kds#board", as: :kds_board
 
-  root "dashboard#index"
+  get "dashboard", to: "dashboard#index", as: :dashboard
+
+  root "landing#index"
 end

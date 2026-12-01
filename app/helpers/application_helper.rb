@@ -109,7 +109,7 @@ module ApplicationHelper
 
     sections = [
       { title: nil, items: [
-        { label: "Dashboard", icon: "grid-1x2-fill", path: root_path },
+        { label: "Dashboard", icon: "grid-1x2-fill", path: dashboard_path },
         { label: "KDS", icon: "fire", path: kds_path, ability: [ :read, :kds ] },
         { label: "Órdenes", icon: "receipt", path: orders_path, ability: [ :read, Order ] },
         { label: "Clientes", icon: "people", path: customers_path, ability: [ :read, Customer ] }

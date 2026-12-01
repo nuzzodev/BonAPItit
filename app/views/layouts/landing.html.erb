@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html data-bs-theme="light" data-theme="<%= current_theme %>">
+  <head>
+    <%= render "shared/head" %>
+  </head>
+
+  <body class="landing-body">
+    <%= yield %>
+
+    <div id="toast-container"
+         class="toast-container position-fixed top-0 end-0 p-3"
+         style="z-index: 1090;"></div>
+  </body>
+</html>

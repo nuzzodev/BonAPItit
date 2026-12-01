@@ -10,8 +10,8 @@
 
   <nav class="app-breadcrumb" aria-label="Ubicación">
     <i class="bi bi-house-door" aria-hidden="true"></i>
-    <%= link_to "Inicio", root_path, class: "app-breadcrumb-link" %>
-    <% unless current_page?(root_path) %>
+    <%= link_to "Inicio", dashboard_path, class: "app-breadcrumb-link" %>
+    <% unless current_page?(dashboard_path) %>
       <i class="bi bi-chevron-right" aria-hidden="true"></i>
       <span class="app-breadcrumb-current"><%= current_page_title %></span>
     <% end %>

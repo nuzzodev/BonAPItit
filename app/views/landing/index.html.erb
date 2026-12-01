@@ -1,0 +1,453 @@
+<% content_for :title, "#{restaurant_name} · Gestión inteligente para tu restaurante" %>
+<% content_for :head do %>
+  <meta name="description"
+        content="<%= restaurant_name %> centraliza ventas, cocina, inventario, compras, recetas y reportes. Controla tu restaurante con datos reales y conversión automática de unidades.">
+  <meta property="og:title" content="<%= restaurant_name %> · Gestión inteligente para tu restaurante">
+  <meta property="og:description"
+        content="Ventas, KDS en vivo, inventario exacto, costos de recetas, mermas y reportes en un solo sistema.">
+  <meta property="og:type" content="website">
+<% end %>
+
+<% benefits = [
+  {
+    icon: "box-seam",
+    tag: "Inventario",
+    title: "Inventario exacto, sin conversiones manuales",
+    text: "Compra en la unidad que usas con tu proveedor y el sistema lleva todo a la medida base de cada ingrediente.",
+    points: [
+      "10 kg de harina se registran como 10.000 g",
+      "Compras, mermas y ajustes actualizan el stock al instante",
+      "Kardex completo de cada movimiento"
+    ],
+    panel_title: "Compra registrada",
+    rows: [
+      [ "Harina de maíz", "10 kg → 10.000 g" ],
+      [ "Costo unitario", "Bs. 2,00 / kg" ],
+      [ "Stock actualizado", "+10.000 g" ]
+    ],
+    metric: "Stock exacto"
+  },
+  {
+    icon: "calculator",
+    tag: "Costos",
+    title: "Costos reales y márgenes claros",
+    text: "El costo de cada receta se calcula con tus ingredientes, rendimientos y precios actuales. Sin cálculos aparte.",
+    points: [
+      "Costo automático por plato y combo",
+      "Historial de precios de compra y venta",
+      "Margen visible antes de fijar el precio"
+    ],
+    panel_title: "Receta: Arepa con queso",
+    rows: [
+      [ "Costo estimado", "Bs. 18,40" ],
+      [ "Precio de venta", "Bs. 35,00" ],
+      [ "Margen", "47,4 %" ]
+    ],
+    metric: "Margen 47,4 %"
+  },
+  {
+    icon: "fire",
+    tag: "Operación",
+    title: "La cocina y el salón hablan el mismo idioma",
+    text: "Las órdenes llegan al KDS en tiempo real. Sin comandas en papel ni platos que se pierden en el camino.",
+    points: [
+      "Estados: pendiente, en preparación, listo y servido",
+      "Actualización en vivo para cocina y mesoneros",
+      "Menos tiempos muertos y errores de comunicación"
+    ],
+    panel_title: "KDS en vivo",
+    rows: [
+      [ "Mesa 4 · 2 platos", "En preparación" ],
+      [ "Mesa 7 · 1 plato", "Listo para servir" ],
+      [ "Mesa 2 · 3 platos", "Pendiente" ]
+    ],
+    metric: "Tiempo real"
+  },
+  {
+    icon: "shield-check",
+    tag: "Control",
+    title: "Menos mermas, más control",
+    text: "Registra pérdidas con motivo, responsable y aprobación. Cada merma descuenta stock y queda auditada.",
+    points: [
+      "Flujo de aprobación por rol",
+      "Reversión controlada si fue un error",
+      "Historial de auditoría de cambios"
+    ],
+    panel_title: "Merma registrada",
+    rows: [
+      [ "Queso blanco", "1 kg → 1.000 g" ],
+      [ "Motivo", "Producción" ],
+      [ "Estado", "Aprobada por gerente" ]
+    ],
+    metric: "Trazabilidad"
+  },
+  {
+    icon: "bar-chart-line",
+    tag: "Análisis",
+    title: "Decisiones con datos, no con intuición",
+    text: "Consulta ventas del día, productos más vendidos, cierre de caja y rendimiento del equipo desde un solo panel.",
+    points: [
+      "KPIs y comparativas automáticas",
+      "Reportes de ventas y cierre de caja",
+      "Exportación a PDF para contabilidad"
+    ],
+    panel_title: "Resumen del día",
+    rows: [
+      [ "Ventas de hoy", "Bs. 12.480,00" ],
+      [ "Variación vs. ayer", "+18,4 %" ],
+      [ "Cierre de caja", "Cuadrado" ]
+    ],
+    metric: "Datos al día"
+  }
+] %>
+
+<header class="landing-nav">
+  <div class="container landing-nav__inner">
+    <%= link_to root_path, class: "landing-brand" do %>
+      <%= render "shared/brand_mark" %>
+      <span class="landing-brand__text">
+        <span class="landing-brand__name"><%= restaurant_name %></span>
+        <span class="landing-brand__tag">Gestión de restaurante</span>
+      </span>
+    <% end %>
+
+    <nav class="landing-nav__links" aria-label="Secciones de la página">
+      <a href="#beneficios">Beneficios</a>
+      <a href="#modulos">Módulos</a>
+      <a href="#como-funciona">Cómo funciona</a>
+    </nav>
+
+    <div class="landing-nav__actions">
+      <button type="button"
+              class="app-icon-btn landing-theme-toggle"
+              data-controller="theme-toggle"
+              data-action="click->theme-toggle#toggle"
+              title="Modo claro/oscuro"
+              aria-label="Cambiar entre modo claro y oscuro">
+        <i data-theme-toggle-target="icon" class="bi bi-moon-stars" aria-hidden="true"></i>
+      </button>
+
+      <% if user_signed_in? %>
+        <%= link_to dashboard_path, class: "btn btn-primary btn-sm landing-nav__cta" do %>
+          Ir al dashboard <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+        <% end %>
+      <% else %>
+        <%= link_to new_user_session_path, class: "btn btn-primary btn-sm landing-nav__cta" do %>
+          Iniciar sesión <i class="bi bi-box-arrow-in-right ms-1" aria-hidden="true"></i>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</header>
+
+<main>
+  <%# ========== HERO ========== %>
+  <section class="landing-hero">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <span class="landing-eyebrow">
+            <i class="bi bi-stars" aria-hidden="true"></i>
+            Todo tu restaurante en un solo lugar
+          </span>
+
+          <h1 class="landing-hero__title">
+            Controla ventas, cocina e inventario
+            <span class="text-primary">sin hojas de cálculo</span>
+          </h1>
+
+          <p class="landing-hero__lead">
+            <%= restaurant_name %> conecta órdenes, recetas, compras y stock en tiempo real.
+            Compra 10 kg de harina y el sistema lo registra como 10.000 g, descuenta tus
+            recetas y te muestra el costo real de cada plato.
+          </p>
+
+          <div class="d-flex flex-wrap gap-2 landing-hero__actions">
+            <%= link_to new_user_session_path, class: "btn btn-primary btn-lg" do %>
+              Entrar al sistema <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+            <% end %>
+            <a href="#beneficios" class="btn btn-outline-secondary btn-lg">
+              Ver beneficios
+            </a>
+          </div>
+
+          <div class="landing-hero__meta">
+            <span><i class="bi bi-check2-circle" aria-hidden="true"></i> Inventario en tiempo real</span>
+            <span><i class="bi bi-check2-circle" aria-hidden="true"></i> KDS en vivo</span>
+            <span><i class="bi bi-check2-circle" aria-hidden="true"></i> Roles y auditoría</span>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="landing-mockup" aria-hidden="true">
+            <div class="landing-mockup__bar">
+              <span class="landing-mockup__dot"></span>
+              <span class="landing-mockup__dot"></span>
+              <span class="landing-mockup__dot"></span>
+              <span class="landing-mockup__label">Panel de operación</span>
+              <span class="badge rounded-pill bg-success-subtle text-success ms-auto">
+                En vivo
+              </span>
+            </div>
+
+            <div class="row g-2">
+              <div class="col-6">
+                <div class="landing-kpi">
+                  <span>Ventas de hoy</span>
+                  <strong>Bs. 12.480</strong>
+                  <small class="text-success"><i class="bi bi-arrow-up-right"></i> 18,4 %</small>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="landing-kpi">
+                  <span>Órdenes activas</span>
+                  <strong>14</strong>
+                  <small class="text-muted">3 en cocina</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="landing-chart" aria-hidden="true">
+              <span style="height: 34%"></span>
+              <span style="height: 52%"></span>
+              <span style="height: 43%"></span>
+              <span style="height: 68%"></span>
+              <span style="height: 58%"></span>
+              <span style="height: 82%"></span>
+              <span style="height: 74%"></span>
+              <span style="height: 96%"></span>
+            </div>
+
+            <div class="landing-mockup__row">
+              <span class="landing-mockup__row-icon bg-warning-subtle text-warning">
+                <i class="bi bi-fire"></i>
+              </span>
+              <span class="landing-mockup__row-body">
+                <strong>KDS · En preparación</strong>
+                <small>Mesa 4 · Arepa con queso × 2</small>
+              </span>
+              <span class="badge bg-warning text-dark">4 platos</span>
+            </div>
+
+            <div class="landing-mockup__row">
+              <span class="landing-mockup__row-icon bg-primary-subtle text-primary">
+                <i class="bi bi-arrow-left-right"></i>
+              </span>
+              <span class="landing-mockup__row-body">
+                <strong>Harina de maíz</strong>
+                <small>Compra de 10 kg · stock en gramos</small>
+              </span>
+              <span class="badge bg-primary-subtle text-primary">+10.000 g</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <%# ========== CAPACIDADES CLAVE ========== %>
+  <section class="landing-strip" aria-label="Capacidades clave">
+    <div class="container">
+      <div class="landing-strip__grid">
+        <span><i class="bi bi-arrow-left-right" aria-hidden="true"></i> Conversión automática kg ↔ g / L ↔ ml</span>
+        <span><i class="bi bi-broadcast" aria-hidden="true"></i> Cocina conectada en tiempo real</span>
+        <span><i class="bi bi-shield-lock" aria-hidden="true"></i> Permisos por rol y auditoría</span>
+        <span><i class="bi bi-graph-up-arrow" aria-hidden="true"></i> Costos y márgenes actualizados</span>
+      </div>
+    </div>
+  </section>
+
+  <%# ========== BENEFICIOS (CAROUSEL) ========== %>
+  <section class="landing-section" id="beneficios">
+    <div class="container">
+      <div class="landing-section__head">
+        <span class="landing-eyebrow"><i class="bi bi-gift" aria-hidden="true"></i> Beneficios</span>
+        <h2>Lo que gana tu empresa al centralizar la operación</h2>
+        <p>Menos trabajo manual, menos pérdidas y decisiones basadas en datos reales.</p>
+      </div>
+
+      <div id="benefitsCarousel"
+           class="carousel slide landing-carousel"
+           aria-label="Beneficios del sistema">
+        <div class="carousel-inner">
+          <% benefits.each_with_index do |benefit, index| %>
+            <div class="carousel-item <%= 'active' if index.zero? %>">
+              <article class="landing-benefit">
+                <div class="row g-4 align-items-center">
+                  <div class="col-lg-7">
+                    <div class="landing-benefit__heading">
+                      <span class="landing-benefit__icon">
+                        <i class="bi bi-<%= benefit[:icon] %>" aria-hidden="true"></i>
+                      </span>
+                      <span class="badge rounded-pill bg-primary-subtle text-primary">
+                        <%= benefit[:tag] %>
+                      </span>
+                    </div>
+
+                    <h3><%= benefit[:title] %></h3>
+                    <p class="landing-benefit__text"><%= benefit[:text] %></p>
+
+                    <ul class="landing-benefit__list">
+                      <% benefit[:points].each do |point| %>
+                        <li>
+                          <i class="bi bi-check2" aria-hidden="true"></i>
+                          <span><%= point %></span>
+                        </li>
+                      <% end %>
+                    </ul>
+                  </div>
+
+                  <div class="col-lg-5">
+                    <div class="landing-panel">
+                      <div class="landing-panel__head">
+                        <span><i class="bi bi-<%= benefit[:icon] %>" aria-hidden="true"></i> <%= benefit[:panel_title] %></span>
+                        <span class="badge rounded-pill bg-success-subtle text-success"><%= benefit[:metric] %></span>
+                      </div>
+
+                      <dl class="landing-panel__rows">
+                        <% benefit[:rows].each do |row| %>
+                          <div class="landing-panel__row">
+                            <dt><%= row[0] %></dt>
+                            <dd><%= row[1] %></dd>
+                          </div>
+                        <% end %>
+                      </dl>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          <% end %>
+        </div>
+
+        <div class="carousel-indicators landing-carousel__indicators">
+          <% benefits.each_with_index do |_benefit, index| %>
+            <button type="button"
+                    data-bs-target="#benefitsCarousel"
+                    data-bs-slide-to="<%= index %>"
+                    class="<%= 'active' if index.zero? %>"
+                    aria-current="<%= 'true' if index.zero? %>"
+                    aria-label="Beneficio <%= index + 1 %>"></button>
+          <% end %>
+        </div>
+
+        <button class="carousel-control-prev" type="button"
+                data-bs-target="#benefitsCarousel" data-bs-slide="prev">
+          <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Beneficio anterior</span>
+        </button>
+        <button class="carousel-control-next" type="button"
+                data-bs-target="#benefitsCarousel" data-bs-slide="next">
+          <span class="carousel-control-next-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Siguiente beneficio</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <%# ========== MÓDULOS ========== %>
+  <section class="landing-section landing-section--muted" id="modulos">
+    <div class="container">
+      <div class="landing-section__head">
+        <span class="landing-eyebrow"><i class="bi bi-grid-1x2" aria-hidden="true"></i> Módulos</span>
+        <h2>Una herramienta para cada área del restaurante</h2>
+        <p>Todo integrado: lo que pasa en caja impacta inventario, costos y reportes.</p>
+      </div>
+
+      <div class="landing-modules">
+        <% [
+          [ "grid-1x2-fill", "Dashboard", "KPIs, ventas del día, comparativas y actividad reciente." ],
+          [ "fire", "KDS en vivo", "Comandas en tiempo real para cocina y salón." ],
+          [ "receipt", "Órdenes y cobros", "Mesas, clientes, impuestos, propinas y pagos." ],
+          [ "box-seam", "Inventario", "Stock en tiempo real con conversión de unidades." ],
+          [ "bag-check", "Compras", "Proveedores, costos, lotes y vencimientos." ],
+          [ "calculator", "Recetas y costos", "Rendimientos, costo por plato y márgenes." ],
+          [ "shield-check", "Mermas y ajustes", "Aprobaciones, reversos y trazabilidad." ],
+          [ "bar-chart-line", "Reportes", "Ventas, cierre de caja y rendimiento del equipo." ]
+        ].each do |icon, title, description| %>
+          <article class="landing-module">
+            <span class="landing-module__icon">
+              <i class="bi bi-<%= icon %>" aria-hidden="true"></i>
+            </span>
+            <h3><%= title %></h3>
+            <p><%= description %></p>
+          </article>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <%# ========== CÓMO FUNCIONA ========== %>
+  <section class="landing-section" id="como-funciona">
+    <div class="container">
+      <div class="landing-section__head">
+        <span class="landing-eyebrow"><i class="bi bi-signpost-split" aria-hidden="true"></i> Cómo funciona</span>
+        <h2>De la configuración a la operación diaria en tres pasos</h2>
+      </div>
+
+      <div class="landing-steps">
+        <article class="landing-step">
+          <span class="landing-step__number">1</span>
+          <h3>Configura tu catálogo</h3>
+          <p>Registra ingredientes, medidas, recetas, platos, combos y proveedores.</p>
+        </article>
+        <article class="landing-step">
+          <span class="landing-step__number">2</span>
+          <h3>Opera el día</h3>
+          <p>Toma órdenes, envía comandas al KDS, cobra y actualiza el inventario solo.</p>
+        </article>
+        <article class="landing-step">
+          <span class="landing-step__number">3</span>
+          <h3>Controla y decide</h3>
+          <p>Revisa mermas, costos, ventas y reportes para mejorar cada semana.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <%# ========== CTA FINAL ========== %>
+  <section class="landing-cta">
+    <div class="container">
+      <div class="landing-cta__card">
+        <div>
+          <span class="landing-eyebrow landing-eyebrow--light">
+            <i class="bi bi-rocket-takeoff" aria-hidden="true"></i> Empieza hoy
+          </span>
+          <h2>Tu restaurante, bajo control desde el primer plato</h2>
+          <p>Centraliza la operación y toma decisiones con datos reales, no con estimaciones.</p>
+        </div>
+        <div class="landing-cta__actions">
+          <% if user_signed_in? %>
+            <%= link_to "Ir al dashboard", dashboard_path, class: "btn btn-light btn-lg" %>
+          <% else %>
+            <%= link_to "Iniciar sesión", new_user_session_path, class: "btn btn-light btn-lg" %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="landing-footer">
+  <div class="container landing-footer__inner">
+    <div class="landing-brand">
+      <%= render "shared/brand_mark" %>
+      <span class="landing-brand__text">
+        <span class="landing-brand__name"><%= restaurant_name %></span>
+        <span class="landing-brand__tag">Sistema de gestión de restaurante</span>
+      </span>
+    </div>
+
+    <nav class="landing-footer__links" aria-label="Enlaces del pie de página">
+      <a href="#beneficios">Beneficios</a>
+      <a href="#modulos">Módulos</a>
+      <a href="#como-funciona">Cómo funciona</a>
+    </nav>
+
+    <p class="landing-footer__legal">
+      <%= restaurant_name %> &middot; <%= Date.current.year %> ·
+      Hecho para la operación diaria.
+    </p>
+  </div>
+</footer>
+
