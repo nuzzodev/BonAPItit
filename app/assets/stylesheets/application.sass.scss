@@ -2,7 +2,7 @@
 @import 'bootstrap-icons/font/bootstrap-icons';
 
 // ==========================================================================
-// TEMAS — BonAPItit (6 paletas × light + dark)
+// TEMAS — BonAPItit (10 paletas × light + dark)
 // Bootstrap 5.3 lee variables CSS. Cada tema define:
 //   - --bs-* (body, surface, border, text, primary, info, success, warning, danger)
 //   - --brand-* (alias propio para componentes custom)
@@ -553,6 +553,453 @@
   --brand-success:            #8A9C78;
   --brand-warning:            #C8A878;
   --brand-danger:             #B87070;
+}
+
+// --------------------------------------------------------------------------
+// 7. NAVIDAD (Rojo granate + verde bosque + oro antiguo)
+// --------------------------------------------------------------------------
+[data-theme="navidad"][data-bs-theme="light"] {
+  --bs-body-bg:               #F8F9FA;
+  --bs-body-color:            #343A40;
+  --bs-secondary-color:       #6C757D;
+  --bs-secondary-bg:          #E9ECEF;
+  // Acento Navidad (Verde Bosque #2F4F2F) en tinte suave para hovers/listas;
+  // el color exacto va en --brand-accent y en los swatches de ajustes.
+  --bs-tertiary-bg:           #E7ECE6;
+  --bs-border-color:          #CED4DA;
+  --bs-border-color-translucent: rgba(206, 212, 218, 0.5);
+  --bs-card-bg:               #FFFFFF;
+  --bs-card-border-color:     #CED4DA;
+  --bs-primary:               #B91D2E;
+  --bs-primary-rgb:           185, 29, 46;
+  --bs-primary-hover:         #8C1523;
+  --bs-primary-bg-subtle:     #F7E4E7;
+  --bs-primary-border-subtle: #B91D2E;
+  --bs-info:                  #5D7B93;
+  --bs-info-rgb:              93, 123, 147;
+  --bs-info-bg-subtle:        #EDF1F4;
+  --bs-info-border-subtle:    #5D7B93;
+  --bs-success:               #A51927;
+  --bs-success-rgb:           165, 25, 39;
+  --bs-success-bg-subtle:     #F7E3E5;
+  --bs-success-border-subtle: #A51927;
+  --bs-warning:               #C79E3C;
+  --bs-warning-rgb:           199, 158, 60;
+  --bs-warning-bg-subtle:     #F9F1E1;
+  --bs-warning-border-subtle: #C79E3C;
+  --bs-danger:                #8F9F8F;
+  --bs-danger-rgb:            143, 159, 143;
+  --bs-danger-bg-subtle:      #F0F3F0;
+  --bs-danger-border-subtle:  #8F9F8F;
+  --bs-link-color:            #B91D2E;
+  --bs-link-hover-color:      #8C1523;
+  --brand-bg:                 #F8F9FA;
+  --brand-surface:            #FFFFFF;
+  --brand-border:             #CED4DA;
+  --brand-primary:            #B91D2E;
+  --brand-primary-hover:      #8C1523;
+  --brand-accent:             #2F4F2F;
+  --brand-accent-soft:        #E7ECE6;
+  --brand-text:               #343A40;
+  --brand-text-muted:         #6C757D;
+  --brand-info:               #5D7B93;
+  --brand-success:            #A51927;
+  --brand-warning:            #C79E3C;
+  --brand-danger:             #8F9F8F;
+  --brand-on-primary:         #FFFFFF;
+}
+
+[data-theme="navidad"][data-bs-theme="dark"] {
+  --bs-body-bg:               #1A261E;
+  --bs-body-color:            #E8EEE4;
+  --bs-secondary-color:       #A8B5A5;
+  --bs-secondary-bg:          #24312A;
+  // Acento verde bosque en tinte oscuro sobre verde carbón.
+  --bs-tertiary-bg:           #2A3B2E;
+  --bs-border-color:          #3A4A3E;
+  --bs-border-color-translucent: rgba(58, 74, 62, 0.5);
+  --bs-card-bg:               #253329;
+  --bs-card-border-color:     #3A4A3E;
+  --bs-primary:               #D93848;
+  --bs-primary-rgb:           217, 56, 72;
+  --bs-primary-hover:         #E55665;
+  --bs-primary-bg-subtle:     #3A2028;
+  --bs-primary-border-subtle: #D93848;
+  --bs-info:                  #A8BFCC;
+  --bs-info-rgb:              168, 191, 204;
+  --bs-info-bg-subtle:        #2A3A44;
+  --bs-info-border-subtle:    #A8BFCC;
+  --bs-success:               #7BBF8A;
+  --bs-success-rgb:           123, 191, 138;
+  --bs-success-bg-subtle:     #243A2C;
+  --bs-success-border-subtle: #7BBF8A;
+  --bs-warning:               #E0B95C;
+  --bs-warning-rgb:           224, 185, 92;
+  --bs-warning-bg-subtle:     #3D3420;
+  --bs-warning-border-subtle: #E0B95C;
+  --bs-danger:                #E07A7A;
+  --bs-danger-rgb:            224, 122, 122;
+  --bs-danger-bg-subtle:      #3D2626;
+  --bs-danger-border-subtle:  #E07A7A;
+  --bs-link-color:            #D93848;
+  --bs-link-hover-color:      #E55665;
+  --brand-bg:                 #1A261E;
+  --brand-surface:            #253329;
+  --brand-border:             #3A4A3E;
+  --brand-primary:            #D93848;
+  --brand-primary-hover:      #E55665;
+  --brand-accent:             #2F4F2F;
+  --brand-accent-soft:        #2A3B2E;
+  --brand-text:               #E8EEE4;
+  --brand-text-muted:         #A8B5A5;
+  --brand-info:               #A8BFCC;
+  --brand-success:            #7BBF8A;
+  --brand-warning:            #E0B95C;
+  --brand-danger:             #E07A7A;
+  --brand-on-primary:         #FFFFFF;
+}
+
+// --------------------------------------------------------------------------
+// 8. HALLOWEEN (Calabaza naranja + púrpura bruja)
+// --------------------------------------------------------------------------
+[data-theme="halloween"][data-bs-theme="light"] {
+  --bs-body-bg:               #FDF6E3;
+  --bs-body-color:            #343A40;
+  --bs-secondary-color:       #6C757D;
+  --bs-secondary-bg:          #F4EEDA;
+  // Acento púrpura bruja (#6A2B8E) en tinte suave; exacto en --brand-accent.
+  --bs-tertiary-bg:           #F0E9F4;
+  --bs-border-color:          #CED4DA;
+  --bs-border-color-translucent: rgba(206, 212, 218, 0.5);
+  --bs-card-bg:               #FFFFFF;
+  --bs-card-border-color:     #CED4DA;
+  --bs-primary:               #E86E0A;
+  --bs-primary-rgb:           232, 110, 10;
+  --bs-primary-hover:         #C25B08;
+  --bs-primary-bg-subtle:     #FCEEDE;
+  --bs-primary-border-subtle: #E86E0A;
+  --bs-info:                  #8E6FB0;
+  --bs-info-rgb:              142, 111, 176;
+  --bs-info-bg-subtle:        #F3EEF8;
+  --bs-info-border-subtle:    #8E6FB0;
+  --bs-success:               #386666;
+  --bs-success-rgb:           56, 102, 102;
+  --bs-success-bg-subtle:     #E7EFEF;
+  --bs-success-border-subtle: #386666;
+  --bs-warning:               #BFD36B;
+  --bs-warning-rgb:           191, 211, 107;
+  --bs-warning-bg-subtle:     #F5F7E7;
+  --bs-warning-border-subtle: #BFD36B;
+  --bs-danger:                #663344;
+  --bs-danger-rgb:            102, 51, 68;
+  --bs-danger-bg-subtle:      #F1E9EC;
+  --bs-danger-border-subtle:  #663344;
+  --bs-link-color:            #E86E0A;
+  --bs-link-hover-color:      #C25B08;
+  --brand-bg:                 #FDF6E3;
+  --brand-surface:            #FFFFFF;
+  --brand-border:             #CED4DA;
+  --brand-primary:            #E86E0A;
+  --brand-primary-hover:      #C25B08;
+  --brand-accent:             #6A2B8E;
+  --brand-accent-soft:        #F0E9F4;
+  --brand-text:               #343A40;
+  --brand-text-muted:         #6C757D;
+  --brand-info:               #8E6FB0;
+  --brand-success:            #386666;
+  --brand-warning:            #BFD36B;
+  --brand-danger:             #663344;
+  // Blanco sobre calabaza #E86E0A es débil; heredado explícito para no depender del default.
+  --brand-on-primary:         #FFFFFF;
+}
+
+[data-theme="halloween"][data-bs-theme="dark"] {
+  --bs-body-bg:               #1D1426;
+  --bs-body-color:            #F2ECF7;
+  --bs-secondary-color:       #C9B8D8;
+  --bs-secondary-bg:          #2B1E38;
+  // Acento púrpura bruja en tinte oscuro sobre púrpura carbón.
+  --bs-tertiary-bg:           #3A2A4A;
+  --bs-border-color:          #4A3A5E;
+  --bs-border-color-translucent: rgba(74, 58, 94, 0.5);
+  --bs-card-bg:               #2B1E38;
+  --bs-card-border-color:     #4A3A5E;
+  --bs-primary:               #F78114;
+  --bs-primary-rgb:           247, 129, 20;
+  --bs-primary-hover:         #FF9A3D;
+  --bs-primary-bg-subtle:     #3D2A18;
+  --bs-primary-border-subtle: #F78114;
+  --bs-info:                  #C9AEE8;
+  --bs-info-rgb:              201, 174, 232;
+  --bs-info-bg-subtle:        #33244A;
+  --bs-info-border-subtle:    #C9AEE8;
+  --bs-success:               #7FB8B4;
+  --bs-success-rgb:           127, 184, 180;
+  --bs-success-bg-subtle:     #243A3A;
+  --bs-success-border-subtle: #7FB8B4;
+  --bs-warning:               #D8E57A;
+  --bs-warning-rgb:           216, 229, 122;
+  --bs-warning-bg-subtle:     #3A3D24;
+  --bs-warning-border-subtle: #D8E57A;
+  --bs-danger:                #D98BA3;
+  --bs-danger-rgb:            217, 139, 163;
+  --bs-danger-bg-subtle:      #3D2634;
+  --bs-danger-border-subtle:  #D98BA3;
+  --bs-link-color:            #F78114;
+  --bs-link-hover-color:      #FF9A3D;
+  --brand-bg:                 #1D1426;
+  --brand-surface:            #2B1E38;
+  --brand-border:             #4A3A5E;
+  --brand-primary:            #F78114;
+  --brand-primary-hover:      #FF9A3D;
+  --brand-accent:             #6A2B8E;
+  --brand-accent-soft:        #3A2A4A;
+  --brand-text:               #F2ECF7;
+  --brand-text-muted:         #C9B8D8;
+  --brand-info:               #C9AEE8;
+  --brand-success:            #7FB8B4;
+  --brand-warning:            #D8E57A;
+  --brand-danger:             #D98BA3;
+  // Naranja neón claro en oscuro necesita tinta oscura sobre el botón.
+  --brand-on-primary:         #1D1426;
+}
+
+// --------------------------------------------------------------------------
+// 9. MARISQUERÍA (Azul océano + aguamarina + arena)
+// --------------------------------------------------------------------------
+[data-theme="marisqueria"][data-bs-theme="light"] {
+  --bs-body-bg:               #FDF9F3;
+  --bs-body-color:            #2B3A42;
+  --bs-secondary-color:       #8A9BA4;
+  --bs-secondary-bg:          #F1EBE0;
+  // Acento aguamarina (#4ECDC4) en tinte suave; exacto en --brand-accent.
+  --bs-tertiary-bg:           #E7F4F1;
+  --bs-border-color:          #CED4DA;
+  --bs-border-color-translucent: rgba(206, 212, 218, 0.5);
+  --bs-card-bg:               #FFFFFF;
+  --bs-card-border-color:     #CED4DA;
+  --bs-primary:               #114B5F;
+  --bs-primary-rgb:           17, 75, 95;
+  --bs-primary-hover:         #0D3848;
+  --bs-primary-bg-subtle:     #E3ECF0;
+  --bs-primary-border-subtle: #114B5F;
+  --bs-info:                  #5D8A9C;
+  --bs-info-rgb:              93, 138, 156;
+  --bs-info-bg-subtle:        #EDF3F5;
+  --bs-info-border-subtle:    #5D8A9C;
+  --bs-success:               #2F5D62;
+  --bs-success-rgb:           47, 93, 98;
+  --bs-success-bg-subtle:     #E7EEEF;
+  --bs-success-border-subtle: #2F5D62;
+  --bs-warning:               #E0A96D;
+  --bs-warning-rgb:           224, 169, 109;
+  --bs-warning-bg-subtle:     #FBF2E9;
+  --bs-warning-border-subtle: #E0A96D;
+  --bs-danger:                #C67171;
+  --bs-danger-rgb:            198, 113, 113;
+  --bs-danger-bg-subtle:      #F8EDED;
+  --bs-danger-border-subtle:  #C67171;
+  --bs-link-color:            #114B5F;
+  --bs-link-hover-color:      #0D3848;
+  --brand-bg:                 #FDF9F3;
+  --brand-surface:            #FFFFFF;
+  --brand-border:             #CED4DA;
+  --brand-primary:            #114B5F;
+  --brand-primary-hover:      #0D3848;
+  --brand-accent:             #4ECDC4;
+  --brand-accent-soft:        #E7F4F1;
+  --brand-text:               #2B3A42;
+  --brand-text-muted:         #8A9BA4;
+  --brand-info:               #5D8A9C;
+  --brand-success:            #2F5D62;
+  --brand-warning:            #E0A96D;
+  --brand-danger:             #C67171;
+  --brand-on-primary:         #FFFFFF;
+}
+
+[data-theme="marisqueria"][data-bs-theme="dark"] {
+  --bs-body-bg:               #0B2027;
+  --bs-body-color:            #E8F1F3;
+  --bs-secondary-color:       #9FB6BF;
+  --bs-secondary-bg:          #132E3A;
+  // Acento aguamarina en tinte oscuro sobre azul marino.
+  --bs-tertiary-bg:           #1A3D45;
+  --bs-border-color:          #2A4A57;
+  --bs-border-color-translucent: rgba(42, 74, 87, 0.5);
+  --bs-card-bg:               #132E3A;
+  --bs-card-border-color:     #2A4A57;
+  --bs-primary:               #1A6F8A;
+  --bs-primary-rgb:           26, 111, 138;
+  --bs-primary-hover:         #228AA8;
+  --bs-primary-bg-subtle:     #123A4A;
+  --bs-primary-border-subtle: #1A6F8A;
+  --bs-info:                  #8FBDD0;
+  --bs-info-rgb:              143, 189, 208;
+  --bs-info-bg-subtle:        #1E3A45;
+  --bs-info-border-subtle:    #8FBDD0;
+  --bs-success:               #6FBF9C;
+  --bs-success-rgb:           111, 191, 156;
+  --bs-success-bg-subtle:     #1E3D33;
+  --bs-success-border-subtle: #6FBF9C;
+  --bs-warning:               #E8C08A;
+  --bs-warning-rgb:           232, 192, 138;
+  --bs-warning-bg-subtle:     #3A3324;
+  --bs-warning-border-subtle: #E8C08A;
+  --bs-danger:                #E09595;
+  --bs-danger-rgb:            224, 149, 149;
+  --bs-danger-bg-subtle:      #3D2830;
+  --bs-danger-border-subtle:  #E09595;
+  --bs-link-color:            #228AA8;
+  --bs-link-hover-color:      #2FB4D6;
+  --brand-bg:                 #0B2027;
+  --brand-surface:            #132E3A;
+  --brand-border:             #2A4A57;
+  --brand-primary:            #1A6F8A;
+  --brand-primary-hover:      #228AA8;
+  --brand-accent:             #4ECDC4;
+  --brand-accent-soft:        #1A3D45;
+  --brand-text:               #E8F1F3;
+  --brand-text-muted:         #9FB6BF;
+  --brand-info:               #8FBDD0;
+  --brand-success:            #6FBF9C;
+  --brand-warning:            #E8C08A;
+  --brand-danger:             #E09595;
+  --brand-on-primary:         #FFFFFF;
+}
+
+// --------------------------------------------------------------------------
+// 10. RAVE (Negro + cian + rosa neón + flúor — club nocturno)
+// --------------------------------------------------------------------------
+// Rave funciona sobre fondo oscuro en AMBOS modos; el "light" es oscuro nativo.
+[data-theme="rave"][data-bs-theme="light"] {
+  --bs-body-bg:               #121212;
+  --bs-body-color:            #FFFFFF;
+  --bs-secondary-color:       #B0BEC5;
+  --bs-secondary-bg:          #1E1E1E;
+  // Acento flúor (#E6FF00) en tinte oscuro; exacto en --brand-accent.
+  --bs-tertiary-bg:           #2A2A0C;
+  --bs-border-color:          #00E5FF;
+  --bs-border-color-translucent: rgba(0, 229, 255, 0.5);
+  --bs-card-bg:               #2C2C2C;
+  --bs-card-border-color:     #00E5FF;
+  --bs-primary:               #FF006E;
+  --bs-primary-rgb:           255, 0, 110;
+  --bs-primary-hover:         #B39CD0;
+  --bs-primary-bg-subtle:     #3A0A20;
+  --bs-primary-border-subtle: #FF006E;
+  --bs-info:                  #00E5FF;
+  --bs-info-rgb:              0, 229, 255;
+  --bs-info-bg-subtle:        #0E2A33;
+  --bs-info-border-subtle:    #00E5FF;
+  --bs-success:               #76FF03;
+  --bs-success-rgb:           118, 255, 3;
+  --bs-success-bg-subtle:     #1A3A0C;
+  --bs-success-border-subtle: #76FF03;
+  --bs-warning:               #FF6D00;
+  --bs-warning-rgb:           255, 109, 0;
+  --bs-warning-bg-subtle:     #3A2A0C;
+  --bs-warning-border-subtle: #FF6D00;
+  --bs-danger:                #D50000;
+  --bs-danger-rgb:            213, 0, 0;
+  --bs-danger-bg-subtle:      #3A1414;
+  --bs-danger-border-subtle:  #D50000;
+  --bs-link-color:            #FF006E;
+  --bs-link-hover-color:      #00E5FF;
+  --brand-bg:                 #121212;
+  --brand-surface:            #2C2C2C;
+  --brand-border:             #00E5FF;
+  --brand-primary:            #FF006E;
+  --brand-primary-hover:      #B39CD0;
+  --brand-accent:             #E6FF00;
+  --brand-accent-soft:        #2A2A0C;
+  --brand-text:               #FFFFFF;
+  --brand-text-muted:         #B0BEC5;
+  --brand-info:               #00E5FF;
+  --brand-success:            #76FF03;
+  --brand-warning:            #FF6D00;
+  --brand-danger:             #D50000;
+  // Blanco sobre rosa neón es débil; explícito para no depender del default.
+  --brand-on-primary:         #FFFFFF;
+}
+
+[data-theme="rave"][data-bs-theme="dark"] {
+  --bs-body-bg:               #0A0A0A;
+  --bs-body-color:            #FFFFFF;
+  --bs-secondary-color:       #B0BEC5;
+  --bs-secondary-bg:          #141414;
+  // Acento flúor en tinte oscuro sobre negro absoluto.
+  --bs-tertiary-bg:           #232A0C;
+  --bs-border-color:          #00E5FF;
+  --bs-border-color-translucent: rgba(0, 229, 255, 0.5);
+  --bs-card-bg:               #1E1E1E;
+  --bs-card-border-color:     #00E5FF;
+  --bs-primary:               #FF2A85;
+  --bs-primary-rgb:           255, 42, 133;
+  --bs-primary-hover:         #FF5C9E;
+  --bs-primary-bg-subtle:     #3A0A20;
+  --bs-primary-border-subtle: #FF2A85;
+  --bs-info:                  #00E5FF;
+  --bs-info-rgb:              0, 229, 255;
+  --bs-info-bg-subtle:        #0A242B;
+  --bs-info-border-subtle:    #00E5FF;
+  --bs-success:               #76FF03;
+  --bs-success-rgb:           118, 255, 3;
+  --bs-success-bg-subtle:     #1A3A0C;
+  --bs-success-border-subtle: #76FF03;
+  --bs-warning:               #FF6D00;
+  --bs-warning-rgb:           255, 109, 0;
+  --bs-warning-bg-subtle:     #3A2A0C;
+  --bs-warning-border-subtle: #FF6D00;
+  --bs-danger:                #D50000;
+  --bs-danger-rgb:            213, 0, 0;
+  --bs-danger-bg-subtle:      #3A1414;
+  --bs-danger-border-subtle:  #D50000;
+  --bs-link-color:            #FF2A85;
+  --bs-link-hover-color:      #00E5FF;
+  --brand-bg:                 #0A0A0A;
+  --brand-surface:            #1E1E1E;
+  --brand-border:             #00E5FF;
+  --brand-primary:            #FF2A85;
+  --brand-primary-hover:      #FF5C9E;
+  --brand-accent:             #E6FF00;
+  --brand-accent-soft:        #232A0C;
+  --brand-text:               #FFFFFF;
+  --brand-text-muted:         #B0BEC5;
+  --brand-info:               #00E5FF;
+  --brand-success:            #76FF03;
+  --brand-warning:            #FF6D00;
+  --brand-danger:             #D50000;
+  // Rosa neón claro en oscuro necesita tinta oscura sobre el botón.
+  --brand-on-primary:         #0A0A0A;
+}
+
+// --------------------------------------------------------------------------
+// Contraste fino sobre semánticos claros en los temas nuevos
+// (`--brand-on-semantic` es compartido entre success/danger; estos ajustes
+// puntuales garantizan legibilidad sin sacrificar los colores de la paleta.)
+// --------------------------------------------------------------------------
+// Navidad light: danger Salvia Invernal (#8F9F8F) es claro → tinta oscura.
+[data-theme="navidad"][data-bs-theme="light"] {
+  .btn-danger, .badge.bg-danger, .text-bg-danger { color: var(--brand-ink) !important; }
+}
+
+// Marisquería light: danger Coral Marino (#C67171) es claro → tinta oscura.
+[data-theme="marisqueria"][data-bs-theme="light"] {
+  .btn-danger, .badge.bg-danger, .text-bg-danger { color: var(--brand-ink) !important; }
+}
+
+// Rave: success Verde Rave neón (#76FF03) es muy claro → tinta oscura.
+[data-theme="rave"] {
+  .btn-success, .badge.bg-success, .text-bg-success { color: var(--brand-ink) !important; }
+}
+
+// Bootstrap declara `--bs-card-bg: var(--bs-body-bg)` EN `.card`, lo que tapa
+// el `--bs-card-bg` del tema en <html>. En los temas nuevos heredamos el del tema.
+[data-theme="navidad"],
+[data-theme="halloween"],
+[data-theme="marisqueria"],
+[data-theme="rave"] {
+  .card { --bs-card-bg: inherit; }
 }
 
 // --------------------------------------------------------------------------

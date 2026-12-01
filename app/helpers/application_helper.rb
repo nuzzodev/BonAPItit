@@ -1,31 +1,51 @@
 module ApplicationHelper
-  THEMES = %w[oliva burger candy healthy beer protein].freeze
+  THEMES = %w[oliva burger candy healthy beer protein navidad halloween marisqueria rave].freeze
+
+  # Etiquetas visibles (los temas sin entrada usan theme.humanize).
+  THEME_LABELS = {
+    "navidad"    => "Navidad",
+    "halloween"  => "Halloween",
+    "marisqueria" => "Marisquería",
+    "rave"       => "Rave"
+  }.freeze
 
   THEME_DESCRIPTIONS = {
-    "oliva"   => "Restaurante general. Neutros cálidos con verde oliva.",
-    "burger"  => "Hamburguesería. Marrones tostados y crema.",
-    "candy"   => "Pastelería. Rosas pastel y tonos suaves.",
-    "healthy" => "Vegano / saludable. Verdes botánicos.",
-    "beer"    => "Bar / cervecería. Amarillos mostaza y dorados.",
-    "protein" => "Gimnasio / proteína. Rojos intensos y metálicos."
+    "oliva"       => "Restaurante general. Neutros cálidos con verde oliva.",
+    "burger"      => "Hamburguesería. Marrones tostados y crema.",
+    "candy"       => "Pastelería. Rosas pastel y tonos suaves.",
+    "healthy"     => "Vegano / saludable. Verdes botánicos.",
+    "beer"        => "Bar / cervecería. Amarillos mostaza y dorados.",
+    "protein"     => "Gimnasio / proteína. Rojos intensos y metálicos.",
+    "navidad"     => "Festivo. Rojo granate, verde bosque y oro antiguo.",
+    "halloween"   => "Nocturno. Calabaza naranja, púrpura bruja y limo.",
+    "marisqueria" => "Costero. Azul océano, aguamarina, arena y coral.",
+    "rave"        => "Club nocturno. Negro, cian, rosa neón y flúor."
   }.freeze
 
   THEME_SWATCHES = {
-    "oliva"   => %w[#F6F4EF #6B7A5E #4F5B44 #5B8266 #C88A3B],
-    "burger"  => %w[#FDF5E6 #966F33 #5D3F1B #5E915E #D1A051],
-    "candy"   => %w[#FAF7F3 #E8A4A8 #C96F74 #A8B8AA #D8B48F],
-    "healthy" => %w[#FDF8ED #4F8C5D #6E966B #A8BC9C #D8A46F],
-    "beer"    => %w[#F7EBC3 #D4AC0D #B98700 #A8BC9C #C29A4D],
-    "protein" => %w[#F0F0E0 #C83030 #A02020 #687858 #B09060]
+    "oliva"       => %w[#F6F4EF #6B7A5E #4F5B44 #5B8266 #C88A3B],
+    "burger"      => %w[#FDF5E6 #966F33 #5D3F1B #5E915E #D1A051],
+    "candy"       => %w[#FAF7F3 #E8A4A8 #C96F74 #A8B8AA #D8B48F],
+    "healthy"     => %w[#FDF8ED #4F8C5D #6E966B #A8BC9C #D8A46F],
+    "beer"        => %w[#F7EBC3 #D4AC0D #B98700 #A8BC9C #C29A4D],
+    "protein"     => %w[#F0F0E0 #C83030 #A02020 #687858 #B09060],
+    "navidad"     => %w[#F8F9FA #B91D2E #2F4F2F #C79E3C #A51927],
+    "halloween"   => %w[#FDF6E3 #E86E0A #6A2B8E #BFD36B #386666],
+    "marisqueria" => %w[#FDF9F3 #114B5F #4ECDC4 #E0A96D #2F5D62],
+    "rave"        => %w[#121212 #FF006E #00E5FF #E6FF00 #76FF03]
   }.freeze
 
   THEME_ICONS = {
-    "oliva"   => "tree",
-    "burger"  => "shop",
-    "candy"   => "cake2",
-    "healthy" => "flower1",
-    "beer"    => "cup-straw",
-    "protein" => "lightning-charge"
+    "oliva"       => "tree",
+    "burger"      => "shop",
+    "candy"       => "cake2",
+    "healthy"     => "flower1",
+    "beer"        => "cup-straw",
+    "protein"     => "lightning-charge",
+    "navidad"     => "snow",
+    "halloween"   => "moon-stars",
+    "marisqueria" => "tsunami",
+    "rave"        => "music-note-beamed"
   }.freeze
 
   # Estados de orden en español para documentos (PDF, factura, reportes).
@@ -183,6 +203,10 @@ module ApplicationHelper
 
   def theme_description(theme)
     THEME_DESCRIPTIONS[theme] || ""
+  end
+
+  def theme_label(theme)
+    THEME_LABELS.fetch(theme.to_s) { theme.to_s.humanize }
   end
 
   def theme_swatches(theme)
