@@ -1,3 +1,4 @@
+# app/models/waste.rb
 class Waste < ApplicationRecord
   include Discard::Model
 

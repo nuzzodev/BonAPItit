@@ -1,3 +1,4 @@
+# app/services/orders/pay.rb
 class Orders::Pay < ApplicationService
   class InvalidPaymentError < StandardError; end
   class InvalidStatusError < StandardError; end

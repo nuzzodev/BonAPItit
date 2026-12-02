@@ -1,3 +1,4 @@
+# app/services/order_details/serve.rb
 class OrderDetails::Serve < ApplicationService
   class InvalidStatusError < StandardError; end
 

@@ -1,3 +1,4 @@
+# app/services/order_details/start_preparation.rb
 class OrderDetails::StartPreparation < ApplicationService
   class InvalidStatusError < StandardError; end
   class InsufficientStockError < StandardError; end

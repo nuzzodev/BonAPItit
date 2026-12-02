@@ -1,3 +1,4 @@
+# app/models/dish.rb
 class Dish < ApplicationRecord
   include Discard::Model
   include HasImages

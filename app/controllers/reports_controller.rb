@@ -1,3 +1,4 @@
+# app/controllers/reports_controller.rb
 class ReportsController < ApplicationController
   include PdfRenderable
 

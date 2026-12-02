@@ -1,3 +1,4 @@
+# app/controllers/invoices_controller.rb
 class InvoicesController < ApplicationController
   include PdfRenderable
 

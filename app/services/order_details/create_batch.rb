@@ -1,3 +1,4 @@
+# app/services/order_details/create_batch.rb
 class OrderDetails::CreateBatch < ApplicationService
   class InvalidOrderError < StandardError; end
   class InvalidDetailsError < StandardError; end

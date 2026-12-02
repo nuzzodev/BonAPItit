@@ -1,3 +1,4 @@
+# app/services/reports/top_employees.rb
 module Reports
   # Ranking de empleados por ventas cobradas en un mes.
   #

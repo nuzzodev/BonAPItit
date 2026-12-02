@@ -1,3 +1,4 @@
+# app/models/measure.rb
 class Measure < ApplicationRecord
   audited
 

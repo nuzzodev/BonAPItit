@@ -1,3 +1,4 @@
+# app/models/ingredient_price_history.rb
 class IngredientPriceHistory < ApplicationRecord
   ORIGINS = %w[purchase manual_adjustment].freeze
 

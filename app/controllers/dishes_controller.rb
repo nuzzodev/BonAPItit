@@ -1,3 +1,4 @@
+# app/controllers/dishes_controller.rb
 class DishesController < ApplicationController
   load_and_authorize_resource
 

@@ -1,3 +1,4 @@
+# app/services/purchase_details/create.rb
 class PurchaseDetails::Create < ApplicationService
   class InvalidPurchaseError < StandardError; end
 

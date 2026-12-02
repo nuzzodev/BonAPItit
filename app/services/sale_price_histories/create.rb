@@ -1,3 +1,4 @@
+# app/services/sale_price_histories/create.rb
 class SalePriceHistories::Create < ApplicationService
   class InvalidPriceError < StandardError; end
 

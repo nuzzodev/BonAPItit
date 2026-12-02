@@ -1,3 +1,4 @@
+# app/models/user.rb
 class User < ApplicationRecord
   include Discard::Model
   audited except: %i[

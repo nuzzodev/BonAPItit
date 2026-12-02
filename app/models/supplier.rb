@@ -1,3 +1,4 @@
+# app/models/supplier.rb
 class Supplier < ApplicationRecord
   include Discard::Model
   include HasVenezuelanDocument

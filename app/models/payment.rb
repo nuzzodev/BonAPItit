@@ -1,3 +1,4 @@
+# app/models/payment.rb
 class Payment < ApplicationRecord
   belongs_to :order, inverse_of: :payments
   belongs_to :created_by, class_name: "User", optional: true, inverse_of: :payments

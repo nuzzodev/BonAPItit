@@ -1,3 +1,4 @@
+# app/controllers/payments_controller.rb
 class PaymentsController < ApplicationController
   load_and_authorize_resource :order
   load_and_authorize_resource :payment, through: :order

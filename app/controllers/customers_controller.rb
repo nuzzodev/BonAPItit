@@ -1,3 +1,4 @@
+# app/controllers/customers_controller.rb
 class CustomersController < ApplicationController
   load_and_authorize_resource
 

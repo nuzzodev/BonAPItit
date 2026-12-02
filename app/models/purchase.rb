@@ -1,3 +1,4 @@
+# app/models/purchase.rb
 class Purchase < ApplicationRecord
   include Discard::Model
 

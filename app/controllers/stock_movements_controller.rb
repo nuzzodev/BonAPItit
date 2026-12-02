@@ -1,3 +1,4 @@
+# app/controllers/stock_movements_controller.rb
 class StockMovementsController < ApplicationController
   def index
     authorize! :read, StockMovement

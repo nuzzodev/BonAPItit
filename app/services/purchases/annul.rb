@@ -1,3 +1,4 @@
+# app/services/purchases/annul.rb
 class Purchases::Annul < ApplicationService
   class NotAnnullableError < StandardError; end
 

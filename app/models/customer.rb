@@ -1,3 +1,4 @@
+# app/models/customer.rb
 class Customer < ApplicationRecord
   include Discard::Model
   include HasVenezuelanDocument

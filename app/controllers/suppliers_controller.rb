@@ -1,3 +1,4 @@
+# app/controllers/suppliers_controller.rb
 class SuppliersController < ApplicationController
   load_and_authorize_resource
 

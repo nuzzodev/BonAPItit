@@ -1,3 +1,4 @@
+# app/models/concerns/has_images.rb
 # Concern for records that can hold multiple uploaded images.
 #
 # Backend-only property: associates several images through Active Storage and

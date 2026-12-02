@@ -1,3 +1,4 @@
+# app/controllers/concerns/pdf_renderable.rb
 # Opciones compartidas para renderizar vistas como PDF con wicked_pdf.
 module PdfRenderable
   extend ActiveSupport::Concern

@@ -1,3 +1,4 @@
+<%# app/views/purchases/show.html.erb -%>
 <% content_for :title, "Compra #{@purchase.invoice_number.present? ? "##{@purchase.invoice_number}" : "##{@purchase.id[0..7]}"}" %>
 
 <%= render "shared/page_header",

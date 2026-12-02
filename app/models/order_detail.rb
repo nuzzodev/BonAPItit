@@ -1,3 +1,4 @@
+# app/models/order_detail.rb
 class OrderDetail < ApplicationRecord
   include AASM
 

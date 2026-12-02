@@ -1,3 +1,4 @@
+# app/models/setting.rb
 class Setting < ApplicationRecord
   audited
 

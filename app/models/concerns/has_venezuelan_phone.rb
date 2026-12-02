@@ -1,3 +1,4 @@
+# app/models/concerns/has_venezuelan_phone.rb
 module HasVenezuelanPhone
   extend ActiveSupport::Concern
 

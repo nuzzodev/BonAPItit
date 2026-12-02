@@ -1,3 +1,4 @@
+# app/models/role.rb
 class Role < ApplicationRecord
   include Discard::Model
   audited

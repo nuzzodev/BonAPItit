@@ -1,3 +1,4 @@
+# app/models/dish_combo.rb
 class DishCombo < ApplicationRecord
   audited associated_with: :combo
 

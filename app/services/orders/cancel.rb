@@ -1,3 +1,4 @@
+# app/services/orders/cancel.rb
 class Orders::Cancel < ApplicationService
   class InvalidStatusError < StandardError; end
 

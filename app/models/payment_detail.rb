@@ -1,3 +1,4 @@
+# app/models/payment_detail.rb
 class PaymentDetail < ApplicationRecord
   belongs_to :payment, inverse_of: :payment_details
   belongs_to :payment_type, inverse_of: :payment_details

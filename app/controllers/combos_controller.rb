@@ -1,3 +1,4 @@
+# app/controllers/combos_controller.rb
 class CombosController < ApplicationController
   load_and_authorize_resource
 

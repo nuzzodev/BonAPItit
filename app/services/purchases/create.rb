@@ -1,3 +1,4 @@
+# app/services/purchases/create.rb
 class Purchases::Create < ApplicationService
   def initialize(supplier:, date:, details:, invoice_number: nil, payment_type: nil, tax: 0, notes: nil, created_by: nil)
     @supplier = supplier

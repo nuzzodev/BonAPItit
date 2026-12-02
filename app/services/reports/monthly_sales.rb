@@ -1,3 +1,4 @@
+# app/services/reports/monthly_sales.rb
 module Reports
   # Ventas de un mes: totales, desglose diario, métodos de pago y productos
   # más vendidos. Solo considera órdenes pagadas (`paid`).

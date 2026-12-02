@@ -1,3 +1,4 @@
+# app/models/dish_ingredient.rb
 class DishIngredient < ApplicationRecord
   audited associated_with: :dish
 

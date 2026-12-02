@@ -1,3 +1,4 @@
+# app/models/stock_movement.rb
 class StockMovement < ApplicationRecord
   self.inheritance_column = nil
 

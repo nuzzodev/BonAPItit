@@ -1,3 +1,4 @@
+# app/controllers/kds_controller.rb
 class KdsController < ApplicationController
   def index
     authorize! :read, :kds

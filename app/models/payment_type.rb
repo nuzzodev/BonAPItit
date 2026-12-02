@@ -1,3 +1,4 @@
+# app/models/payment_type.rb
 class PaymentType < ApplicationRecord
   include Discard::Model
   audited

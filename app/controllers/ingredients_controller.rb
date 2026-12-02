@@ -1,3 +1,4 @@
+# app/controllers/ingredients_controller.rb
 class IngredientsController < ApplicationController
   load_and_authorize_resource
 

@@ -1,3 +1,4 @@
+# app/services/reports/cash_closing.rb
 module Reports
   # Cierre de caja de un día: ventas cobradas, desglose por método de pago
   # y por empleado, más el listado de órdenes cerradas.

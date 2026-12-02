@@ -1,3 +1,4 @@
+# app/controllers/wastes_controller.rb
 class WastesController < ApplicationController
   load_and_authorize_resource
 

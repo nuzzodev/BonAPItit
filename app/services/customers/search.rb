@@ -1,3 +1,4 @@
+# app/services/customers/search.rb
 class Customers::Search < ApplicationService
   def initialize(query:)
     @query = query.to_s.strip

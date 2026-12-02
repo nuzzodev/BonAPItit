@@ -1,3 +1,4 @@
+# app/controllers/stock_adjustments_controller.rb
 class StockAdjustmentsController < ApplicationController
   def new
     authorize! :create, StockMovement

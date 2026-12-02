@@ -1,3 +1,4 @@
+<!-- app/assets/stylesheets/README.md -->
 # Estilos (Sass)
 
 Un único bundle (`app/assets/builds/application.css`), compilado desde

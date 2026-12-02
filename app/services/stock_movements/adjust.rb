@@ -1,3 +1,4 @@
+# app/services/stock_movements/adjust.rb
 class StockMovements::Adjust < ApplicationService
   class InvalidAdjustmentError < StandardError; end
   class InsufficientStockError < StandardError; end

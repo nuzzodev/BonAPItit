@@ -1,3 +1,4 @@
+# app/models/ingredient.rb
 class Ingredient < ApplicationRecord
   include Discard::Model
   audited

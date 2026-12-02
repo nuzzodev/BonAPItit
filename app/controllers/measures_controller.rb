@@ -1,3 +1,4 @@
+# app/controllers/measures_controller.rb
 class MeasuresController < ApplicationController
   load_and_authorize_resource
 

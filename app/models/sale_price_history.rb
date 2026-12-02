@@ -1,3 +1,4 @@
+# app/models/sale_price_history.rb
 class SalePriceHistory < ApplicationRecord
   belongs_to :dish, optional: true, inverse_of: :sale_price_histories
   belongs_to :combo, optional: true, inverse_of: :sale_price_histories

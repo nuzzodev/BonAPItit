@@ -1,3 +1,4 @@
+# app/models/combo.rb
 class Combo < ApplicationRecord
   include Discard::Model
   include HasImages

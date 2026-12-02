@@ -1,3 +1,4 @@
+# app/services/wastes/reject.rb
 class Wastes::Reject < ApplicationService
   class InvalidStatusError < StandardError; end
 

@@ -1,3 +1,4 @@
+# app/services/wastes/approve.rb
 class Wastes::Approve < ApplicationService
   class InvalidStatusError < StandardError; end
   class InsufficientStockError < StandardError; end

@@ -1,3 +1,4 @@
+# app/controllers/roles_controller.rb
 class RolesController < ApplicationController
   load_and_authorize_resource
 

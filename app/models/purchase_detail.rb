@@ -1,3 +1,4 @@
+# app/models/purchase_detail.rb
 class PurchaseDetail < ApplicationRecord
   belongs_to :purchase, inverse_of: :purchase_details
   belongs_to :ingredient, optional: true, inverse_of: :purchase_details

@@ -1,3 +1,4 @@
+# app/services/wastes/create.rb
 class Wastes::Create < ApplicationService
   class InvalidWasteError < StandardError; end
 

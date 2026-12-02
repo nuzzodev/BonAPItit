@@ -1,3 +1,4 @@
+# app/controllers/sale_price_histories_controller.rb
 class SalePriceHistoriesController < ApplicationController
   def new
     @dish = Dish.find_by(id: params[:dish_id])

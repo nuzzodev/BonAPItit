@@ -1,3 +1,4 @@
+# app/controllers/order_details_controller.rb
 class OrderDetailsController < ApplicationController
   load_and_authorize_resource :order
   load_and_authorize_resource :order_detail, through: :order, except: [ :create_batch ]
