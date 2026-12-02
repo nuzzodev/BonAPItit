@@ -1,3 +1,4 @@
+# test/controllers/kds_controller_test.rb
 require "test_helper"
 
 class KdsControllerTest < ActionDispatch::IntegrationTest

@@ -1,3 +1,4 @@
+# test/models/supplier_test.rb
 require "test_helper"
 
 class SupplierTest < ActiveSupport::TestCase

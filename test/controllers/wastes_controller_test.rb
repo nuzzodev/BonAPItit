@@ -1,3 +1,4 @@
+# test/controllers/wastes_controller_test.rb
 require "test_helper"
 
 class WastesControllerTest < ActionDispatch::IntegrationTest

@@ -1,3 +1,4 @@
+# test/models/combo_callback_test.rb
 require "test_helper"
 
 class ComboCallbackTest < ActiveSupport::TestCase

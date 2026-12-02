@@ -1,3 +1,4 @@
+# test/integration/stock_consistency_test.rb
 require "test_helper"
 
 class StockConsistencyTest < ActiveSupport::TestCase

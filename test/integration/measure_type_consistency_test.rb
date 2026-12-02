@@ -1,3 +1,4 @@
+# test/integration/measure_type_consistency_test.rb
 class Waste < ApplicationRecord
   include Discard::Model
 

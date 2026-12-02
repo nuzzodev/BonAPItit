@@ -1,3 +1,4 @@
+# test/integration/quantity_conversion_test.rb
 require "test_helper"
 
 # Confirma que las cantidades se convierten a la medida base del ingrediente

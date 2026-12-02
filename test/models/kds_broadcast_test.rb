@@ -1,3 +1,4 @@
+# test/models/kds_broadcast_test.rb
 require "test_helper"
 
 class KdsBroadcastTest < ActiveSupport::TestCase

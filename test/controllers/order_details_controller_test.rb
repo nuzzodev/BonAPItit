@@ -1,3 +1,4 @@
+# test/controllers/order_details_controller_test.rb
 require "test_helper"
 
 class OrderDetailsControllerTest < ActionDispatch::IntegrationTest

@@ -1,3 +1,4 @@
+# test/models/ingredient_test.rb
 require "test_helper"
 
 class IngredientTest < ActiveSupport::TestCase

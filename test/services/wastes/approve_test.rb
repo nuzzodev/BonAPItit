@@ -1,3 +1,4 @@
+# test/services/wastes/approve_test.rb
 require "test_helper"
 
 class Wastes::ApproveTest < ActiveSupport::TestCase

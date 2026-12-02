@@ -1,3 +1,4 @@
+# test/services/order_details/ready_test.rb
 require "test_helper"
 
 class OrderDetails::ReadyTest < ActiveSupport::TestCase

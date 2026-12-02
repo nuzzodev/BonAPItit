@@ -1,3 +1,4 @@
+# test/models/order_detail_state_machine_test.rb
 require "test_helper"
 
 class OrderDetailStateMachineTest < ActiveSupport::TestCase

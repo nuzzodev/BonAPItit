@@ -1,3 +1,4 @@
+# test/models/dish_combo_test.rb
 require "test_helper"
 
 class DishComboTest < ActiveSupport::TestCase

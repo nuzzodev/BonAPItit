@@ -1,3 +1,4 @@
+# test/models/has_images_test.rb
 require "test_helper"
 
 class HasImagesTest < ActiveSupport::TestCase

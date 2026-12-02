@@ -1,3 +1,4 @@
+# test/models/payment_type_test.rb
 require "test_helper"
 
 class PaymentTypeTest < ActiveSupport::TestCase

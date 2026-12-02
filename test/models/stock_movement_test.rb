@@ -1,3 +1,4 @@
+# test/models/stock_movement_test.rb
 require "test_helper"
 
 class StockMovementTest < ActiveSupport::TestCase

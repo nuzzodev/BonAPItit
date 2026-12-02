@@ -1,3 +1,4 @@
+# test/services/stock_movements/adjust_test.rb
 require "test_helper"
 
 class StockMovements::AdjustTest < ActiveSupport::TestCase

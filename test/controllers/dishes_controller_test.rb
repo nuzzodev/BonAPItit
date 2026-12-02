@@ -1,3 +1,4 @@
+# test/controllers/dishes_controller_test.rb
 require "test_helper"
 
 class DishesControllerTest < ActionDispatch::IntegrationTest

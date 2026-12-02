@@ -1,3 +1,4 @@
+# test/models/sale_price_history_test.rb
 require "test_helper"
 
 class SalePriceHistoryTest < ActiveSupport::TestCase

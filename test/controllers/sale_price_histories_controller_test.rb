@@ -1,3 +1,4 @@
+# test/controllers/sale_price_histories_controller_test.rb
 require "test_helper"
 
 class SalePriceHistoriesControllerTest < ActionDispatch::IntegrationTest

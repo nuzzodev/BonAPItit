@@ -1,3 +1,4 @@
+# test/fixtures/suppliers.yml
 # Lee con cuidado: ajusta a lo que ya tengas.
 proveedor_nacional:
   name: "Distribuidora El Sol, C.A."

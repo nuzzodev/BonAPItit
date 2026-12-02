@@ -1,3 +1,4 @@
+# test/models/role_test.rb
 require "test_helper"
 
 class RoleTest < ActiveSupport::TestCase

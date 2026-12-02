@@ -1,3 +1,4 @@
+# test/models/ability_test.rb
 require "test_helper"
 
 class AbilityTest < ActiveSupport::TestCase

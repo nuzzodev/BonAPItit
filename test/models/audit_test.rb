@@ -1,3 +1,4 @@
+# test/models/audit_test.rb
 require "test_helper"
 
 class AuditTest < ActiveSupport::TestCase

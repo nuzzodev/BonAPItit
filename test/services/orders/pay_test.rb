@@ -1,3 +1,4 @@
+# test/services/orders/pay_test.rb
 require "test_helper"
 
 class Orders::PayTest < ActiveSupport::TestCase

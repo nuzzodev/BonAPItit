@@ -1,3 +1,4 @@
+# test/controllers/suppliers_controller_test.rb
 require "test_helper"
 
 class SuppliersControllerTest < ActionDispatch::IntegrationTest

@@ -1,3 +1,4 @@
+# test/helpers/application_helper_themes_test.rb
 require "test_helper"
 
 class ApplicationHelperThemesTest < ActionView::TestCase

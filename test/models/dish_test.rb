@@ -1,3 +1,4 @@
+# test/models/dish_test.rb
 require "test_helper"
 
 class DishTest < ActiveSupport::TestCase

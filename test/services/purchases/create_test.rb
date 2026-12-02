@@ -1,3 +1,4 @@
+# test/services/purchases/create_test.rb
 require "test_helper"
 
 class Purchases::CreateTest < ActiveSupport::TestCase

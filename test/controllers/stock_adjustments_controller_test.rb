@@ -1,3 +1,4 @@
+# test/controllers/stock_adjustments_controller_test.rb
 require "test_helper"
 
 class StockAdjustmentsControllerTest < ActionDispatch::IntegrationTest

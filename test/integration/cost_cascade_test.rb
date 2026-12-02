@@ -1,3 +1,4 @@
+# test/integration/cost_cascade_test.rb
 require "test_helper"
 
 class CostCascadeTest < ActiveSupport::TestCase

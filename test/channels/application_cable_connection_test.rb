@@ -1,3 +1,4 @@
+# test/channels/application_cable_connection_test.rb
 require "test_helper"
 
 class ApplicationCableConnectionTest < ActionCable::Connection::TestCase

@@ -1,3 +1,4 @@
+# test/models/purchase_callback_test.rb
 require "test_helper"
 
 class PurchaseCallbackTest < ActiveSupport::TestCase

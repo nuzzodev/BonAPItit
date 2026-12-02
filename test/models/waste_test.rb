@@ -1,3 +1,4 @@
+# test/models/waste_test.rb
 require "test_helper"
 
 class WasteTest < ActiveSupport::TestCase

@@ -1,3 +1,4 @@
+# test/integration/xor_consistency_test.rb
 require "test_helper"
 
 class XorConsistencyTest < ActiveSupport::TestCase

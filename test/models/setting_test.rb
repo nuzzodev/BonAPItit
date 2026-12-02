@@ -1,3 +1,4 @@
+# test/models/setting_test.rb
 require "test_helper"
 
 class SettingTest < ActiveSupport::TestCase

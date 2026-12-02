@@ -1,3 +1,4 @@
+# test/services/reports/monthly_sales_test.rb
 require "test_helper"
 
 class Reports::MonthlySalesTest < ActiveSupport::TestCase

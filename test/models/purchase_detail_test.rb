@@ -1,3 +1,4 @@
+# test/models/purchase_detail_test.rb
 require "test_helper"
 
 class PurchaseDetailTest < ActiveSupport::TestCase

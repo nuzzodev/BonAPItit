@@ -1,3 +1,4 @@
+# test/models/ingredient_price_history_test.rb
 require "test_helper"
 
 class IngredientPriceHistoryTest < ActiveSupport::TestCase

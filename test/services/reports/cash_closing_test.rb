@@ -1,3 +1,4 @@
+# test/services/reports/cash_closing_test.rb
 require "test_helper"
 
 class Reports::CashClosingTest < ActiveSupport::TestCase

@@ -1,3 +1,4 @@
+# test/models/dish_ingredient_test.rb
 require "test_helper"
 
 class DishIngredientTest < ActiveSupport::TestCase

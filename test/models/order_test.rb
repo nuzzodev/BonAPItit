@@ -1,3 +1,4 @@
+# test/models/order_test.rb
 require "test_helper"
 
 class OrderTest < ActiveSupport::TestCase

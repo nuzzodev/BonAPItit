@@ -1,3 +1,4 @@
+# test/models/payment_detail_test.rb
 require "test_helper"
 
 class PaymentDetailTest < ActiveSupport::TestCase

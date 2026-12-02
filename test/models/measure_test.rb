@@ -1,3 +1,4 @@
+# test/models/measure_test.rb
 require "test_helper"
 
 class MeasureTest < ActiveSupport::TestCase

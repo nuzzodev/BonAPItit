@@ -1,3 +1,4 @@
+# test/services/wastes/reject_test.rb
 require "test_helper"
 
 class Wastes::RejectTest < ActiveSupport::TestCase

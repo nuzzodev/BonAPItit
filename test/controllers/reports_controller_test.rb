@@ -1,3 +1,4 @@
+# test/controllers/reports_controller_test.rb
 require "test_helper"
 
 class ReportsControllerTest < ActionDispatch::IntegrationTest

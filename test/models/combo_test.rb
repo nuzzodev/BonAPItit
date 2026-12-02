@@ -1,3 +1,4 @@
+# test/models/combo_test.rb
 require "test_helper"
 
 class ComboTest < ActiveSupport::TestCase

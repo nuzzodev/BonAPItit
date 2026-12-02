@@ -1,3 +1,4 @@
+# test/controllers/invoices_controller_test.rb
 require "test_helper"
 
 class InvoicesControllerTest < ActionDispatch::IntegrationTest

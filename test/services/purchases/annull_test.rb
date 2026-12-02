@@ -1,3 +1,4 @@
+# test/services/purchases/annull_test.rb
 require "test_helper"
 
 class Purchases::AnnulTest < ActiveSupport::TestCase

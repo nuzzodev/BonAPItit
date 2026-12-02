@@ -1,3 +1,4 @@
+# test/channels/kds_channel_test.rb
 require "test_helper"
 
 class KdsChannelTest < ActionCable::Channel::TestCase

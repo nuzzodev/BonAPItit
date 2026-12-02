@@ -1,3 +1,4 @@
+# test/controllers/ingredients_controller_test.rb
 require "test_helper"
 
 class IngredientsControllerTest < ActionDispatch::IntegrationTest
