@@ -1,3 +1,4 @@
+# app/helpers/application_helper.rb
 module ApplicationHelper
   THEMES = %w[oliva burger candy healthy beer protein navidad halloween marisqueria rave].freeze
 

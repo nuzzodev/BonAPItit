@@ -1,3 +1,4 @@
+# app/helpers/kds_helper.rb
 module KdsHelper
   # El KDS navega eventos AASM, no estados sueltos. El `return_to=kds` hace
   # que, tras la acción, el cocinero vuelva a su tablero en lugar de saltar

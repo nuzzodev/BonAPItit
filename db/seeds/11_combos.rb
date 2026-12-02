@@ -1,3 +1,4 @@
+# db/seeds/11_combos.rb
 COMBOS = [
   { name: "Combo arepa + refresco",         sale_price: 4.50 },
   { name: "Combo tequeños + agua",          sale_price: 4.50 },

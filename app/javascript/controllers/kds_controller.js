@@ -1,3 +1,4 @@
+// app/javascript/controllers/kds_controller.js
 import { Controller } from "@hotwired/stimulus";
 import { createConsumer } from "@rails/actioncable";
 

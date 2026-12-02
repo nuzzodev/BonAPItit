@@ -1,3 +1,4 @@
+# db/seeds/13_purchases.rb
 require "bigdecimal"
 
 # Las compras pueden incluir ingredientes o platillos de reventa.

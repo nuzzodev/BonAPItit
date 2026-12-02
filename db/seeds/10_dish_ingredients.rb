@@ -1,3 +1,4 @@
+# db/seeds/10_dish_ingredients.rb
 require "bigdecimal"
 
 # Recetas: { dish_name => [{ ingredient_name:, measure_name:, measure_type:, quantity:, yield_pct: }] }

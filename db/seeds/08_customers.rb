@@ -1,3 +1,4 @@
+# db/seeds/08_customers.rb
 CUSTOMERS = [
   { document_number: "V-12345678", full_name: "María González",      phone: "0414-1234567", email: "maria@example.com" },
   { document_number: "V-23456789", full_name: "José Rodríguez",       phone: "0414-2345678", email: "jose@example.com" },

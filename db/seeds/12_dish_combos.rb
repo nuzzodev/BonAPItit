@@ -1,3 +1,4 @@
+# db/seeds/12_dish_combos.rb
 COMBO_DISHES = {
   "Combo arepa + refresco" => [
     { dish_name: "Arepa con queso", quantity: 1 },

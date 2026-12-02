@@ -1,3 +1,4 @@
+# db/seeds/04_settings.rb
 SETTINGS = [
   { key: "restaurant_name", value: "BonAPItit",    description: "Nombre del restaurante." },
   { key: "theme",           value: "oliva",       description: "Tema visual activo." },

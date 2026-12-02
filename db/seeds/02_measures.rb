@@ -1,3 +1,4 @@
+# db/seeds/02_measures.rb
 MEASURES = [
   # Masa (base: gramo)
   { type: "mass",   name: "gramo",     abbreviation: "g",   factor_base: 1.0,    is_base: true },

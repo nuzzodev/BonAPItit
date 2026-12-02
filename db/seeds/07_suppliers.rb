@@ -1,3 +1,4 @@
+# db/seeds/07_suppliers.rb
 SUPPLIERS = [
   { rif: "J-12345678", name: "Distribuidora El Maizal",       phone: "04125550101", email: "ventas@elmaizal.com" },
   { rif: "J-23456789", name: "Frigorífico Los Llanos",         phone: "04125550102", email: "ventas@losllanos.com" },

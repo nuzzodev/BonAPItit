@@ -1,3 +1,4 @@
+# db/seeds/05_users.rb
 USERS = [
   { email: "admin@bonapitit.local",    password: "password123", name: "Administrador",   username: "admin",    role: "Administrador" },
   { email: "gerente@bonapitit.local",  password: "password123", name: "Gerente Demo",    username: "gerente",  role: "Gerente" },

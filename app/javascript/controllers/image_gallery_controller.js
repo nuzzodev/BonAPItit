@@ -1,3 +1,4 @@
+// app/javascript/controllers/image_gallery_controller.js
 import { Controller } from "@hotwired/stimulus";
 
 // Abre el modal de galería en la imagen seleccionada y mantiene el contador.

@@ -1,3 +1,4 @@
+# db/seeds/00_reset.rb
 # Borra todos los datos en orden de dependencias (hijos primero).
 # Se ejecuta solo si SEED_RESET=1.
 

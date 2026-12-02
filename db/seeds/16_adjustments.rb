@@ -1,3 +1,4 @@
+# db/seeds/16_adjustments.rb
 require "bigdecimal"
 
 gerente = User.kept.find_by!(email: "gerente@bonapitit.local")

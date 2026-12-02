@@ -1,3 +1,4 @@
+# app/channels/application_cable/connection.rb
 module ApplicationCable
   # Autentica la conexión con la misma sesión de Devise/Warden que usa la app.
   # Sin sesión válida no se establece el WebSocket.

@@ -1,3 +1,4 @@
+// app/javascript/controllers/supplier_search_controller.js
 import { Controller } from "@hotwired/stimulus";
 import { showToast } from "utils/toast";
 

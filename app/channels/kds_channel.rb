@@ -1,3 +1,4 @@
+# app/channels/kds_channel.rb
 # Canal en vivo del KDS.
 #
 # El servidor solo envía una señal `refresh`; cada cliente vuelve a pedir

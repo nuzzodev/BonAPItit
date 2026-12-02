@@ -1,3 +1,4 @@
+// app/javascript/controllers/image_upload_controller.js
 import { Controller } from "@hotwired/stimulus";
 
 // Controla el uploader de imágenes: selección, drag & drop y validación

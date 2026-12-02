@@ -1,3 +1,4 @@
+# db/seeds/01_roles.rb
 ROLES = [
   { name: "Administrador", description: "Acceso total al sistema y a la configuración." },
   { name: "Gerente",       description: "Supervisión de operaciones, compras y reportes." },

@@ -1,3 +1,4 @@
+# db/seeds/15_wastes.rb
 require "bigdecimal"
 
 cocinero = User.kept.find_by!(email: "cocinero@bonapitit.local")

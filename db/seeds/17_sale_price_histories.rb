@@ -1,3 +1,4 @@
+# db/seeds/17_sale_price_histories.rb
 gerente = User.kept.find_by!(email: "gerente@bonapitit.local")
 
 # El servicio está implementado en app/services/sale_price_histories/price.rb

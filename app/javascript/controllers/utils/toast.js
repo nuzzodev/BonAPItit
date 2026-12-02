@@ -1,3 +1,4 @@
+// app/javascript/controllers/utils/toast.js
 // Toast casero sin dependencia de window.bootstrap.Toast
 // (Bootstrap 5.3 con importmap + UMD no expone Toast de forma confiable en este proyecto).
 // Uso: showToast("Mensaje", "success" | "danger" | "warning" | "info")

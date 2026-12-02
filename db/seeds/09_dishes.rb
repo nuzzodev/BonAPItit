@@ -1,3 +1,4 @@
+# db/seeds/09_dishes.rb
 RECIPE_DISHES = [
   { name: "Arepa con queso",         category: "Entradas",    sale_price: 3.50 },
   { name: "Empanada de queso",       category: "Entradas",    sale_price: 2.50 },

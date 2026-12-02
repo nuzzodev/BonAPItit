@@ -1,3 +1,4 @@
+# db/seeds/06_ingredients.rb
 # La medida base del ingrediente define la unidad en la que se lleva el stock.
 # Se recomienda usar la unidad base del sistema (gramo, mililitro o unidad).
 # Compras, recetas, mermas y ajustes convierten cantidades y precios a esa

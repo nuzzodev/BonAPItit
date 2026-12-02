@@ -1,3 +1,4 @@
+# db/seeds.rb
 # BonAPItit — Seeder
 #
 # Modos (variable SEED_MODE):

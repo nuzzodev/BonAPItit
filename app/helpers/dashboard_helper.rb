@@ -1,3 +1,4 @@
+# app/helpers/dashboard_helper.rb
 module DashboardHelper
   STATUS_LABELS = {
     "open"           => "Abierta",

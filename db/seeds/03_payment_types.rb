@@ -1,3 +1,4 @@
+# db/seeds/03_payment_types.rb
 PAYMENT_TYPES = [
   "Efectivo $",
   "Efectivo USD",
