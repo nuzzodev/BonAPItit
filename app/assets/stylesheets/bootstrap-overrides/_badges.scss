@@ -1,0 +1,40 @@
+// ==========================================================================
+// Badges
+// ==========================================================================
+
+.badge {
+  padding: 0.42em 0.68em;
+  border-radius: 999px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.badge.bg-primary {
+  background-color: var(--bs-primary) !important;
+  color: var(--brand-on-primary) !important;
+}
+
+.badge.bg-secondary {
+  background-color: var(--bs-secondary-bg) !important;
+  color: var(--bs-body-color) !important;
+}
+
+.badge.bg-success {
+  background-color: var(--bs-success) !important;
+  color: var(--brand-on-semantic) !important;
+}
+
+.badge.bg-warning {
+  background-color: var(--bs-warning) !important;
+  color: var(--brand-ink) !important;
+}
+
+.badge.bg-info {
+  background-color: var(--bs-info) !important;
+  color: var(--brand-ink) !important;
+}
+
+.badge.bg-danger {
+  background-color: var(--bs-danger) !important;
+  color: var(--brand-on-semantic) !important;
+}

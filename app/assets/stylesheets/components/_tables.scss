@@ -1,0 +1,12 @@
+// ==========================================================================
+// Tablas de la app
+// ==========================================================================
+
+.app-table > tbody td {
+  padding-top: 0.8rem;
+  padding-bottom: 0.8rem;
+}
+
+.table-card {
+  border: 1px solid var(--bs-border-color);
+}

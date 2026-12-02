@@ -1,0 +1,50 @@
+// ==========================================================================
+// Alertas
+// ==========================================================================
+
+.alert {
+  --bs-alert-border-radius: 0.85rem;
+  border-left: 4px solid var(--bs-alert-border-color);
+}
+
+.alert-success {
+  --bs-alert-color: var(--bs-body-color);
+  --bs-alert-bg: var(--bs-success-bg-subtle);
+  --bs-alert-border-color: var(--bs-success);
+  --bs-alert-link-color: var(--bs-body-color);
+}
+
+.alert-danger {
+  --bs-alert-color: var(--bs-body-color);
+  --bs-alert-bg: var(--bs-danger-bg-subtle);
+  --bs-alert-border-color: var(--bs-danger);
+  --bs-alert-link-color: var(--bs-body-color);
+}
+
+.alert-warning {
+  --bs-alert-color: var(--bs-body-color);
+  --bs-alert-bg: var(--bs-warning-bg-subtle);
+  --bs-alert-border-color: var(--bs-warning);
+  --bs-alert-link-color: var(--bs-body-color);
+}
+
+.alert-info {
+  --bs-alert-color: var(--bs-body-color);
+  --bs-alert-bg: var(--bs-info-bg-subtle);
+  --bs-alert-border-color: var(--bs-info);
+  --bs-alert-link-color: var(--bs-body-color);
+}
+
+.alert-primary {
+  --bs-alert-color: var(--bs-body-color);
+  --bs-alert-bg: var(--bs-primary-bg-subtle);
+  --bs-alert-border-color: var(--bs-primary);
+  --bs-alert-link-color: var(--bs-body-color);
+}
+
+.alert-secondary {
+  --bs-alert-color: var(--bs-body-color);
+  --bs-alert-bg: var(--bs-secondary-bg);
+  --bs-alert-border-color: var(--bs-border-color);
+  --bs-alert-link-color: var(--bs-body-color);
+}

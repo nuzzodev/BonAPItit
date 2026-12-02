@@ -1,0 +1,17 @@
+.theme-card {
+  background-color: var(--bs-card-bg);
+  border-color: var(--bs-border-color) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.theme-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--bs-primary) !important;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08);
+}
+
+.theme-card.is-active,
+.theme-card:has(input:checked) {
+  border-color: var(--bs-primary) !important;
+  box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.15);
+}

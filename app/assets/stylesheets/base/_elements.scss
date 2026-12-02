@@ -1,0 +1,39 @@
+// ==========================================================================
+// Estilos de elementos y comportamiento global
+// ==========================================================================
+
+body {
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+}
+
+a {
+  color: var(--bs-link-color);
+}
+
+a:hover {
+  color: var(--bs-link-hover-color);
+}
+
+::selection {
+  background-color: rgba(var(--bs-primary-rgb), 0.25);
+}
+
+// ==========================================================================
+// 16. ACCESIBILIDAD / MOVIMIENTO
+// ==========================================================================
+:focus-visible {
+  outline-color: var(--bs-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-nav-link,
+  .app-icon-btn,
+  .app-logout,
+  .btn,
+  .card-link-hover,
+  .dish-picker-card,
+  .theme-card {
+    transition: none !important;
+  }
+}

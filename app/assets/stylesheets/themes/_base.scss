@@ -1,0 +1,71 @@
+// ==========================================================================
+// Tokens compartidos por todos los temas y ajustes puntuales de contraste.
+// Cada paleta vive en su propio partial (themes/_<tema>.scss).
+// ==========================================================================
+
+// --------------------------------------------------------------------------
+// Contraste fino sobre semánticos claros en los temas nuevos
+// (`--brand-on-semantic` es compartido entre success/danger; estos ajustes
+// puntuales garantizan legibilidad sin sacrificar los colores de la paleta.)
+// --------------------------------------------------------------------------
+// Navidad light: danger Salvia Invernal (#8F9F8F) es claro → tinta oscura.
+[data-theme="navidad"][data-bs-theme="light"] {
+  .btn-danger, .badge.bg-danger, .text-bg-danger { color: var(--brand-ink) !important; }
+}
+
+// Marisquería light: danger Coral Marino (#C67171) es claro → tinta oscura.
+[data-theme="marisqueria"][data-bs-theme="light"] {
+  .btn-danger, .badge.bg-danger, .text-bg-danger { color: var(--brand-ink) !important; }
+}
+
+// Rave: success Verde Rave neón (#76FF03) es muy claro → tinta oscura.
+[data-theme="rave"] {
+  .btn-success, .badge.bg-success, .text-bg-success { color: var(--brand-ink) !important; }
+}
+
+// Bootstrap declara `--bs-card-bg: var(--bs-body-bg)` EN `.card`, lo que tapa
+// el `--bs-card-bg` del tema en <html>. En los temas nuevos heredamos el del tema.
+[data-theme="navidad"],
+[data-theme="halloween"],
+[data-theme="marisqueria"],
+[data-theme="rave"] {
+  .card { --bs-card-bg: inherit; }
+}
+
+// Tokens de marca comunes. Los overrides por tema de --brand-on-* se
+// definen justo debajo para que ganen por especificidad.
+
+[data-theme] {
+  --brand-on-primary: #fff;
+  --brand-on-semantic: #fff;
+  // Tinta fija para fondos de acento claros (warning / info / light),
+  // que siguen siendo luminosos en modo oscuro.
+  --brand-ink: #231C18;
+  --app-sidebar-bg: var(--bs-card-bg);
+}
+
+// Texto sobre colores claros (candy / beer / healthy) para mantener contraste
+[data-theme="candy"][data-bs-theme="light"],
+[data-theme="beer"][data-bs-theme="light"] {
+  --brand-on-primary: #3A2C22;
+  --brand-on-semantic: #3A2C22;
+}
+
+[data-theme="candy"][data-bs-theme="dark"],
+[data-theme="beer"][data-bs-theme="dark"] {
+  --brand-on-primary: #221A14;
+  --brand-on-semantic: #221A14;
+}
+
+[data-theme="healthy"][data-bs-theme="light"] {
+  --brand-on-semantic: #24331F;
+}
+
+[data-theme="healthy"][data-bs-theme="dark"] {
+  --brand-on-primary: #102116;
+  --brand-on-semantic: #102116;
+}
+
+[data-theme="burger"][data-bs-theme="dark"] {
+  --brand-on-primary: #1A1208;
+}

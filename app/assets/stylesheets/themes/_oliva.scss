@@ -1,0 +1,91 @@
+// --------------------------------------------------------------------------
+// 1. SISTEMA DE RESTAURANTE (Oliva)
+// --------------------------------------------------------------------------
+[data-theme="oliva"][data-bs-theme="light"] {
+  --bs-body-bg:               #F6F4EF;
+  --bs-body-color:            #2B2D28;
+  --bs-secondary-color:       #6E7068;
+  --bs-secondary-bg:          #E4E8DF;
+  --bs-tertiary-bg:           #E4E8DF;
+  --bs-border-color:          #E2DDD3;
+  --bs-border-color-translucent: rgba(226, 221, 211, 0.5);
+  --bs-card-bg:               #FFFFFF;
+  --bs-card-border-color:     #E2DDD3;
+  --bs-primary:               #6B7A5E;
+  --bs-primary-rgb:           107, 122, 94;
+  --bs-primary-hover:         #4F5B44;
+  --bs-primary-bg-subtle:     #E4E8DF;
+  --bs-primary-border-subtle: #6B7A5E;
+  --bs-info:                  #8A9BA8;
+  --bs-info-rgb:              138, 155, 168;
+  --bs-info-bg-subtle:        #DDE3E7;
+  --bs-info-border-subtle:    #8A9BA8;
+  --bs-success:               #5B8266;
+  --bs-success-rgb:           91, 130, 102;
+  --bs-success-bg-subtle:     #DCE7DF;
+  --bs-warning:               #C88A3B;
+  --bs-warning-rgb:           200, 138, 59;
+  --bs-warning-bg-subtle:     #F5E5D0;
+  --bs-danger:                #B85446;
+  --bs-danger-rgb:            184, 84, 70;
+  --bs-danger-bg-subtle:      #F0DAD6;
+  --bs-link-color:            #6B7A5E;
+  --bs-link-hover-color:      #4F5B44;
+  --brand-bg:                 #F6F4EF;
+  --brand-surface:            #FFFFFF;
+  --brand-border:             #E2DDD3;
+  --brand-primary:            #6B7A5E;
+  --brand-primary-hover:      #4F5B44;
+  --brand-accent-soft:        #E4E8DF;
+  --brand-text:               #2B2D28;
+  --brand-text-muted:         #6E7068;
+  --brand-info:               #8A9BA8;
+  --brand-success:            #5B8266;
+  --brand-warning:            #C88A3B;
+  --brand-danger:             #B85446;
+}
+
+[data-theme="oliva"][data-bs-theme="dark"] {
+  --bs-body-bg:               #222420;
+  --bs-body-color:            #E4E8DF;
+  --bs-secondary-color:       #A8B0A0;
+  --bs-secondary-bg:          #2D302A;
+  --bs-tertiary-bg:           #2D302A;
+  --bs-border-color:          #3A3D36;
+  --bs-border-color-translucent: rgba(58, 61, 54, 0.5);
+  --bs-card-bg:               #2D302A;
+  --bs-card-border-color:     #3A3D36;
+  --bs-primary:               #7C8C6E;
+  --bs-primary-rgb:           124, 140, 110;
+  --bs-primary-hover:         #9AAB88;
+  --bs-primary-bg-subtle:     #3A4236;
+  --bs-primary-border-subtle: #7C8C6E;
+  --bs-info:                  #A8B8C4;
+  --bs-info-rgb:              168, 184, 196;
+  --bs-info-bg-subtle:        #2E353A;
+  --bs-info-border-subtle:    #A8B8C4;
+  --bs-success:               #7BA784;
+  --bs-success-rgb:           123, 167, 132;
+  --bs-success-bg-subtle:     #2E3B30;
+  --bs-warning:               #D9A45A;
+  --bs-warning-rgb:           217, 164, 90;
+  --bs-warning-bg-subtle:     #4A3B25;
+  --bs-danger:                #D47568;
+  --bs-danger-rgb:            212, 117, 104;
+  --bs-danger-bg-subtle:      #4A2F2B;
+  --bs-link-color:            #7C8C6E;
+  --bs-link-hover-color:      #9AAB88;
+  --brand-bg:                 #222420;
+  --brand-surface:            #2D302A;
+  --brand-border:             #3A3D36;
+  --brand-primary:            #7C8C6E;
+  --brand-primary-hover:      #9AAB88;
+  --brand-accent-soft:        #3A4236;
+  --brand-text:               #E4E8DF;
+  --brand-text-muted:         #A8B0A0;
+  --brand-info:               #A8B8C4;
+  --brand-success:            #7BA784;
+  --brand-warning:            #D9A45A;
+  --brand-danger:             #D47568;
+}
+

@@ -1,0 +1,12 @@
+// ==========================================================================
+// Landing page — base
+// ==========================================================================
+
+body.landing-body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-color: var(--bs-body-bg);
+  background-image:
+    radial-gradient(900px 520px at 8% -8%, rgba(var(--bs-primary-rgb), 0.16), transparent 60%),
+    radial-gradient(800px 520px at 100% 12%, rgba(var(--bs-primary-rgb), 0.10), transparent 55%);
+}

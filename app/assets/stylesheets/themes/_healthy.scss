@@ -1,0 +1,91 @@
+// --------------------------------------------------------------------------
+// 4. HEALTHY
+// --------------------------------------------------------------------------
+[data-theme="healthy"][data-bs-theme="light"] {
+  --bs-body-bg:               #FDF8ED;
+  --bs-body-color:            #2A5A3C;
+  --bs-secondary-color:       #9A8C82;
+  --bs-secondary-bg:          #F1F8E3;
+  --bs-tertiary-bg:           #F1F8E3;
+  --bs-border-color:          #EDEAEC;
+  --bs-border-color-translucent: rgba(237, 234, 236, 0.5);
+  --bs-card-bg:               #FCFBF7;
+  --bs-card-border-color:     #EDEAEC;
+  --bs-primary:               #4F8C5D;
+  --bs-primary-rgb:           79, 140, 93;
+  --bs-primary-hover:         #6E966B;
+  --bs-primary-bg-subtle:     #F1F8E3;
+  --bs-primary-border-subtle: #4F8C5D;
+  --bs-info:                  #A8C4B8;
+  --bs-info-rgb:              168, 196, 184;
+  --bs-info-bg-subtle:        #E5EEE9;
+  --bs-info-border-subtle:    #A8C4B8;
+  --bs-success:               #A8BC9C;
+  --bs-success-rgb:           168, 188, 156;
+  --bs-success-bg-subtle:     #E5EDE1;
+  --bs-warning:               #D8A46F;
+  --bs-warning-rgb:           216, 164, 111;
+  --bs-warning-bg-subtle:     #F2E4D3;
+  --bs-danger:                #CD7E7B;
+  --bs-danger-rgb:            205, 126, 123;
+  --bs-danger-bg-subtle:      #F0DDDC;
+  --bs-link-color:            #4F8C5D;
+  --bs-link-hover-color:      #6E966B;
+  --brand-bg:                 #FDF8ED;
+  --brand-surface:            #FCFBF7;
+  --brand-border:             #EDEAEC;
+  --brand-primary:            #4F8C5D;
+  --brand-primary-hover:      #6E966B;
+  --brand-accent-soft:        #F1F8E3;
+  --brand-text:               #2A5A3C;
+  --brand-text-muted:         #9A8C82;
+  --brand-info:               #A8C4B8;
+  --brand-success:            #A8BC9C;
+  --brand-warning:            #D8A46F;
+  --brand-danger:             #CD7E7B;
+}
+
+[data-theme="healthy"][data-bs-theme="dark"] {
+  --bs-body-bg:               #14241B;
+  --bs-body-color:            #D8E8D0;
+  --bs-secondary-color:       #A8B8A0;
+  --bs-secondary-bg:          #1D3325;
+  --bs-tertiary-bg:           #1D3325;
+  --bs-border-color:          #2A4535;
+  --bs-border-color-translucent: rgba(42, 69, 53, 0.5);
+  --bs-card-bg:               #1D3325;
+  --bs-card-border-color:     #2A4535;
+  --bs-primary:               #62A872;
+  --bs-primary-rgb:           98, 168, 114;
+  --bs-primary-hover:         #7FC88D;
+  --bs-primary-bg-subtle:     #2A4535;
+  --bs-primary-border-subtle: #62A872;
+  --bs-info:                  #BCCFCA;
+  --bs-info-rgb:              188, 207, 202;
+  --bs-info-bg-subtle:        #2A3A34;
+  --bs-info-border-subtle:    #BCCFCA;
+  --bs-success:               #BCCFB0;
+  --bs-success-rgb:           188, 207, 176;
+  --bs-success-bg-subtle:     #2E3A2A;
+  --bs-warning:               #E5BA85;
+  --bs-warning-rgb:           229, 186, 133;
+  --bs-warning-bg-subtle:     #4A3A2A;
+  --bs-danger:                #E09C99;
+  --bs-danger-rgb:            224, 156, 153;
+  --bs-danger-bg-subtle:      #4E2E2C;
+  --bs-link-color:            #62A872;
+  --bs-link-hover-color:      #7FC88D;
+  --brand-bg:                 #14241B;
+  --brand-surface:            #1D3325;
+  --brand-border:             #2A4535;
+  --brand-primary:            #62A872;
+  --brand-primary-hover:      #7FC88D;
+  --brand-accent-soft:        #2A4535;
+  --brand-text:               #D8E8D0;
+  --brand-text-muted:         #A8B8A0;
+  --brand-info:               #BCCFCA;
+  --brand-success:            #BCCFB0;
+  --brand-warning:            #E5BA85;
+  --brand-danger:             #E09C99;
+}
+

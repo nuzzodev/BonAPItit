@@ -1,0 +1,23 @@
+// ==========================================================================
+// Page header
+// ==========================================================================
+
+.page-header {
+  margin-bottom: 1.5rem;
+}
+
+.page-header .h3 {
+  letter-spacing: -0.015em;
+}
+
+.page-header-icon {
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  flex: 0 0 2.7rem;
+  border-radius: 0.85rem;
+  background-color: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary);
+  font-size: 1.2rem;
+}

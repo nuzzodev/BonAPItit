@@ -1,0 +1,42 @@
+// ==========================================================================
+// Cards y list groups
+// ==========================================================================
+
+.card {
+  background-color: var(--bs-card-bg);
+  border-color: var(--bs-border-color);
+  border-radius: var(--app-radius);
+  box-shadow: 0 0.35rem 1.1rem rgba(0, 0, 0, 0.045);
+}
+
+[data-bs-theme="dark"] .card {
+  box-shadow: 0 0.35rem 1.1rem rgba(0, 0, 0, 0.28);
+}
+
+.card-header {
+  background-color: transparent;
+  border-bottom-color: var(--bs-border-color);
+}
+
+.card-header:first-child {
+  border-radius: var(--app-radius) var(--app-radius) 0 0;
+}
+
+// List group items en dashboard
+.list-group-item {
+  background-color: var(--bs-card-bg);
+  border-color: var(--bs-border-color);
+}
+
+.list-group-item-action:hover {
+  background-color: var(--bs-tertiary-bg);
+}
+
+.list-group {
+  --bs-list-group-bg: var(--bs-card-bg);
+  --bs-list-group-color: var(--bs-body-color);
+  --bs-list-group-border-color: var(--bs-border-color);
+  --bs-list-group-active-bg: var(--bs-primary);
+  --bs-list-group-active-border-color: var(--bs-primary);
+  --bs-list-group-active-color: var(--brand-on-primary);
+}

@@ -1,0 +1,64 @@
+// ==========================================================================
+// Utilidades de Bootstrap recoloreadas con las variables del tema
+// ==========================================================================
+
+// Utilidades semánticas que seguían usando la paleta base
+.text-secondary {
+  color: var(--bs-secondary-color) !important;
+}
+
+.bg-secondary {
+  background-color: var(--bs-secondary-bg) !important;
+  color: var(--bs-body-color) !important;
+}
+
+.border-secondary {
+  border-color: var(--bs-border-color) !important;
+}
+
+// Utilidades "neutras" de Bootstrap que seguían pintando grises/azules base.
+.bg-light {
+  background-color: var(--bs-secondary-bg) !important;
+  color: var(--bs-body-color) !important;
+}
+
+.bg-white {
+  background-color: var(--bs-card-bg) !important;
+  color: var(--bs-body-color) !important;
+}
+
+.bg-dark {
+  background-color: var(--bs-body-color) !important;
+  color: var(--bs-body-bg) !important;
+}
+
+.text-dark {
+  color: var(--brand-ink) !important;
+}
+
+.text-light {
+  color: var(--brand-on-primary) !important;
+}
+
+// Cabeceras de tarjeta pintadas con el primario del tema (el `text-white`
+// hardcodeado perdía contraste en paletas pastel).
+.card-header.bg-primary,
+.bg-primary.text-white {
+  background-color: var(--bs-primary) !important;
+  color: var(--brand-on-primary) !important;
+}
+
+.bg-primary.bg-opacity-10 { background-color: rgba(var(--bs-primary-rgb), 0.12) !important; }
+.bg-secondary.bg-opacity-10 { background-color: var(--bs-secondary-bg) !important; }
+.bg-success.bg-opacity-10 { background-color: rgba(var(--bs-success-rgb), 0.12) !important; }
+.bg-info.bg-opacity-10 { background-color: rgba(var(--bs-info-rgb), 0.14) !important; }
+.bg-warning.bg-opacity-10 { background-color: rgba(var(--bs-warning-rgb), 0.14) !important; }
+.bg-danger.bg-opacity-10 { background-color: rgba(var(--bs-danger-rgb), 0.12) !important; }
+
+// Toasts (utils/toast.js usa text-bg-*)
+.text-bg-primary { background-color: var(--bs-primary) !important; color: var(--brand-on-primary) !important; }
+.text-bg-secondary { background-color: var(--bs-secondary-bg) !important; color: var(--bs-body-color) !important; }
+.text-bg-success { background-color: var(--bs-success) !important; color: var(--brand-on-semantic) !important; }
+.text-bg-danger { background-color: var(--bs-danger) !important; color: var(--brand-on-semantic) !important; }
+.text-bg-warning { background-color: var(--bs-warning) !important; color: var(--brand-ink) !important; }
+.text-bg-info { background-color: var(--bs-info) !important; color: var(--brand-ink) !important; }

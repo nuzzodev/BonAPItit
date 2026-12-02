@@ -1,0 +1,84 @@
+// ---------- Responsive ----------
+@media (max-width: 1199.98px) {
+  .landing-modules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 991.98px) {
+  .landing-nav__links {
+    display: none;
+  }
+
+  .landing-nav__inner {
+    justify-content: space-between;
+  }
+
+  .landing-hero {
+    padding: 3rem 0 3.5rem;
+  }
+
+  .landing-hero__title {
+    max-width: none;
+  }
+
+  .landing-strip__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .landing-benefit {
+    min-height: 0;
+    padding: 1.6rem 1.4rem 3.4rem;
+  }
+
+  .landing-carousel .carousel-control-prev,
+  .landing-carousel .carousel-control-next {
+    display: none;
+  }
+
+  .landing-cta__card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 2rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .landing-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-modules {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-strip__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-footer__inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .landing-nav__cta {
+    padding-inline: 0.65rem;
+  }
+
+  .landing-brand__tag {
+    display: none;
+  }
+
+  .landing-hero__actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-module,
+  .landing-carousel .carousel-item,
+  .landing-carousel__indicators [data-bs-target] {
+    transition: none !important;
+  }
+}

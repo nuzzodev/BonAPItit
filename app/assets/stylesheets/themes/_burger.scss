@@ -1,0 +1,91 @@
+// --------------------------------------------------------------------------
+// 2. BURGER
+// --------------------------------------------------------------------------
+[data-theme="burger"][data-bs-theme="light"] {
+  --bs-body-bg:               #FDF5E6;
+  --bs-body-color:            #4B3621;
+  --bs-secondary-color:       #7A6C5C;
+  --bs-secondary-bg:          #DCCDC0;
+  --bs-tertiary-bg:           #DCCDC0;
+  --bs-border-color:          #E5E1D7;
+  --bs-border-color-translucent: rgba(229, 225, 215, 0.5);
+  --bs-card-bg:               #FBF9F1;
+  --bs-card-border-color:     #E5E1D7;
+  --bs-primary:               #966F33;
+  --bs-primary-rgb:           150, 111, 51;
+  --bs-primary-hover:         #5D3F1B;
+  --bs-primary-bg-subtle:     #DCCDC0;
+  --bs-primary-border-subtle: #966F33;
+  --bs-info:                  #C4A57B;
+  --bs-info-rgb:              196, 165, 123;
+  --bs-info-bg-subtle:        #EFE4D3;
+  --bs-info-border-subtle:    #C4A57B;
+  --bs-success:               #5E915E;
+  --bs-success-rgb:           94, 145, 94;
+  --bs-success-bg-subtle:     #DDE9DD;
+  --bs-warning:               #D1A051;
+  --bs-warning-rgb:           209, 160, 81;
+  --bs-warning-bg-subtle:     #F4E7D2;
+  --bs-danger:                #C25F5F;
+  --bs-danger-rgb:            194, 95, 95;
+  --bs-danger-bg-subtle:      #F2DBDB;
+  --bs-link-color:            #966F33;
+  --bs-link-hover-color:      #5D3F1B;
+  --brand-bg:                 #FDF5E6;
+  --brand-surface:            #FBF9F1;
+  --brand-border:             #E5E1D7;
+  --brand-primary:            #966F33;
+  --brand-primary-hover:      #5D3F1B;
+  --brand-accent-soft:        #DCCDCO;
+  --brand-text:               #4B3621;
+  --brand-text-muted:         #7A6C5C;
+  --brand-info:               #C4A57B;
+  --brand-success:            #5E915E;
+  --brand-warning:            #D1A051;
+  --brand-danger:             #C25F5F;
+}
+
+[data-theme="burger"][data-bs-theme="dark"] {
+  --bs-body-bg:               #241A11;
+  --bs-body-color:            #EDE4D6;
+  --bs-secondary-color:       #B8A590;
+  --bs-secondary-bg:          #332418;
+  --bs-tertiary-bg:           #332418;
+  --bs-border-color:          #4A3626;
+  --bs-border-color-translucent: rgba(74, 54, 38, 0.5);
+  --bs-card-bg:               #332418;
+  --bs-card-border-color:     #4A3626;
+  --bs-primary:               #B3823D;
+  --bs-primary-rgb:           179, 130, 61;
+  --bs-primary-hover:         #D19F5A;
+  --bs-primary-bg-subtle:     #4A3626;
+  --bs-primary-border-subtle: #B3823D;
+  --bs-info:                  #D4B888;
+  --bs-info-rgb:              212, 184, 136;
+  --bs-info-bg-subtle:        #3A2E1E;
+  --bs-info-border-subtle:    #D4B888;
+  --bs-success:               #82B082;
+  --bs-success-rgb:           130, 176, 130;
+  --bs-success-bg-subtle:     #2F3D2F;
+  --bs-warning:               #E3B872;
+  --bs-warning-rgb:           227, 184, 114;
+  --bs-warning-bg-subtle:     #4A3D25;
+  --bs-danger:                #D48080;
+  --bs-danger-rgb:            212, 128, 128;
+  --bs-danger-bg-subtle:      #4A2E2E;
+  --bs-link-color:            #B3823D;
+  --bs-link-hover-color:      #D19F5A;
+  --brand-bg:                 #241A11;
+  --brand-surface:            #332418;
+  --brand-border:             #4A3626;
+  --brand-primary:            #B3823D;
+  --brand-primary-hover:      #D19F5A;
+  --brand-accent-soft:        #4A3626;
+  --brand-text:               #EDE4D6;
+  --brand-text-muted:         #B8A590;
+  --brand-info:               #D4B888;
+  --brand-success:            #82B082;
+  --brand-warning:            #E3B872;
+  --brand-danger:             #D48080;
+}
+

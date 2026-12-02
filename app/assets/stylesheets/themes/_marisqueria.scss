@@ -1,0 +1,103 @@
+// --------------------------------------------------------------------------
+// 9. MARISQUERÍA (Azul océano + aguamarina + arena)
+// --------------------------------------------------------------------------
+[data-theme="marisqueria"][data-bs-theme="light"] {
+  --bs-body-bg:               #FDF9F3;
+  --bs-body-color:            #2B3A42;
+  --bs-secondary-color:       #8A9BA4;
+  --bs-secondary-bg:          #F1EBE0;
+  // Acento aguamarina (#4ECDC4) en tinte suave; exacto en --brand-accent.
+  --bs-tertiary-bg:           #E7F4F1;
+  --bs-border-color:          #CED4DA;
+  --bs-border-color-translucent: rgba(206, 212, 218, 0.5);
+  --bs-card-bg:               #FFFFFF;
+  --bs-card-border-color:     #CED4DA;
+  --bs-primary:               #114B5F;
+  --bs-primary-rgb:           17, 75, 95;
+  --bs-primary-hover:         #0D3848;
+  --bs-primary-bg-subtle:     #E3ECF0;
+  --bs-primary-border-subtle: #114B5F;
+  --bs-info:                  #5D8A9C;
+  --bs-info-rgb:              93, 138, 156;
+  --bs-info-bg-subtle:        #EDF3F5;
+  --bs-info-border-subtle:    #5D8A9C;
+  --bs-success:               #2F5D62;
+  --bs-success-rgb:           47, 93, 98;
+  --bs-success-bg-subtle:     #E7EEEF;
+  --bs-success-border-subtle: #2F5D62;
+  --bs-warning:               #E0A96D;
+  --bs-warning-rgb:           224, 169, 109;
+  --bs-warning-bg-subtle:     #FBF2E9;
+  --bs-warning-border-subtle: #E0A96D;
+  --bs-danger:                #C67171;
+  --bs-danger-rgb:            198, 113, 113;
+  --bs-danger-bg-subtle:      #F8EDED;
+  --bs-danger-border-subtle:  #C67171;
+  --bs-link-color:            #114B5F;
+  --bs-link-hover-color:      #0D3848;
+  --brand-bg:                 #FDF9F3;
+  --brand-surface:            #FFFFFF;
+  --brand-border:             #CED4DA;
+  --brand-primary:            #114B5F;
+  --brand-primary-hover:      #0D3848;
+  --brand-accent:             #4ECDC4;
+  --brand-accent-soft:        #E7F4F1;
+  --brand-text:               #2B3A42;
+  --brand-text-muted:         #8A9BA4;
+  --brand-info:               #5D8A9C;
+  --brand-success:            #2F5D62;
+  --brand-warning:            #E0A96D;
+  --brand-danger:             #C67171;
+  --brand-on-primary:         #FFFFFF;
+}
+
+[data-theme="marisqueria"][data-bs-theme="dark"] {
+  --bs-body-bg:               #0B2027;
+  --bs-body-color:            #E8F1F3;
+  --bs-secondary-color:       #9FB6BF;
+  --bs-secondary-bg:          #132E3A;
+  // Acento aguamarina en tinte oscuro sobre azul marino.
+  --bs-tertiary-bg:           #1A3D45;
+  --bs-border-color:          #2A4A57;
+  --bs-border-color-translucent: rgba(42, 74, 87, 0.5);
+  --bs-card-bg:               #132E3A;
+  --bs-card-border-color:     #2A4A57;
+  --bs-primary:               #1A6F8A;
+  --bs-primary-rgb:           26, 111, 138;
+  --bs-primary-hover:         #228AA8;
+  --bs-primary-bg-subtle:     #123A4A;
+  --bs-primary-border-subtle: #1A6F8A;
+  --bs-info:                  #8FBDD0;
+  --bs-info-rgb:              143, 189, 208;
+  --bs-info-bg-subtle:        #1E3A45;
+  --bs-info-border-subtle:    #8FBDD0;
+  --bs-success:               #6FBF9C;
+  --bs-success-rgb:           111, 191, 156;
+  --bs-success-bg-subtle:     #1E3D33;
+  --bs-success-border-subtle: #6FBF9C;
+  --bs-warning:               #E8C08A;
+  --bs-warning-rgb:           232, 192, 138;
+  --bs-warning-bg-subtle:     #3A3324;
+  --bs-warning-border-subtle: #E8C08A;
+  --bs-danger:                #E09595;
+  --bs-danger-rgb:            224, 149, 149;
+  --bs-danger-bg-subtle:      #3D2830;
+  --bs-danger-border-subtle:  #E09595;
+  --bs-link-color:            #228AA8;
+  --bs-link-hover-color:      #2FB4D6;
+  --brand-bg:                 #0B2027;
+  --brand-surface:            #132E3A;
+  --brand-border:             #2A4A57;
+  --brand-primary:            #1A6F8A;
+  --brand-primary-hover:      #228AA8;
+  --brand-accent:             #4ECDC4;
+  --brand-accent-soft:        #1A3D45;
+  --brand-text:               #E8F1F3;
+  --brand-text-muted:         #9FB6BF;
+  --brand-info:               #8FBDD0;
+  --brand-success:            #6FBF9C;
+  --brand-warning:            #E8C08A;
+  --brand-danger:             #E09595;
+  --brand-on-primary:         #FFFFFF;
+}
+

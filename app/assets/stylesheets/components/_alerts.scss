@@ -1,0 +1,19 @@
+// ==========================================================================
+// Alertas de la app (layout interno)
+// ==========================================================================
+
+.app-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.app-alert-icon {
+  flex: 0 0 auto;
+  font-size: 1.1rem;
+  line-height: 1.45;
+}
+
+.app-alert-body {
+  flex: 1 1 auto;
+}

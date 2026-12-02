@@ -1,0 +1,88 @@
+// ==========================================================================
+// KDS — Cocina
+// Usa variables del tema (--bs-*), no colores nativos de Bootstrap.
+// ==========================================================================
+
+.kds-column {
+  background-color: var(--bs-card-bg);
+  border: 1px solid var(--bs-border-color);
+}
+
+.kds-header {
+  background-color: var(--bs-secondary-bg);
+  color: var(--bs-body-color);
+  border-bottom: 1px solid var(--bs-border-color);
+  font-size: .95rem;
+}
+
+.kds-header-warning {
+  background-color: var(--bs-warning-bg-subtle);
+  color: var(--bs-body-color);
+  border-bottom-color: var(--bs-warning);
+}
+
+.kds-header-success {
+  background-color: var(--bs-success-bg-subtle);
+  color: var(--bs-body-color);
+  border-bottom-color: var(--bs-success);
+}
+
+.kds-body {
+  max-height: 75vh;
+  overflow-y: auto;
+}
+
+.kds-badge-count {
+  background-color: var(--bs-secondary-bg);
+  color: var(--bs-body-color);
+  font-size: .8rem;
+  padding: .35em .6em;
+}
+
+.kds-detail-card {
+  background-color: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+}
+
+.kds-order-badge {
+  background-color: var(--bs-secondary-bg);
+  color: var(--bs-body-color);
+  font-weight: 500;
+  font-size: .75rem;
+}
+
+.kds-qty-badge {
+  background-color: var(--bs-primary);
+  color: var(--brand-on-primary);
+  font-size: .9rem;
+  padding: .4em .7em;
+}
+
+.kds-notes-alert {
+  background-color: var(--bs-warning-bg-subtle);
+  color: var(--bs-body-color);
+  border: 1px solid var(--bs-warning);
+  border-radius: .5rem;
+  margin: 0;
+}
+
+// Botones de acción del KDS — usan --bs-info/warning del tema
+.kds-detail-card .btn-info {
+  --bs-btn-bg: var(--bs-info);
+  --bs-btn-border-color: var(--bs-info);
+  --bs-btn-color: var(--bs-body-color);
+  --bs-btn-hover-bg: var(--bs-info);
+  --bs-btn-hover-border-color: var(--bs-info);
+  --bs-btn-hover-color: var(--bs-body-color);
+  font-weight: 500;
+}
+
+.kds-detail-card .btn-warning {
+  --bs-btn-bg: var(--bs-warning);
+  --bs-btn-border-color: var(--bs-warning);
+  --bs-btn-color: var(--bs-body-color);
+  --bs-btn-hover-bg: var(--bs-warning);
+  --bs-btn-hover-border-color: var(--bs-warning);
+  --bs-btn-hover-color: var(--bs-body-color);
+  font-weight: 500;
+}

@@ -1,0 +1,106 @@
+// --------------------------------------------------------------------------
+// 10. RAVE (Negro + cian + rosa neón + flúor — club nocturno)
+// --------------------------------------------------------------------------
+// Rave funciona sobre fondo oscuro en AMBOS modos; el "light" es oscuro nativo.
+[data-theme="rave"][data-bs-theme="light"] {
+  --bs-body-bg:               #121212;
+  --bs-body-color:            #FFFFFF;
+  --bs-secondary-color:       #B0BEC5;
+  --bs-secondary-bg:          #1E1E1E;
+  // Acento flúor (#E6FF00) en tinte oscuro; exacto en --brand-accent.
+  --bs-tertiary-bg:           #2A2A0C;
+  --bs-border-color:          #00E5FF;
+  --bs-border-color-translucent: rgba(0, 229, 255, 0.5);
+  --bs-card-bg:               #2C2C2C;
+  --bs-card-border-color:     #00E5FF;
+  --bs-primary:               #FF006E;
+  --bs-primary-rgb:           255, 0, 110;
+  --bs-primary-hover:         #B39CD0;
+  --bs-primary-bg-subtle:     #3A0A20;
+  --bs-primary-border-subtle: #FF006E;
+  --bs-info:                  #00E5FF;
+  --bs-info-rgb:              0, 229, 255;
+  --bs-info-bg-subtle:        #0E2A33;
+  --bs-info-border-subtle:    #00E5FF;
+  --bs-success:               #76FF03;
+  --bs-success-rgb:           118, 255, 3;
+  --bs-success-bg-subtle:     #1A3A0C;
+  --bs-success-border-subtle: #76FF03;
+  --bs-warning:               #FF6D00;
+  --bs-warning-rgb:           255, 109, 0;
+  --bs-warning-bg-subtle:     #3A2A0C;
+  --bs-warning-border-subtle: #FF6D00;
+  --bs-danger:                #D50000;
+  --bs-danger-rgb:            213, 0, 0;
+  --bs-danger-bg-subtle:      #3A1414;
+  --bs-danger-border-subtle:  #D50000;
+  --bs-link-color:            #FF006E;
+  --bs-link-hover-color:      #00E5FF;
+  --brand-bg:                 #121212;
+  --brand-surface:            #2C2C2C;
+  --brand-border:             #00E5FF;
+  --brand-primary:            #FF006E;
+  --brand-primary-hover:      #B39CD0;
+  --brand-accent:             #E6FF00;
+  --brand-accent-soft:        #2A2A0C;
+  --brand-text:               #FFFFFF;
+  --brand-text-muted:         #B0BEC5;
+  --brand-info:               #00E5FF;
+  --brand-success:            #76FF03;
+  --brand-warning:            #FF6D00;
+  --brand-danger:             #D50000;
+  // Blanco sobre rosa neón es débil; explícito para no depender del default.
+  --brand-on-primary:         #FFFFFF;
+}
+
+[data-theme="rave"][data-bs-theme="dark"] {
+  --bs-body-bg:               #0A0A0A;
+  --bs-body-color:            #FFFFFF;
+  --bs-secondary-color:       #B0BEC5;
+  --bs-secondary-bg:          #141414;
+  // Acento flúor en tinte oscuro sobre negro absoluto.
+  --bs-tertiary-bg:           #232A0C;
+  --bs-border-color:          #00E5FF;
+  --bs-border-color-translucent: rgba(0, 229, 255, 0.5);
+  --bs-card-bg:               #1E1E1E;
+  --bs-card-border-color:     #00E5FF;
+  --bs-primary:               #FF2A85;
+  --bs-primary-rgb:           255, 42, 133;
+  --bs-primary-hover:         #FF5C9E;
+  --bs-primary-bg-subtle:     #3A0A20;
+  --bs-primary-border-subtle: #FF2A85;
+  --bs-info:                  #00E5FF;
+  --bs-info-rgb:              0, 229, 255;
+  --bs-info-bg-subtle:        #0A242B;
+  --bs-info-border-subtle:    #00E5FF;
+  --bs-success:               #76FF03;
+  --bs-success-rgb:           118, 255, 3;
+  --bs-success-bg-subtle:     #1A3A0C;
+  --bs-success-border-subtle: #76FF03;
+  --bs-warning:               #FF6D00;
+  --bs-warning-rgb:           255, 109, 0;
+  --bs-warning-bg-subtle:     #3A2A0C;
+  --bs-warning-border-subtle: #FF6D00;
+  --bs-danger:                #D50000;
+  --bs-danger-rgb:            213, 0, 0;
+  --bs-danger-bg-subtle:      #3A1414;
+  --bs-danger-border-subtle:  #D50000;
+  --bs-link-color:            #FF2A85;
+  --bs-link-hover-color:      #00E5FF;
+  --brand-bg:                 #0A0A0A;
+  --brand-surface:            #1E1E1E;
+  --brand-border:             #00E5FF;
+  --brand-primary:            #FF2A85;
+  --brand-primary-hover:      #FF5C9E;
+  --brand-accent:             #E6FF00;
+  --brand-accent-soft:        #232A0C;
+  --brand-text:               #FFFFFF;
+  --brand-text-muted:         #B0BEC5;
+  --brand-info:               #00E5FF;
+  --brand-success:            #76FF03;
+  --brand-warning:            #FF6D00;
+  --brand-danger:             #D50000;
+  // Rosa neón claro en oscuro necesita tinta oscura sobre el botón.
+  --brand-on-primary:         #0A0A0A;
+}
+

@@ -1,0 +1,89 @@
+// ==========================================================================
+// Navbar, nav, dropdown, offcanvas, modal, toast, popover, accordion y progress
+// ==========================================================================
+
+.navbar.bg-dark {
+  background-color: var(--brand-primary-hover) !important;
+}
+
+.navbar-nav .nav-link.active {
+  color: var(--brand-accent-soft) !important;
+  font-weight: 600;
+}
+
+.dropdown-menu {
+  --bs-dropdown-bg: var(--bs-card-bg);
+  --bs-dropdown-border-color: var(--bs-border-color);
+  --bs-dropdown-link-color: var(--bs-body-color);
+  --bs-dropdown-link-hover-bg: var(--bs-tertiary-bg);
+  --bs-dropdown-link-hover-color: var(--bs-body-color);
+  --bs-dropdown-link-active-bg: var(--bs-primary);
+  --bs-dropdown-link-active-color: var(--brand-on-primary);
+  --bs-dropdown-header-color: var(--bs-secondary-color);
+  border-radius: 0.8rem;
+  box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.08);
+}
+
+[data-bs-theme="dark"] .dropdown-menu {
+  box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.4);
+}
+
+.offcanvas {
+  --bs-offcanvas-bg: var(--bs-card-bg);
+  --bs-offcanvas-color: var(--bs-body-color);
+  --bs-offcanvas-border-color: var(--bs-border-color);
+}
+
+.modal-content {
+  --bs-modal-bg: var(--bs-card-bg);
+  --bs-modal-color: var(--bs-body-color);
+  --bs-modal-border-color: var(--bs-border-color);
+  border-radius: 1rem;
+}
+
+.toast {
+  --bs-toast-bg: var(--bs-card-bg);
+  --bs-toast-color: var(--bs-body-color);
+  --bs-toast-border-color: var(--bs-border-color);
+}
+
+.popover {
+  --bs-popover-bg: var(--bs-card-bg);
+  --bs-popover-body-color: var(--bs-body-color);
+  --bs-popover-border-color: var(--bs-border-color);
+  --bs-popover-header-bg: var(--bs-tertiary-bg);
+  --bs-popover-header-color: var(--bs-body-color);
+}
+
+.nav-tabs {
+  --bs-nav-tabs-border-color: var(--bs-border-color);
+  --bs-nav-tabs-link-active-bg: var(--bs-card-bg);
+  --bs-nav-tabs-link-active-color: var(--bs-body-color);
+  --bs-nav-tabs-link-active-border-color: var(--bs-border-color) var(--bs-border-color) var(--bs-card-bg);
+}
+
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--bs-primary);
+  --bs-nav-pills-link-active-color: var(--brand-on-primary);
+}
+
+.accordion {
+  --bs-accordion-bg: var(--bs-card-bg);
+  --bs-accordion-color: var(--bs-body-color);
+  --bs-accordion-border-color: var(--bs-border-color);
+  --bs-accordion-btn-color: var(--bs-body-color);
+  --bs-accordion-active-bg: var(--bs-primary-bg-subtle);
+  --bs-accordion-active-color: var(--bs-body-color);
+}
+
+.progress {
+  --bs-progress-bg: var(--bs-secondary-bg);
+}
+
+.progress-bar {
+  background-color: var(--bs-primary);
+}
+
+[data-bs-theme="dark"] .btn-close {
+  filter: var(--bs-btn-close-white-filter);
+}
