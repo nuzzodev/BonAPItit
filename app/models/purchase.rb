@@ -64,8 +64,13 @@ class Purchase < ApplicationRecord
 
   def remove_price_histories
     detail_ids = PurchaseDetail.where(purchase_id: id).select(:id)
-    IngredientPriceHistory.where(origin: "purchase")
-                          .where(reference_id: detail_ids)
-                          .destroy_all
+
+    # Anular una compra elimina su historial de precios. Es la única baja
+    # interna permitida en el ledger; el bypass queda acotado a este bloque.
+    ImmutableLedger.allow_changes do
+      IngredientPriceHistory.where(origin: "purchase")
+                            .where(reference_id: detail_ids)
+                            .destroy_all
+    end
   end
 end

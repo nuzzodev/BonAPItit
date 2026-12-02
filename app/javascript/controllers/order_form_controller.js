@@ -1,6 +1,7 @@
 // app/javascript/controllers/order_form_controller.js
 import { Controller } from "@hotwired/stimulus";
 import { showToast } from "utils/toast";
+import { escapeHtml, escapeAttribute } from "utils/html";
 
 export default class extends Controller {
   static targets = [
@@ -158,8 +159,10 @@ export default class extends Controller {
           : itemType === "resale"
             ? "box-seam"
             : "egg-fried";
+      const safeImage = escapeAttribute(itemImage);
+      const safeName = escapeHtml(itemName);
       const thumbnail = itemImage
-        ? `<img src="${itemImage}" alt="" class="order-detail-thumb flex-shrink-0">`
+        ? `<img src="${safeImage}" alt="" class="order-detail-thumb flex-shrink-0">`
         : `<div class="bg-primary bg-opacity-10 text-primary rounded-2 p-2 flex-shrink-0">
       <i class="bi bi-${iconClass} fs-4 item-icon"></i>
     </div>`;
@@ -167,7 +170,7 @@ export default class extends Controller {
       badge.innerHTML = `
     ${thumbnail}
     <div class="min-w-0 flex-grow-1">
-      <div class="fw-bold fs-5 item-name text-truncate">${itemName}</div>
+      <div class="fw-bold fs-5 item-name text-truncate">${safeName}</div>
       <div class="text-muted small item-price">${this.formatMoney(itemPrice)}</div>
     </div>
   `;

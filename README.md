@@ -343,7 +343,7 @@ bin/ci                  # pipeline local
 
 | Métrica | Resultado |
 |---|---|
-| Tests | **521 runs, 1507 assertions** |
+| Tests | **532 runs, 1564 assertions** |
 | Fallos / errores | **0 / 0** |
 | Skips | 18 |
 | Tiempo | ~25 s |
@@ -389,26 +389,24 @@ Estas limitaciones son parte del estado real del proyecto. Se documentan para qu
 | 10 | **Sin tests de sistema/JS** | Los flujos Stimulus no tienen cobertura automatizada | Prioridad media |
 | 11 | **Lint no verde** | 200 ofensas de layout; el job de CI fallaría | Prioridad baja |
 | 12 | **Vistas monolíticas** | `orders/show`, `dishes/show`, `landing/index` superan 13–19 KB | Prioridad baja |
-| 13 | **Builders JS con `innerHTML`** | Nombres administrados se insertan sin escapar (riesgo de XSS) | Prioridad media |
+| 13 | **Auditoría de XSS incompleta** | Los builders conocidos ya escapan nombres e imágenes; falta revisar todos los `innerHTML` | Prioridad media |
 | 14 | **Documentación desactualizada** | `docs/tech_debt.md` y `docs/reglas_negocio.md` marcan como pendiente cosas ya resueltas | En revisión |
 
 ### Riesgos técnicos puntuales
 
-- `OrdersController#create` solo rescata `InvalidOrderError`; un `ActiveRecord::RecordInvalid` puede terminar en 500.
-- `PurchasesController#create` rescata `StandardError`, lo que oculta errores reales.
-- El formulario de compras deshabilita el submit si falta el número de factura, aunque sea opcional.
-- `StockMovement`, `IngredientPriceHistory` y `SalePriceHistory` no bloquean `update`/`destroy` a nivel de modelo.
 - `Dish#sale_price` puede modificarse fuera de `SalePriceHistories::Create`.
+- La cobertura de JavaScript sigue siendo manual: no hay tests de sistema ni de Stimulus.
+- La inmutabilidad del ledger se puede saltar con `ImmutableLedger.allow_changes`; el bypass está reservado para la anulación de compras y no debe usarse desde controladores.
 
 ---
 
 ## Roadmap
 
 ### Ahora (piloto)
-- [ ] Corregir rescues de `OrdersController#create` y `PurchasesController#create`.
-- [ ] Quitar el bloqueo por número de factura en el formulario de compras.
-- [ ] Hacer inmutables los modelos de ledger.
-- [ ] Escapar HTML en los builders de JS.
+- [x] Corregir rescues de `OrdersController#create` y `PurchasesController#create`.
+- [x] Quitar el bloqueo por número de factura en el formulario de compras.
+- [x] Hacer inmutables los modelos de ledger.
+- [x] Escapar HTML en los builders de JS.
 - [ ] Arreglar CI, `Dockerfile` y despliegue de pruebas.
 - [ ] Desplegar en los 3 restaurantes y recoger feedback.
 

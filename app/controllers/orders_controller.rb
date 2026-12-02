@@ -41,14 +41,9 @@ class OrdersController < ApplicationController
 
     redirect_to order_path(order), notice: "Orden creada correctamente."
   rescue Orders::Create::InvalidOrderError => e
-    @error_message = e.message
-    @order = Order.new(order_params)
-    @order.order_details.build
-    @new_customer = Customer.new
-    @dishes_by_category = Dish.kept.with_attached_images.where(type: "recipe").order(:category, :name).group_by(&:category)
-    @resale_dishes = Dish.kept.with_attached_images.where(type: "resale").order(:name)
-    @combos = Combo.kept.with_attached_images.order(:name)
-    render :new, status: :unprocessable_entity
+    render_order_form_error(e.message)
+  rescue ActiveRecord::RecordInvalid => e
+    render_order_form_error(e.record.errors.full_messages.to_sentence)
   end
 
   def cancel
@@ -79,6 +74,17 @@ class OrdersController < ApplicationController
   end
 
   private
+
+  def render_order_form_error(message)
+    @error_message = message
+    @order = Order.new(order_params)
+    @order.order_details.build
+    @new_customer = Customer.new
+    @dishes_by_category = Dish.kept.with_attached_images.where(type: "recipe").order(:category, :name).group_by(&:category)
+    @resale_dishes = Dish.kept.with_attached_images.where(type: "resale").order(:name)
+    @combos = Combo.kept.with_attached_images.order(:name)
+    render :new, status: :unprocessable_entity
+  end
 
   def order_params
     params.require(:order).permit(:customer_id, :notes)

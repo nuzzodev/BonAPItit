@@ -1,6 +1,7 @@
 // app/javascript/controllers/purchase_form_controller.js
 import { Controller } from "@hotwired/stimulus";
 import { showToast } from "utils/toast";
+import { escapeHtml } from "utils/html";
 
 export default class extends Controller {
   static targets = [
@@ -101,6 +102,7 @@ export default class extends Controller {
       const badgeClass =
         itemType === "resale" ? "bg-info" : "bg-warning text-dark";
       const badgeLabel = itemType === "resale" ? "Reventa" : "Ingrediente";
+      const safeName = escapeHtml(itemName);
       badge.innerHTML = `
         <div class="bg-primary bg-opacity-10 text-primary rounded-2 p-2 flex-shrink-0">
           <i class="bi bi-${iconClass} fs-4 item-icon"></i>
@@ -109,7 +111,7 @@ export default class extends Controller {
           <div class="d-flex align-items-center gap-1 mb-1">
             <span class="badge ${badgeClass}">${badgeLabel}</span>
           </div>
-          <div class="fw-bold fs-6 item-name text-truncate">${itemName}</div>
+          <div class="fw-bold fs-6 item-name text-truncate">${safeName}</div>
         </div>
       `;
     }
@@ -222,9 +224,8 @@ export default class extends Controller {
       ?.value?.trim();
 
     const paymentTypeId = this.paymentTypeSelectTarget?.value?.trim();
-    const invoiceNumber = this.invoiceNumberInputTarget?.value?.trim();
 
-    const ready = validRows > 0 && supplierId && paymentTypeId && invoiceNumber;
+    const ready = validRows > 0 && supplierId && paymentTypeId;
 
     this.submitBtnTargets.forEach((btn) => {
       btn.disabled = !ready;

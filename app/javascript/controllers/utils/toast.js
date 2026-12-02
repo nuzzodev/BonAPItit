@@ -2,6 +2,7 @@
 // Toast casero sin dependencia de window.bootstrap.Toast
 // (Bootstrap 5.3 con importmap + UMD no expone Toast de forma confiable en este proyecto).
 // Uso: showToast("Mensaje", "success" | "danger" | "warning" | "info")
+import { escapeHtml } from "utils/html";
 
 export function showToast(message, variant = "success") {
   const container = document.getElementById("toast-container");
@@ -27,10 +28,4 @@ export function showToast(message, variant = "success") {
     el.style.transform = "translateY(-10px)";
     setTimeout(() => el.remove(), 250);
   }, 3000);
-}
-
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
 }

@@ -1,6 +1,8 @@
 # app/controllers/purchases_controller.rb
 class PurchasesController < ApplicationController
-  load_and_authorize_resource except: [:create]
+  class EmptyDetailsError < StandardError; end
+
+  load_and_authorize_resource except: [ :create ]
 
   def index
     @show_discarded = params[:show_discarded].present?
@@ -38,8 +40,8 @@ class PurchasesController < ApplicationController
     details = build_details_from_params
 
     purchase = Purchases::Create.call(
-      supplier: Supplier.find(params.dig(:purchase, :supplier_id)),
-      date: Date.parse(params.dig(:purchase, :date)),
+      supplier: Supplier.kept.find(params.dig(:purchase, :supplier_id)),
+      date: parse_purchase_date,
       details: details,
       invoice_number: params.dig(:purchase, :invoice_number),
       payment_type: PaymentType.kept.find(params.dig(:purchase, :payment_type_id)),
@@ -49,13 +51,16 @@ class PurchasesController < ApplicationController
     )
 
     redirect_to purchase_path(purchase), notice: "Compra registrada correctamente."
-  rescue StandardError => e
-    @purchase = Purchase.new(purchase_params_for_display)
-    @purchase.purchase_details.build
-    @new_supplier = Supplier.new
-    load_form_collections
-    flash.now[:alert] = "Error al registrar compra: #{e.message}"
-    render :new, status: :unprocessable_entity
+  rescue EmptyDetailsError => e
+    render_purchase_form_error(e.message)
+  rescue ActiveRecord::RecordInvalid => e
+    render_purchase_form_error(e.record.errors.full_messages.to_sentence)
+  rescue PurchaseDetails::Create::InvalidPurchaseError => e
+    render_purchase_form_error(e.message)
+  rescue ActiveRecord::RecordNotFound
+    render_purchase_form_error("No se encontró el proveedor o el método de pago.")
+  rescue Date::Error
+    render_purchase_form_error("La fecha de la compra no es válida.")
   end
 
   def annul
@@ -66,6 +71,19 @@ class PurchasesController < ApplicationController
   end
 
   private
+
+  def parse_purchase_date
+    Date.parse(params.dig(:purchase, :date).to_s)
+  end
+
+  def render_purchase_form_error(message)
+    @purchase = Purchase.new(purchase_params_for_display)
+    @purchase.purchase_details.build
+    @new_supplier = Supplier.new
+    load_form_collections
+    flash.now[:alert] = "Error al registrar compra: #{message}"
+    render :new, status: :unprocessable_entity
+  end
 
   def load_form_collections
     @ingredients = Ingredient.kept.includes(:base_measure).order(:name)
@@ -118,7 +136,7 @@ class PurchasesController < ApplicationController
       }
     end
 
-    raise "Debe agregar al menos un detalle a la compra" if details.empty?
+    raise EmptyDetailsError, "Debe agregar al menos un detalle a la compra" if details.empty?
     details
   end
 end

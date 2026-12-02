@@ -1,5 +1,7 @@
 # app/models/stock_movement.rb
 class StockMovement < ApplicationRecord
+  include ImmutableLedger
+
   self.inheritance_column = nil
 
   TYPES = %w[

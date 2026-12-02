@@ -1,5 +1,7 @@
 # app/models/ingredient_price_history.rb
 class IngredientPriceHistory < ApplicationRecord
+  include ImmutableLedger
+
   ORIGINS = %w[purchase manual_adjustment].freeze
 
   belongs_to :ingredient, inverse_of: :ingredient_price_histories

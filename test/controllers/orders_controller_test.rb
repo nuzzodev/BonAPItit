@@ -27,6 +27,23 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_equal users(:cajero).id, new_order.user_id
   end
 
+  test "invalid order details render the form with 422 instead of 500" do
+    sign_in users(:cajero)
+
+    assert_no_difference "Order.count" do
+      post orders_path, params: {
+        order: {
+          notes: "Detalle inválido",
+          order_details_attributes: {
+            "0" => { dish_id: dishes(:arepa_recipe).id, quantity: 0 }
+          }
+        }
+      }
+    end
+
+    assert_response :unprocessable_entity
+  end
+
   test "cocinero cannot create order" do
     sign_in users(:cocinero)
     assert_no_difference "Order.count" do

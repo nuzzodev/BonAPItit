@@ -1,5 +1,7 @@
 # app/models/sale_price_history.rb
 class SalePriceHistory < ApplicationRecord
+  include ImmutableLedger
+
   belongs_to :dish, optional: true, inverse_of: :sale_price_histories
   belongs_to :combo, optional: true, inverse_of: :sale_price_histories
   belongs_to :changed_by, class_name: "User", optional: true, inverse_of: :sale_price_histories
