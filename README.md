@@ -478,9 +478,9 @@ Si estás evaluando el proyecto como portafolio, estos archivos concentran las d
 
 ## Licencia
 
-Proyecto privado. Todos los derechos reservados. No se concede licencia de uso, copia ni distribución sin autorización del autor.
+Este proyecto se distribuye bajo la licencia **MIT**. Consulta [`LICENSE`](LICENSE) para el texto completo.
 
-Para una demo o propuesta de piloto, contacta al autor.
+Copyright (c) 2026 Nuzzodev.
 
 ---
 
@@ -489,3 +489,5 @@ Para una demo o propuesta de piloto, contacta al autor.
 BonAPItit is a restaurant management system built with Rails 8, Hotwire and PostgreSQL. It covers purchasing, inventory, orders, a live kitchen display, non-fiscal payments, role-based access and PDF reports.
 
 It is currently a **single-restaurant, single-currency (USD) pilot** preparing for deployment in three restaurants for feedback. Multi-tenancy and multi-currency are intentionally out of scope until the product is validated. The README documents known limitations and the roadmap openly.
+
+Released under the MIT License.
