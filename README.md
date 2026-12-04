@@ -18,7 +18,7 @@
 | **Usuarios** | Administrador, Gerente, Cajero, Cocinero, Mesonero |
 | **Reportes** | Cierre de caja, ventas mensuales, mejores empleados, factura/ticket PDF |
 | **Estado** | Funcional y testeado; en preparación para piloto |
-| **Licencia** | MIT |
+| **Licencia** | GNU GPL v3.0 |
 
 ---
 
@@ -478,9 +478,11 @@ Si estás evaluando el proyecto como portafolio, estos archivos concentran las d
 
 ## Licencia
 
-Este proyecto se distribuye bajo la licencia **MIT**. Consulta [`LICENSE`](LICENSE) para el texto completo.
+Este proyecto se distribuye bajo la **GNU General Public License v3.0 (GPL-3.0)**. Consulta [`LICENSE`](LICENSE) para el texto completo.
 
 Copyright (c) 2026 Nuzzodev.
+
+En simple: si alguien distribuye una versión modificada de este proyecto, esa versión también tiene que publicarse bajo GPL-3.0 y con su código fuente disponible. El uso privado o interno no obliga a publicar cambios; para cubrir también el uso como servicio web haría falta la licencia AGPL-3.0.
 
 ---
 
@@ -490,4 +492,4 @@ BonAPItit is a restaurant management system built with Rails 8, Hotwire and Post
 
 It is currently a **single-restaurant, single-currency (USD) pilot** preparing for deployment in three restaurants for feedback. Multi-tenancy and multi-currency are intentionally out of scope until the product is validated. The README documents known limitations and the roadmap openly.
 
-Released under the MIT License.
+Released under the GNU General Public License v3.0 (GPL-3.0).
