@@ -18,7 +18,7 @@
 | **Usuarios** | Administrador, Gerente, Cajero, Cocinero, Mesonero |
 | **Reportes** | Cierre de caja, ventas mensuales, mejores empleados, factura/ticket PDF |
 | **Estado** | Funcional y testeado; en preparación para piloto |
-| **Licencia** | Privado / todos los derechos reservados |
+| **Licencia** | MIT |
 
 ---
 
