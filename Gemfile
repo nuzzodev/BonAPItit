@@ -31,7 +31,7 @@ gem "rails-i18n"
 gem "devise-i18n"
 
 # Paginación de listados.
-gem "pagy", "~> 43.6"
+gem "pagy", "~> 43.8"
 
 # Reportes PDF generados desde vistas HTML (requiere el binario wkhtmltopdf).
 gem "wicked_pdf"
