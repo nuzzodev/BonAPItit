@@ -64,4 +64,13 @@ class AbilityTest < ActiveSupport::TestCase
     assert a.can?(:manage, User)
     assert a.can?(:manage, Waste)
   end
+
+  test "Gerente can only read users and cannot manage them" do
+    a = ability_for("Gerente")
+    assert a.can?(:read, User)
+    assert_not a.can?(:create, User)
+    assert_not a.can?(:update, User)
+    assert_not a.can?(:destroy, User)
+    assert a.can?(:manage, Setting)
+  end
 end

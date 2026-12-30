@@ -32,6 +32,7 @@
 - [Reglas de negocio clave](#reglas-de-negocio-clave)
 - [Puesta en marcha](#puesta-en-marcha)
 - [Usuarios de demostración](#usuarios-de-demostración)
+- [Modo demo público](#modo-demo-público)
 - [Tests y calidad](#tests-y-calidad)
 - [Despliegue](#despliegue)
 - [Limitaciones conocidas](#limitaciones-conocidas)
@@ -104,13 +105,13 @@ La autorización se implementa con CanCanCan y se resuelve por nombre de rol.
 
 | Rol | Puede |
 |---|---|
-| **Administrador** | Todo el sistema, incluida configuración y usuarios |
-| **Gerente** | Catálogo, compras, inventario, mermas, órdenes, pagos y reportes |
+| **Administrador** | Todo el sistema, incluida la gestión de usuarios (crear, editar, roles, descartar/restaurar) y configuración |
+| **Gerente** | Catálogo, compras, inventario, mermas, órdenes, pagos, reportes y ajustes; usuarios solo en modo lectura |
 | **Cajero** | Crear y cobrar órdenes, clientes, reportar mermas, cierre de caja |
 | **Cocinero** | KDS, preparar y marcar listos los detalles, reportar mermas |
 | **Mesonero** | Crear y atender **solo sus propias** órdenes, clientes |
 
-> El registro público está deshabilitado: las cuentas las crea un administrador o gerente.
+> El registro público está deshabilitado: las cuentas solo las crea un Administrador. Un Gerente puede consultar el listado de usuarios, pero no crear, editar, asignar roles ni descartar/restaurar cuentas. El sistema impide quitar el rol de Administrador al último administrador activo, tanto al descartarlo como al editarlo. El restablecimiento de contraseña por correo está cubierto por tests; en producción requiere configurar SMTP.
 
 ---
 
@@ -310,6 +311,7 @@ yarn build:css --watch
 | `RAILS_MAX_THREADS` | Pool de conexiones | `5` |
 | `TZ` | Zona horaria del negocio | `America/Caracas` |
 | `WKHTMLTOPDF_EXE` | Ruta al binario de PDF | `wkhtmltopdf` en PATH |
+| `DEMO_MODE` | Activa el modo demo público (`true` / `false`) | `false` |
 
 ---
 
@@ -329,6 +331,45 @@ El seeder crea estos usuarios con contraseña `password123`:
 
 ---
 
+## Modo demo público
+
+Activa `DEMO_MODE=true` en tu `.env` (o en las variables de entorno del servidor) para convertir la instancia en una demo visitable sin exponer datos reales:
+
+- **Siembra no destructiva**: `Demo::Seed` crea las cuentas, catálogos, ingredientes, platillos y clientes con prefijo/nombres `demo` y correos `@bonapitit.local`, sin borrar ni sobrescribir los datos existentes. Los catálogos base que falten (roles, medidas, tipos de pago, configuración) también se crean si no existen.
+- **Credenciales visibles y acceso en un clic**: la pantalla de inicio de sesión muestra la tabla de credenciales y botones «Entrar como …» para cada rol.
+- **Autolimpieza cada 3 días**: un job recurrente de Solid Queue (`Demo::CleanupJob`, configurado en `config/recurring.yml`) y la verificación perezosa `Demo::Maintenance.ensure_ready!` restauran la demo: eliminan todo lo que hayan creado los visitantes (incluidas imágenes de Active Storage y auditorías) y vuelven a sembrar los datos de ejemplo. En el arranque del contenedor (`bin/docker-entrypoint`), si `DEMO_MODE` está activo, se ejecuta `demo:seed`.
+- **Restricciones de configuración**: en modo demo no se puede cambiar el **nombre del restaurante** ni la **tasa de impuesto** (los campos aparecen bloqueados y el servidor rechaza cualquier intento). El tema visual sí se puede cambiar.
+- **Usuarios de solo lectura**: en modo demo no se pueden **crear, editar, descartar ni restaurar usuarios**; la interfaz oculta esas acciones y el servidor bloquea las peticiones con un aviso.
+- **Datos para lucir funcionalidades**:
+  - Compra `DEMO-COMPRA-ANULABLE` cargada hoy y con stock sin consumos posteriores, lista para demostrar la **anulación de facturas**; y una compra base antigua (más de 1 día) que no se puede anular.
+  - Una orden abierta, una servida y una pagada para recorrer el flujo de salón/caja.
+  - Platillo `Plato retirado demo` descartado, para demostrar la **restauración** de platos desde la papelera; y un combo de ejemplo.
+  - Un banner identifica el modo demo dentro de la aplicación.
+
+Credenciales de demo pública (contraseña `password123`):
+
+| Email | Rol |
+|---|---|
+| `demo-admin@bonapitit.local` | Administrador |
+| `demo-gerente@bonapitit.local` | Gerente |
+| `demo-cajero@bonapitit.local` | Cajero |
+| `demo-cocinero@bonapitit.local` | Cocinero |
+| `demo-mesonero@bonapitit.local` | Mesonero |
+
+> ⚠️ La limpieza de cada 3 días borra **todos** los datos de negocio (órdenes, compras, platos, clientes, usuarios, etc.) para dejar la demo como nueva. Activa `DEMO_MODE` solo en una base de datos dedicada a demostración, nunca en una instancia con datos reales que debas conservar. La primera activación sí es no destructiva: solo agrega los datos demo que falten.
+
+Tareas manuales (requieren `DEMO_MODE=true`):
+
+```bash
+bin/rails demo:seed      # siembra/actualiza la demo sin borrar datos existentes
+bin/rails demo:cleanup   # limpia y vuelve a sembrar la demo
+bin/rails demo:reset     # alias de demo:cleanup
+```
+
+> En producción, `dotenv-rails` no carga `.env`: define `DEMO_MODE=true` como variable de entorno real del contenedor/servidor. Si el proceso de Solid Queue no está corriendo, la verificación perezosa en cada petición sigue aplicando la limpieza de 3 días.
+
+---
+
 ## Tests y calidad
 
 ```bash
@@ -343,7 +384,7 @@ bin/ci                  # pipeline local
 
 | Métrica | Resultado |
 |---|---|
-| Tests | **532 runs, 1564 assertions** |
+| Tests | **562 runs, 1755 assertions** |
 | Fallos / errores | **0 / 0** |
 | Skips | 18 |
 | Tiempo | ~25 s |
