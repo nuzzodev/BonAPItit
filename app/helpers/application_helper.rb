@@ -150,10 +150,10 @@ module ApplicationHelper
           ability: [ :read, :reports ] }
       ] },
       { title: "Administración", items: [
-        { label: "Usuarios", icon: "person-gear", path: users_path, ability: [ :manage, User ] },
+        { label: "Usuarios", icon: "person-gear", path: users_path, ability: [ :read, User ] },
         { label: "Roles", icon: "person-badge", path: roles_path, ability: [ :read, Role ] },
         { label: "Medidas", icon: "rulers", path: measures_path, ability: [ :read, Measure ] },
-        { label: "Ajustes", icon: "sliders", path: edit_settings_path, ability: [ :manage, User ] }
+        { label: "Ajustes", icon: "sliders", path: edit_settings_path, ability: [ :manage, Setting ] }
       ] }
     ]
 

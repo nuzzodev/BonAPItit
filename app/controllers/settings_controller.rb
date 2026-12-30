@@ -4,6 +4,7 @@ class SettingsController < ApplicationController
 
   before_action :authenticate_user!
   before_action :authorize_settings!
+  before_action :prevent_demo_setting_changes!, only: :update
 
   def edit
     @current_theme = current_theme
@@ -50,6 +51,16 @@ class SettingsController < ApplicationController
 
   def authorize_settings!
     authorize! :manage, Setting
+  end
+
+  # En modo demo el nombre del restaurante y la tasa de impuesto quedan fijos.
+  # El tema visual sí puede cambiarse.
+  def prevent_demo_setting_changes!
+    return unless Demo.enabled?
+    return unless params.key?(:restaurant_name) || params.key?(:tax_rate)
+
+    redirect_to edit_settings_path,
+                alert: "Modo demo: no se pueden modificar el nombre del restaurante ni la tasa de impuesto."
   end
 
   def set_setting(key, value, description)

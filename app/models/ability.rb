@@ -33,7 +33,9 @@ class Ability
     can :manage, Customer
     can :manage, PaymentType
     can :read, Role
-    can :manage, User
+    # Los usuarios son de solo lectura para el Gerente: solo un Administrador
+    # puede crear, editar, asignar roles, descartar o restaurar cuentas.
+    can :read, User
     can :manage, Setting
 
     # Compras

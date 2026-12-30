@@ -8,16 +8,32 @@
       subtitle: "Detalle del usuario",
       actions: -> {
         safe_join([
-          link_to(edit_user_path(@user),
-                  class: "btn btn-primary d-inline-flex align-items-center gap-1") {
-            safe_join([content_tag(:i, "", class: "bi bi-pencil"), " Editar"])
-          },
+          (link_to(edit_user_path(@user),
+                   class: "btn btn-primary d-inline-flex align-items-center gap-1") {
+             safe_join([content_tag(:i, "", class: "bi bi-pencil"), " Editar"])
+           } if !Demo.enabled? && can?(:update, @user)),
           link_to(users_path,
                   class: "btn btn-outline-secondary d-inline-flex align-items-center gap-1") {
             safe_join([content_tag(:i, "", class: "bi bi-arrow-left"), " Volver"])
           }
-        ])
+        ].compact)
       } %>
+
+<% if Demo.enabled? %>
+  <div class="alert alert-info d-flex align-items-center gap-2 app-alert" role="status">
+    <i class="bi bi-lock-fill app-alert-icon" aria-hidden="true"></i>
+    <div class="app-alert-body">
+      <strong>Modo demo:</strong> este usuario es de solo lectura y no puede modificarse.
+    </div>
+  </div>
+<% elsif !can?(:update, @user) %>
+  <div class="alert alert-info d-flex align-items-center gap-2 app-alert" role="status">
+    <i class="bi bi-eye app-alert-icon" aria-hidden="true"></i>
+    <div class="app-alert-body">
+      Solo un <strong>Administrador</strong> puede modificar usuarios. Tu acceso es de solo lectura.
+    </div>
+  </div>
+<% end %>
 
 <div class="row g-3">
   <div class="col-lg-8">

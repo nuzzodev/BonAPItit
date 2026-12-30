@@ -4,6 +4,7 @@ class ApplicationController < ActionController::Base
 
   allow_browser versions: :modern
 
+  before_action :prepare_demo_mode
   before_action :authenticate_user!, unless: :devise_controller?
   before_action :set_current_user,    unless: :devise_controller?
   before_action :set_pagy_locale
@@ -19,6 +20,10 @@ class ApplicationController < ActionController::Base
   helper_method :current_ability
 
   private
+
+  def prepare_demo_mode
+    Demo::Maintenance.ensure_ready!
+  end
 
   def set_current_user
     Current.user = current_user

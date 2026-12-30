@@ -134,7 +134,7 @@
         <% end %>
       <% else %>
         <%= link_to new_user_session_path, class: "btn btn-primary btn-sm landing-nav__cta" do %>
-          Iniciar sesión <i class="bi bi-box-arrow-in-right ms-1" aria-hidden="true"></i>
+          <%= Demo.enabled? ? "Probar la demo" : "Iniciar sesión" %> <i class="bi bi-box-arrow-in-right ms-1" aria-hidden="true"></i>
         <% end %>
       <% end %>
     </div>
@@ -165,7 +165,7 @@
 
           <div class="d-flex flex-wrap gap-2 landing-hero__actions">
             <%= link_to new_user_session_path, class: "btn btn-primary btn-lg" do %>
-              Entrar al sistema <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+              <%= Demo.enabled? ? "Entrar a la demo" : "Entrar al sistema" %> <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
             <% end %>
             <a href="#beneficios" class="btn btn-outline-secondary btn-lg">
               Ver beneficios
@@ -421,7 +421,7 @@
           <% if user_signed_in? %>
             <%= link_to "Ir al dashboard", dashboard_path, class: "btn btn-light btn-lg" %>
           <% else %>
-            <%= link_to "Iniciar sesión", new_user_session_path, class: "btn btn-light btn-lg" %>
+            <%= link_to Demo.enabled? ? "Probar la demo" : "Iniciar sesión", new_user_session_path, class: "btn btn-light btn-lg" %>
           <% end %>
         </div>
       </div>
